@@ -53,8 +53,9 @@ cannot systematically favour one arm. Every cell is `median [min, max]`.
   `--retry-connect` times and counted. Retries cannot hide a gateway failure
   because a request the server saw is never retried.
 - On EKS the load generator runs **in-cluster**, so ISP and NAT effects are out
-  of the measurement. It shares a node with the system under test; per-pod peak
-  CPU is reported with the results because that contention is real.
+  of the measurement. The generator, mock upstream, and both Redis instances run
+  on a dedicated auxiliary node; the service nodes run only gateway and
+  embedding. Per-pod peak CPU is still reported with the results.
 - Cached hits consume no upstream tokens, so their hosted cost is $0. The dollar
   column is an equivalent at an assumed price, not a bill.
 

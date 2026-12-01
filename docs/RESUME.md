@@ -9,12 +9,13 @@ Every number is traceable to `docs/RESULTS.md` and the artifacts under
 > measured semantic cache. Paraphrase-only precision **97–100%** at threshold
 > 0.84 on a 40-group adversarial corpus plus a fresh holdout; **38–47% paraphrase
 > recall in paraphrase-only calibration**; wrong answers **1.2–3.1%** on
-> deliberate hard negatives. On a 2-node EKS test (25 concurrent, mock
-> upstream), the cache cut wall time **8.3× on repeat traffic** (`0.72 s` vs
-> `5.97 s`), and on a flush-verified three-class sweep at 20–80% repeat share,
-> **attempted first-sight paraphrase recall was 37.9–40.8%** (**9.2–40.8%
-> end-to-end** due to budget skips, vs **0% for exact-only**). Cold starts are
-> slower than no cache, and the report says so.
+> deliberate hard negatives. On a 3-node EKS test (25 concurrent, mock
+> upstream), the cache cut wall time **8.9× on repeat traffic** (`0.67 s` vs
+> `5.90 s`), and on a flush-verified three-class sweep at 20–80% repeat share,
+> semantic beat exact-only by **5.6–9.8 points** overall; **attempted first-sight
+> paraphrase recall was 39.1–43.5%** (**18.3–30.8% end-to-end** due to budget
+> skips, vs **0% for exact-only**). Cold starts are slower than no cache, the
+> warm 160-prompt burst is only 3% faster than cache-off, and the report says so.
 
 ## Tight bullets
 
@@ -22,24 +23,38 @@ Every number is traceable to `docs/RESULTS.md` and the artifacts under
   paraphrase-only evaluation (46/47 and 46/120), **100% precision on a fresh
   holdout** (21/21, 95% CI 84.5–100). Guards cost recall and add no precision
   at this threshold — reported rather than hidden.
-- Repeat traffic on EKS: **100% hit, p50 49.6 ms / p95 138.9 ms vs 134.4 /
-  243.0 ms** cache-off, **0 upstream calls**, **8.3× faster wall clock**
-  (`0.72 s` vs `5.97 s`).
+- Repeat traffic on EKS: **100% hit, p50 41.2 ms / p95 90.1 ms vs 136.5 /
+  207.6 ms** cache-off, **0 upstream calls**, **8.9× faster wall clock**
+  (`0.67 s` vs `5.90 s`).
 - Three-class repeat-share sweep on EKS (20/50/80% share, bypass vs exact-only vs
-  semantic, generation-fenced flushes): **attempted first-sight paraphrase recall
-  37.9–40.8%** (**9.2–40.8% end-to-end**, `0–91` budget skips, **86.7–100.0%
-  precision**, `0–3` distinct wrong pairs) vs **0.0% end-to-end** on exact-only,
-  which never attempts a semantic lookup; exact-only reaches **66.8–83.1%**
-  overall via repeats, and at 80% share (`0` budget skips) semantic reaches
-  **91.1% vs 83.1%** (`6.61 s` vs `7.46 s` wall).
+  semantic, generation-fenced flushes): semantic reaches **82.8% / 86.6% /
+  88.8%** overall versus **73.0% / 77.8% / 83.2%** for exact-only
+  (**+9.8 / +8.8 / +5.6** points). **Attempted first-sight paraphrase recall is
+  39.3% / 43.5% / 39.1%** (**18.3% / 30.8% / 30.0% end-to-end**, `64 / 35 / 28`
+  budget skips, **94.4–97.3% first-sight precision**, `1–2` distinct wrong
+  pairs); exact-only is **0.0%** by construction. Semantic also lifts
+  repeat-paraphrase hit to **92.3% / 91.4% / 85.0%** vs **81.5% / 79.3% /
+  65.0%** exact-only. Wall clock is a tradeoff: exact-only is faster at 20%
+  (`10.03` vs `10.59 s`), semantic is faster at 50% (`8.53` vs `8.89 s`), and
+  exact-only is marginally faster at 80% (`7.42` vs `7.56 s`).
 - Upstream latency curve at 200/800/2000 ms (80% repeat share): wall-time gain
-  **4.5× / 4.1× / 6.0×** (`30.31 → 6.77 s`, `49.13 → 12.04 s`,
-  `87.44 → 14.67 s`); mean end-to-end `2725.4 → 405.8 ms` at 2 s upstream.
+  **4.2× / 6.0× / 7.3×** (`29.68 → 7.09 s`, `48.92 → 8.21 s`,
+  `87.25 → 11.99 s`); mean end-to-end `2719.2 → 316.8 ms` at 2 s upstream.
 - Semantic-lookup budget sweep (250/500/1000 ms, ConfigMap-verified per point,
   clean flushes, 20% share): **250 → 500 → 1000 ms** cuts budget skips
-  **134 → 8 → 0**, raises first-sight paraphrase hits **12.5% → 37.5% → 40.8%**
-  (`46.9% / 40.2% / 40.8%` attempted recall), lifts overall hit rate
-  **79.8% → 89.8% → 90.0%**, and cuts wall time **10.25 s → 8.55 s → 7.92 s**.
+  **232 → 40 → 0**, raises first-sight paraphrase hits **7.5% → 28.3% → 40.8%**
+  (`45.0% / 38.2% / 40.8%` attempted recall; the 250 ms figure is only 20
+  attempted lookups), lifts overall hit rate **67.9% → 86.9% → 90.4%**, and
+  cuts wall time **13.38 s → 8.97 s → 8.76 s**. The 500 ms row is an independent
+  replicate of the 20% semantic arm (`86.9%` vs `82.8%`), which is why
+  single-pass rows are quoted to about ±4 points.
+- Topology: **3× t4g.small** — two service nodes run one gateway and one
+  embedding replica each; a third node runs the generator, mock upstream, and
+  both Redis instances. CPU peaks in a 1-rep probe: gateway **252 / 500 m**,
+  embedding **387 / 1000 m**, bench **141 / 700 m**. Neither service is
+  CPU-saturated; the 500 ms budget skips come from single-worker inference
+  serialisation and burst arrival, not a CPU ceiling. The earlier co-located
+  topology did hit the embedding limit (`854–999 m`).
 
 ## Expanded
 
@@ -60,22 +75,32 @@ Every number is traceable to `docs/RESULTS.md` and the artifacts under
   that still serves free backends when the ceiling is reached.
 - Admin dashboard behind a random session id (HttpOnly, SameSite=Strict),
   throttled login, no token in any URL.
-- Load generator runs in-cluster; report generated from artifacts, with
-  min/median/max across 3 shuffled repetitions.
+- Load generator, mock upstream, and Redis run on a dedicated auxiliary node;
+  the report is generated from artifacts, with min/median/max across 3 shuffled
+  repetitions.
 
 ## Do not say
 
 - "95% cache hit rate" — false.
 - "43–54% of unseen paraphrases" — retracted. The old EKS figure mixed
   first-sight requests with later repeats; the three-class, flush-verified
-  re-measurement replaced it.
-- "250 ms halves the hit rate" — retracted. Every artifact in that sweep
-  recorded a live budget of 500 ms.
-- "The cache always wins" — cold starts are slower than no cache.
+  re-measurement replaced it. The `final2` and `final3` runs are archived under
+  `bench/results/archive/`; only `final4` is published.
+- "The old 250 ms sweep proves X" — retracted: every artifact in that sweep
+  recorded a live budget of 500 ms. The valid 2026-12-01 sweep does show 250 ms
+  cutting the hit rate to **67.9%** with **232** budget skips, versus **86.9%**
+  and **40** at 500 ms.
+- "The cache always wins" — cold starts are slower than no cache, and the warm
+  160-prompt burst is only 3% faster than cache-off (`5.71` vs `5.90 s`) because
+  most of its first-sight lookups hit the budget.
 - "100% upstream calls eliminated" without "100%-repeat workload".
 - "$X saved" — the dollar column is modelled against a free mock. Say
   "upstream calls avoided".
-- Any single-run number without its range. The warm arm spans 29.4–54.4%.
+- "The embedder is CPU-saturated" — false on the isolated 3-node topology:
+  peak **387 / 1000 m** (39%). The constraint is single-worker inference
+  serialisation and burst arrival. The older co-located run did hit 85–100%.
+- Any single-run number without its range. The warm arm spans **35.0–46.2%**,
+  and single-pass share rows are ±4 points.
 
 ## Interview answers
 

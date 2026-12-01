@@ -23,10 +23,13 @@ still goes upstream.
 | 16 | 6 | 332 ms | 642 ms | 153 |
 | 32 | 1 | 416 ms | 847 ms | 46 |
 
-**Measured on EKS** (2 replicas, 2 vCPU nodes): the embedder saturates. Peak CPU
-999 m against a 1000 m limit, and semantic lookups at 50 concurrency mostly
-exceed the budget. This is the bottleneck, and it is why the EKS warm hit rate
-is 26% versus 53% on the laptop.
+**Measured on EKS** (2 replicas, 2 vCPU nodes). In the older co-located topology
+the embedder did hit its CPU limit (`854–999 m` of `1000 m`) and semantic lookups
+at 50 concurrency mostly exceeded the budget. After moving the generator, mock
+upstream, and Redis to a dedicated node and running at 25 concurrency, the
+embedder peaks at `387 m / 1000 m` and the gateway at `252 m / 500 m`. The
+remaining limit is the single inference worker and burst arrival, not CPU. See
+`docs/RESULTS.md` §6.
 
 ## 2. Multi-instance gateway — built and run
 
@@ -107,23 +110,25 @@ entrypoint, and mock admin.
 
 What was actually run on `llm-gw-test`:
 
-- 2× `t4g.small` nodes, gateway 2 replicas, embedding 2 replicas (pinned for
-  the run so an autoscaler could not react mid-test)
+- 3× `t4g.small` nodes: two service nodes run gateway 2 replicas + embedding
+  2 replicas (pinned for the run so an autoscaler could not react mid-test),
+  and a dedicated `ng-aux` node runs the generator, mock upstream, and both
+  Redis instances
 - NodePort services. **This AWS account cannot create ELBs** (`OperationNotPermitted`),
   so the `LoadBalancer` path in the manifests is untested.
-- The load generator shares a node with the system under test: the account's
-  vCPU quota is 8 and fully used, so a dedicated `ng-bench` node group could not
-  be launched (`VcpuLimitExceeded`). Peak CPU per pod is reported instead.
+- Peak CPU per pod is reported from a separate 1-rep probe; neither service is
+  CPU-saturated on the isolated topology.
 
 Cost: the EKS control plane is roughly $0.10/hr and each `t4g.small` is roughly
-$0.02–0.03/hr on-demand, so this test stack is on the order of **$0.16–0.20/hr**
+$0.02–0.03/hr on-demand, so this test stack is on the order of **$0.22–0.26/hr**
 before data transfer. There is no load balancer or NAT gateway in this setup.
 
 ## 6. Known gaps
 
 - No cluster-wide budget: the paid-call ceiling is per process.
 - No per-tenant cost attribution beyond a modelled counter.
-- Embedding capacity is the binding constraint; more replicas or a GPU is the
-  next change, not a threshold tweak.
+- Embedding *serialisation* and burst arrival are the binding constraint, not
+  CPU: one inference worker per pod with an 8-text / 4 ms batch window. More
+  replicas, a second worker, or a GPU is the next change, not a threshold tweak.
 - The alias TTL bounds the lifetime of a wrong hit, but a wrong hit is still
   served fast until it expires or is deleted.

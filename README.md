@@ -182,7 +182,7 @@ annotated dashboard captures: [`docs/EVOLUTION.md`](docs/EVOLUTION.md).
 (`bench/results/calibration.md`). The 53% above is the *overall* warm hit rate
 and includes 40 prompts the cache has already seen. Do not swap them.
 
-### EKS (2× t4g.small, gateway 2 replicas, embedding 2 replicas)
+### EKS (3× t4g.small: 2 service nodes + 1 auxiliary, gateway 2 replicas, embedding 2 replicas)
 
 Three-arm repeat-share sweep (25 concurrent, 800 requests/arm, mock upstream,
 threshold 0.84, 500 ms lookup budget, generation-fenced flushes verified at
@@ -191,20 +191,27 @@ threshold 0.84, 500 ms lookup budget, generation-fenced flushes verified at
 and [`docs/RESULTS.md`](docs/RESULTS.md).
 
 - **Repeat traffic vs cache-off** (160 prompts, 3 shuffled reps): **100% hit**,
-  TTFT p50 **49.6 ms** / p95 **138.9 ms** (vs **134.4 / 243.0 ms**), **0**
-  upstream calls, **8.3× faster wall clock** (`0.72 s` vs `5.97 s`). Cold starts
-  are slower than cache-off (`432.3 ms` vs `134.4 ms` p50).
+  TTFT p50 **41.2 ms** / p95 **90.1 ms** (vs **136.5 / 207.6 ms**), **0**
+  upstream calls, **8.9× faster wall clock** (`0.67 s` vs `5.90 s`). Cold starts
+  are slower than cache-off (`489.1 ms` vs `136.5 ms` p50; `7.40 s` vs
+  `5.90 s` wall).
 - **Three-class repeat-share sweep (bypass vs exact-only vs semantic, 20–80%
-  share):** exact-only already reaches **66.8–83.1%** overall via repeats
+  share):** exact-only reaches **73.0% / 77.8% / 83.2%** overall via repeats
   (**0%** first-sight paraphrase hit by construction). Semantic reaches
-  **69.5% / 72.0% / 91.1%** overall (`6.61 s` vs `7.46 s` exact-only wall at
-  80% share where `0` lookups hit the budget), with **9.2–40.8%** end-to-end
-  `first_sight_paraphrase` hit (**37.9–40.8% first-sight attempted recall**
-  across lookups that ran; at 20% and 50% share, `81/120` and `91/120`
-  first-sight lookups hit the 500 ms budget).
+  **82.8% / 86.6% / 88.8%**, a **+9.8 / +8.8 / +5.6** point gap, with
+  **18.3% / 30.8% / 30.0%** end-to-end `first_sight_paraphrase` hit
+  (**39.3% / 43.5% / 39.1% first-sight attempted recall**; `64 / 35 / 28`
+  first-sight lookups hit the 500 ms budget). Semantic also lifts
+  repeat-paraphrase hit to **92.3% / 91.4% / 85.0%** versus **81.5% / 79.3% /
+  65.0%** exact-only. The wall-clock tradeoff is real: exact-only is faster at
+  20% share (`10.03` vs `10.59 s`), semantic is faster at 50% (`8.53` vs
+  `8.89 s`), and exact-only is marginally faster at 80% (`7.42` vs `7.56 s`).
 - **Upstream latency curve** (80% share, 200 / 800 / 2000 ms upstream TTFT):
-  **4.5× / 4.1× / 6.0×** faster wall clock (`87.44 s → 14.67 s` and mean e2e
-  `2725.4 → 405.8 ms` at 2 s upstream).
+  **4.2× / 6.0× / 7.3×** faster wall clock (`87.25 s → 11.99 s` and mean e2e
+  `2719.2 → 316.8 ms` at 2 s upstream).
+- **Semantic-lookup budget** (250/500/1000 ms, ConfigMap-verified per point):
+  skips **232 → 40 → 0**, overall hit **67.9% → 86.9% → 90.4%**, first-sight
+  end-to-end **7.5% → 28.3% → 40.8%**, wall **13.38 → 8.97 → 8.76 s**.
 - The laptop table above and calibration numbers live independently and do not
   depend on the EKS flush path. The earlier 2026-11-22 repeat-share (`43–54%`)
   and 500 ms-stale budget artifacts are withdrawn and quarantined under
@@ -212,9 +219,13 @@ and [`docs/RESULTS.md`](docs/RESULTS.md).
 
 Read the rows honestly:
 
-- **The overall hit rate is dominated by exact/alias matches** on prompts the cache has
-  already seen (`94.8%` of all hits at 20% share). Only the `first_sight_paraphrase`
-  class measures semantic recall.
+- **The overall hit rate is dominated by exact/alias matches** on prompts the
+  cache has already seen (`91–94%` of all hits across the 20–80% shares). Only
+  the `first_sight_paraphrase` class measures semantic recall.
+- **The warm 160-prompt burst is only 3% faster than cache-off** (`5.71` vs
+  `5.90 s`) because 40–74 of its 120 first-sight lookups hit the 500 ms budget.
+  The repeat-share sweep is the cleaner semantic result because repeats pace
+  the first-sight arrivals.
 - **An earlier 50-concurrent run showed the cache losing on repeat traffic.**
   That was a configuration bug (the budget wrapped exact hits; skipped misses
   were never stored), now fixed and documented in `docs/RESULTS.md`.
@@ -341,8 +352,8 @@ a lookup takes longer than `GATEWAY_CACHE_LOOKUP_BUDGET_MS` (default 500 ms), th
 request skips the cache and goes upstream. Without it, a saturated embedder
 makes a cold start *worse* than no cache. A skipped lookup is still stored from a
 bounded background queue, so the cache warms. In the ConfigMap-verified sweep at
-20% repeat share, `250 / 500 / 1000 ms` yielded `134 / 8 / 0` budget skips and
-`12.5% / 37.5% / 40.8%` first-sight paraphrase hits (`90.0%` overall at `1000 ms`).
+20% repeat share, `250 / 500 / 1000 ms` yielded `232 / 40 / 0` budget skips and
+`7.5% / 28.3% / 40.8%` first-sight paraphrase hits (`90.4%` overall at `1000 ms`).
 See [`docs/RESULTS.md`](docs/RESULTS.md).
 
 **Why separate Redis for cache?** Cache keys are evictable; rate-limit counters
@@ -421,7 +432,8 @@ via `host.docker.internal`).
 ## AWS EKS (test)
 
 Credentials come from `~/.aws` (region `ap-south-1`). Cluster `llm-gw-test`,
-**2× t4g.small** (Graviton, 2 vCPU each).
+**3× t4g.small** (Graviton, 2 vCPU each): two service nodes plus one auxiliary
+node.
 
 ```bash
 make aws-up        # eksctl create cluster (~15–20 min, billed)
@@ -432,20 +444,22 @@ make aws-down      # FORCE=1 make aws-down to skip the prompt
 
 **What actually ran**, as opposed to what the manifests describe:
 
-- gateway **2 replicas**, embedding **2 replicas**, HPAs pinned for the run
+- gateway **2 replicas**, embedding **2 replicas**, HPAs pinned to 2/2 for the
+  run; gateway and embedding have pod anti-affinity so each service node runs
+  one of each
 - `redis` (`noeviction`, limiter + flight locks) and `redis-cache`
   (`allkeys-lru`, cache entries only)
 - **NodePort**, because this AWS account cannot create ELBs
   (`OperationNotPermitted`). The `LoadBalancer` path is untested.
-- The load generator runs **in-cluster on the same two nodes**: the vCPU quota
-  (8) was fully used, so a dedicated node group could not launch
-  (`VcpuLimitExceeded`). Per-pod peak CPU is reported with the results, from a
-  separate 1-rep probe of the same suite.
-- `deploy/k8s/03-gateway.yaml` still declares 2–6 replicas; the tested topology
-  is the bullet list above, not the manifest's maximum.
+- The load generator, mock upstream, and both Redis instances run on the
+  dedicated `ng-aux` node (`deploy/eksctl-aux.yaml`), so the two service nodes
+  run only gateway and embedding. Per-pod peak CPU is reported with the results,
+  from a separate 1-rep probe of the same suite.
+- `deploy/k8s/03-gateway.yaml` and `deploy/k8s/02-embedding.yaml` pin both HPAs
+  to 2/2; raise `maxReplicas` to scale.
 
 Cost: control plane ≈ $0.10/hr, each `t4g.small` ≈ $0.02–0.03/hr, so on the
-order of **$0.16–0.20/hr** before data transfer. No load balancer, no NAT
+order of **$0.22–0.26/hr** before data transfer. No load balancer, no NAT
 gateway. Delete it when done.
 
 ---

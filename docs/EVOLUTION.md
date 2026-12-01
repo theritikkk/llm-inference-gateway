@@ -113,7 +113,7 @@ flowchart TD
 
     H["<b>v5 · fixes</b><br/>budget → embedding only · CacheWriter<br/>atomic hosted cap + refund<br/>session cookie · login throttle · IP allow-list"]
     I["<b>v6 · corrected run</b><br/>25 concurrent · 3 reps · shuffled arm order<br/>report generated from JSONL · min/median/max"]
-    J["<b>now</b><br/>bypass vs exact-only vs semantic · fenced flush<br/>first-sight 38–41% attempted (9–41% e2e)<br/>repeat traffic 8.3× faster wall"]
+    J["<b>now</b><br/>3-node EKS · bypass vs exact-only vs semantic<br/>first-sight 39–44% attempted (18–31% e2e)<br/>repeat traffic 8.9× faster wall"]
 
     A --> B --> C --> D --> E
     E -->|"semantic hit rate low"| F
@@ -145,6 +145,7 @@ tail was the second.
 | semantic lookup budget | wrapped exact + alias + embedding | embedding only; exact/alias never bounded |
 | skipped misses | discarded → cache never warmed | queued to `CacheWriter`, stored in background |
 | concurrency | 50 clients on 2× t4g.small | 25 clients, HPAs pinned during the run |
+| topology | generator, mock, and Redis shared the two service nodes | generator, mock, and Redis on a dedicated third node; service nodes run only gateway + embedding |
 | hit-tail behavior | p95 hit 1.41 s ≈ p95 miss 1.46 s | p95 hit 70 ms vs miss 195 ms (live sample) |
 | paid-call cap | check-then-record race (TOCTOU) | atomic `reserve()`, refund when a free backend serves |
 | admin auth | token in URL; raw token in cookie | login form, random session id, HttpOnly cookie, throttled, IP allow-list |
