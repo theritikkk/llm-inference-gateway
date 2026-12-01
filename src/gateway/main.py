@@ -1,0 +1,622 @@
+from __future__ import annotations
+
+import asyncio
+import hmac
+import logging
+import time
+import uuid
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
+from pydantic import BaseModel
+from starlette.responses import RedirectResponse, StreamingResponse
+
+from .auth import TenantContext, require_admin, tenant_from_request
+from .cache import (
+    CacheWriter,
+    EmbeddingBatcher,
+    MemoryFlight,
+    MemoryStore,
+    RedisFlight,
+    RedisStore,
+    SemanticCache,
+    build_embedding_provider,
+)
+from .cache.text import normalize, system_fingerprint
+from .config import Settings, load_dotenv
+from .errors import GatewayError
+from .logging_setup import setup_logging
+from .metrics import GatewayMetrics
+from .pipeline import Pipeline
+from .ratelimit import HostedBudget, RateLimiter
+from .router import Router
+from .schemas import ChatCompletionRequest
+from .sessions import LoginThrottle, SessionStore
+from .stats import Stats
+
+try:
+    from redis.asyncio import Redis
+except Exception:  # pragma: no cover
+    Redis = None  # type: ignore[assignment]
+
+log = logging.getLogger("gateway")
+
+
+class CacheLookupBody(BaseModel):
+    prompt: str
+    model: str = "*"
+    tenant: str = "debug"
+    system_fingerprint: str = ""
+
+
+def create_app(
+    settings: Settings | None = None,
+    *,
+    store_override=None,
+    embedder_override=None,
+    redis_override=None,
+    start_health_loop: bool = True,
+) -> FastAPI:
+    if settings is None:
+        load_dotenv()
+        settings = Settings.from_env()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        setup_logging(settings.log_level, settings.log_format)
+        metrics = GatewayMetrics(settings.metrics_enabled)
+        stats = Stats(settings.recent_requests_buffer)
+        app.state.metrics = metrics
+        app.state.stats = stats
+        app.state.started_at = time.time()
+
+        redis_client = redis_override
+        redis_ok = False
+        if redis_client is not None:
+            try:
+                redis_ok = bool(await asyncio.wait_for(redis_client.ping(), timeout=2.0))
+            except Exception as exc:
+                log.warning("redis ping failed: %s", exc)
+                redis_client = None
+        elif settings.redis_url and Redis is not None:
+            candidate = Redis.from_url(
+                settings.redis_url,
+                encoding="utf-8",
+                decode_responses=False,
+                socket_connect_timeout=1.0,
+                socket_timeout=1.0,
+            )
+            try:
+                redis_ok = bool(await asyncio.wait_for(candidate.ping(), timeout=2.0))
+                redis_client = candidate
+            except Exception as exc:
+                log.warning("redis unavailable (%s); falling back to in-process store", exc)
+                try:
+                    await candidate.aclose()
+                except Exception:
+                    pass
+                redis_client = None
+
+        if store_override is not None:
+            store = store_override
+        elif redis_client is not None:
+            store = RedisStore(
+                # Cache entries live in their own instance when configured, so
+                # an LRU eviction policy can never drop rate-limit counters or
+                # flight locks.
+                settings.redis_cache_url or settings.redis_url,
+                max_entries=settings.cache_max_entries,
+                ttl_s=settings.cache_ttl_s,
+            )
+        else:
+            store = MemoryStore(settings.cache_max_entries, settings.cache_ttl_s)
+
+        if embedder_override is not None:
+            provider = embedder_override
+        else:
+            provider = await build_embedding_provider(settings)
+
+        batcher = EmbeddingBatcher(
+            provider,
+            settings.embed_batch_window_ms,
+            settings.embed_batch_max,
+            on_batch=metrics.embedding_batch.observe,
+            on_wait=metrics.embedding_queue_seconds.observe,
+            on_drop=metrics.embedding_dropped.inc,
+        )
+        await batcher.start()
+
+        async def _queue_depth() -> None:
+            while True:
+                metrics.embedding_queue_depth.set(batcher.qsize())
+                await asyncio.sleep(0.5)
+
+        depth_task = asyncio.create_task(_queue_depth(), name="embed-depth")
+        cache = SemanticCache(settings, store, batcher, metrics, stats)
+        writer = CacheWriter(
+            cache,
+            workers=settings.cache_write_workers,
+            maxsize=settings.cache_write_queue_max,
+        )
+        await writer.start()
+
+        if settings.singleflight_enabled and redis_client is not None:
+            flight: MemoryFlight | RedisFlight = RedisFlight(redis_client, enabled=True)
+        else:
+            flight = MemoryFlight(enabled=settings.singleflight_enabled)
+
+        limiter = RateLimiter(settings, metrics, redis_client)
+        router = Router(settings, metrics)
+        if start_health_loop:
+            await router.start_health_loop()
+        pipeline = Pipeline(
+            settings, cache, router, limiter, flight, metrics, stats, HostedBudget(), writer
+        )
+
+        metrics.set_build_info(
+            version="0.1.0",
+            embedder=provider.id,
+            cache_scope=settings.cache_scope,
+            cache_threshold=str(settings.cache_threshold),
+        )
+        app.state.redis = redis_client
+        app.state.redis_ok = redis_ok
+        app.state.sessions = SessionStore(redis_client)
+        app.state.login_throttle = LoginThrottle()
+        app.state.store = store
+        app.state.embedder = provider
+        app.state.batcher = batcher
+        app.state.cache = cache
+        app.state.writer = writer
+        app.state.flight = flight
+        app.state.limiter = limiter
+        app.state.router = router
+        app.state.pipeline = pipeline
+        log.info(
+            "gateway ready",
+            extra={
+                "embedder": provider.id,
+                "backends": [b.name for b in settings.backends if b.enabled],
+                "cache_scope": settings.cache_scope,
+                "cache_threshold": settings.cache_threshold,
+                "redis": bool(redis_client),
+            },
+        )
+        try:
+            yield
+        finally:
+            depth_task.cancel()
+            await writer.close()
+            await router.close()
+            await batcher.close()
+            try:
+                await store.close()
+            except Exception:
+                pass
+            if redis_client is not None:
+                try:
+                    await redis_client.aclose()
+                except Exception:
+                    pass
+
+    app = FastAPI(
+        title="LLM Inference Gateway",
+        version="0.1.0",
+        description="OpenAI-compatible streaming gateway with semantic caching and per-tenant limits.",
+        docs_url="/docs",
+        redoc_url=None,
+        lifespan=lifespan,
+    )
+    app.state.settings = settings
+
+    @app.exception_handler(GatewayError)
+    async def gateway_error_handler(request: Request, exc: GatewayError) -> JSONResponse:
+        headers = dict(exc.headers)
+        if exc.status_code == 401:
+            headers.setdefault("www-authenticate", "Bearer")
+        return JSONResponse(exc.body(), status_code=exc.status_code, headers=headers)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+        first = exc.errors()[0] if exc.errors() else {}
+        loc = ".".join(str(x) for x in first.get("loc", []))
+        message = first.get("msg", "invalid request")
+        return JSONResponse(
+            {
+                "error": {
+                    "message": f"{loc}: {message}" if loc else message,
+                    "type": "invalid_request_error",
+                    "param": loc or None,
+                    "code": "invalid_request",
+                }
+            },
+            status_code=400,
+        )
+
+    @app.middleware("http")
+    async def request_context(request: Request, call_next):
+        request_id = request.headers.get("x-request-id") or f"req_{uuid.uuid4().hex[:24]}"
+        request.state.request_id = request_id
+        content_length = request.headers.get("content-length")
+        if content_length and int(content_length) > settings.max_request_bytes:
+            return JSONResponse(
+                {"error": {"message": "request body too large", "type": "invalid_request_error", "code": "body_too_large"}},
+                status_code=413,
+            )
+        started = time.perf_counter()
+        request.state.started_at = started
+        if hasattr(request.app.state, "metrics"):
+            request.app.state.metrics.inflight.inc()
+        try:
+            response = await call_next(request)
+        finally:
+            if hasattr(request.app.state, "metrics"):
+                request.app.state.metrics.inflight.dec()
+        response.headers["x-request-id"] = request_id
+        response.headers["x-gateway-version"] = "0.1.0"
+        response.headers["server-timing"] = f"gateway;dur={(time.perf_counter() - started) * 1000:.2f}"
+        return response
+
+    @app.post("/v1/chat/completions")
+    async def chat_completions(
+        body: ChatCompletionRequest,
+        request: Request,
+        tenant: TenantContext = Depends(tenant_from_request),
+    ):
+        pipeline: Pipeline = request.app.state.pipeline
+        if not tenant.allows_model(body.model):
+            raise GatewayError(
+                403,
+                f"tenant {tenant.tenant!r} is not allowed to use model {body.model!r}",
+                code="model_not_allowed",
+                type="permission_error",
+            )
+        bypass = request.headers.get("x-gateway-cache-bypass", "").strip().lower() in {
+            "1",
+            "true",
+            "yes",
+        }
+        cache_mode = request.headers.get("x-gateway-cache-mode", "").strip().lower()
+        if cache_mode not in {"", "semantic", "exact"}:
+            raise GatewayError(
+                400,
+                "x-gateway-cache-mode must be semantic|exact",
+                code="invalid_cache_mode",
+                type="invalid_request_error",
+            )
+        request_id: str = request.state.request_id
+        opened = await pipeline.open(
+            body,
+            tenant,
+            request_id,
+            t0=request.state.started_at if hasattr(request.state, "started_at") else None,
+            bypass_cache=bypass,
+            cache_mode=cache_mode or None,
+        )
+        if body.stream:
+            headers = {
+                **opened.headers(),
+                "cache-control": "no-cache",
+                "x-accel-buffering": "no",
+                "connection": "keep-alive",
+            }
+            return StreamingResponse(
+                pipeline.sse(opened),
+                media_type="text/event-stream",
+                headers=headers,
+            )
+        response = await pipeline.collect(opened)
+        return JSONResponse(
+            response.model_dump(exclude_none=True), headers=opened.headers()
+        )
+
+    @app.get("/v1/models")
+    async def list_models(request: Request, tenant: TenantContext = Depends(tenant_from_request)):
+        settings: Settings = request.app.state.settings
+        names: set[str] = set()
+        for backend in settings.backends:
+            if not backend.enabled:
+                continue
+            for logical, upstream in backend.models.items():
+                names.add(upstream if logical == "*" else logical)
+        return {
+            "object": "list",
+            "data": [
+                {
+                    "id": name,
+                    "object": "model",
+                    "created": 0,
+                    "owned_by": "gateway",
+                }
+                for name in sorted(names)
+                if tenant.allows_model(name)
+            ],
+        }
+
+    @app.get("/metrics")
+    async def metrics_endpoint(request: Request):
+        payload, content_type = request.app.state.metrics.render()
+        return PlainTextResponse(content=payload, media_type=content_type)
+
+    @app.get("/healthz")
+    async def healthz():
+        return {"status": "ok", "version": "0.1.0"}
+
+    @app.get("/readyz")
+    async def readyz(request: Request):
+        redis_ok = request.app.state.redis_ok
+        backends = request.app.state.router.snapshot()
+        any_healthy = any(b["healthy"] for b in backends.values())
+        any_closed = any(b["circuit"]["state"] != "open" for b in backends.values())
+        status = 200 if (any_closed or any_healthy) else 503
+        return JSONResponse(
+            {
+                "status": "ready" if status == 200 else "degraded",
+                "redis": redis_ok,
+                "embedder": request.app.state.embedder.id,
+                "cache": "redis" if isinstance(request.app.state.store, RedisStore) else "memory",
+                "backends": {k: {"healthy": v["healthy"], "circuit": v["circuit"]["state"]} for k, v in backends.items()},
+            },
+            status_code=status,
+        )
+
+    @app.get("/admin/stats")
+    async def admin_stats(request: Request, _: None = Depends(require_admin)):
+        stats: Stats = request.app.state.stats
+        snapshot = stats.snapshot()
+        snapshot["backends_runtime"] = request.app.state.router.snapshot()
+        snapshot["embedder"] = request.app.state.embedder.id
+        snapshot["redis"] = request.app.state.redis_ok
+        snapshot["embedding_queue_depth"] = request.app.state.batcher.qsize()
+        snapshot["cache_config"] = {
+            "enabled": settings.cache_enabled,
+            "mode": settings.cache_mode,
+            "scope": settings.cache_scope,
+            "threshold": settings.cache_threshold,
+            "ambiguity_margin": settings.cache_ambiguity_margin,
+            "singleflight": settings.singleflight_enabled,
+            "max_temperature": settings.cache_max_temperature,
+            "single_turn_only": settings.cache_single_turn_only,
+        }
+        cache: SemanticCache = request.app.state.cache
+        writer: CacheWriter = request.app.state.writer
+        writers = await writer.pending_by_writer()
+        snapshot["cache_store"] = {
+            "entries": await cache.count_all(),
+            "aliases": await cache.alias_count_all(),
+            "generation": await cache.global_generation(),
+            "writer_queue_depth": writer.qsize(),
+            "writer_pending": writer.pending,
+            "cluster_writer_pending": sum(writers.values()),
+            "writers": writers,
+            "stale_writes": snapshot.get("counters", {}).get(
+                "cache_stale_writes", 0
+            ),
+        }
+        return snapshot
+
+    @app.get("/admin/config")
+    async def admin_config(request: Request, _: None = Depends(require_admin)):
+        return {
+            "version": "0.1.0",
+            "embedder": request.app.state.embedder.id,
+            "embedding_dim": request.app.state.embedder.dim,
+            "cache": {
+                "enabled": settings.cache_enabled,
+                "mode": settings.cache_mode,
+                "scope": settings.cache_scope,
+                "threshold": settings.cache_threshold,
+                "margin": settings.cache_ambiguity_margin,
+                "ttl_s": settings.cache_ttl_s,
+                "max_entries": settings.cache_max_entries,
+                "candidates": settings.cache_candidates,
+                "singleflight": settings.singleflight_enabled,
+                "singleflight_window": settings.singleflight_window,
+                "max_temperature": settings.cache_max_temperature,
+                "single_turn_only": settings.cache_single_turn_only,
+                # Effective values, so an artifact can record what actually ran.
+                "lookup_budget_ms": settings.cache_lookup_budget_ms,
+                "alias_ttl_s": settings.cache_alias_ttl_s,
+                "write_workers": settings.cache_write_workers,
+                "write_queue_max": settings.cache_write_queue_max,
+                "flush_drain_timeout_s": settings.cache_flush_drain_timeout_s,
+            },
+            "backends": [
+                {
+                    "name": b.name,
+                    "kind": b.kind,
+                    "base_url": b.base_url,
+                    "models": b.models,
+                    "priority": b.priority,
+                    "max_concurrency": b.max_concurrency,
+                    "admission": b.admission,
+                }
+                for b in settings.backends
+                if b.enabled
+            ],
+            "ratelimit": {"enabled": settings.ratelimit_enabled, "fail_open": settings.ratelimit_fail_open},
+        }
+
+    @app.post("/admin/cache/lookup")
+    async def admin_cache_lookup(
+        body: CacheLookupBody, request: Request, _: None = Depends(require_admin)
+    ):
+        cache: SemanticCache = request.app.state.cache
+        fp = body.system_fingerprint or system_fingerprint([], None)
+        ns = cache.namespace(body.model, body.tenant, fp)
+        text = normalize(body.prompt)
+        vec = await cache.embed(text)
+        result = await cache.lookup_vector(ns, text, vec)
+        entry = result.entry
+        return {
+            "result": result.result,
+            "reason": result.reason,
+            "similarity": result.similarity,
+            "second_similarity": result.second_similarity,
+            "namespace": ns,
+            "matched": None
+            if entry is None
+            else {
+                "text": entry.text,
+                "backend": entry.backend,
+                "model": entry.model,
+                "age_s": round(time.time() - entry.created_at, 1),
+                "hits": entry.hits,
+            },
+        }
+
+    async def _flush_cache(request: Request, namespace: str | None) -> dict:
+        """Flush, drain writers on every replica, and prove the cache is empty.
+
+        The epoch lives in Redis, so a writer on either gateway replica drops
+        its pre-flush work even though this request reaches only one replica.
+        The drain also uses the shared writer registry: the other replica's
+        in-flight jobs still consume the embedder, so waiting only for the
+        local queue would let the previous arm bleed into the next one.
+        """
+        cache: SemanticCache = request.app.state.cache
+        writer: CacheWriter = request.app.state.writer
+        removed = await cache.flush(namespace)
+        drained = await writer.drain(settings.cache_flush_drain_timeout_s)
+        writers = await writer.pending_by_writer()
+        if namespace is None:
+            entries = await cache.count_all()
+            aliases = await cache.alias_count_all()
+            generation = {"global": await cache.global_generation()}
+        else:
+            entries = await cache.count(namespace)
+            aliases = await cache.alias_count(namespace)
+            generation = (await cache.generation(namespace)).as_dict()
+        clean = bool(drained and not writers and entries == 0 and aliases == 0)
+        return {
+            "flushed": removed,
+            "namespace": namespace,
+            "entries_after_flush": entries,
+            "aliases_after_flush": aliases,
+            "generation": generation,
+            "writer_drained": drained,
+            "writer_pending": writer.pending,
+            "cluster_writer_pending": sum(writers.values()),
+            "writers": writers,
+            "clean": clean,
+        }
+
+    @app.post("/admin/cache/flush")
+    async def admin_cache_flush(
+        request: Request, namespace: str | None = None, _: None = Depends(require_admin)
+    ):
+        result = await _flush_cache(request, namespace)
+        return JSONResponse(result, status_code=200 if result["clean"] else 503)
+
+    @app.post("/admin/reset")
+    async def admin_reset(
+        request: Request, flush_cache: bool = False, _: None = Depends(require_admin)
+    ):
+        flush_result = await _flush_cache(request, None) if flush_cache else None
+        request.app.state.stats.reset()
+        payload: dict = {
+            "reset": True,
+            "cache_flushed": flush_result["flushed"] if flush_result else 0,
+        }
+        if flush_result is not None:
+            payload["cache_flush"] = flush_result
+        return JSONResponse(
+            payload,
+            status_code=200
+            if flush_result is None or flush_result["clean"]
+            else 503,
+        )
+
+    @app.get("/admin/backends")
+    async def admin_backends(request: Request, _: None = Depends(require_admin)):
+        return request.app.state.router.snapshot()
+
+    @app.post("/admin/login")
+    async def admin_login(request: Request):
+        """Exchange the admin token for a random session id in an HttpOnly cookie.
+
+        The cookie never contains the admin token. Attempts are throttled per
+        client IP, and the cookie is Secure when the request arrived over HTTPS.
+        """
+        ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
+            request.client.host if request.client else "unknown"
+        )
+        throttle: LoginThrottle = request.app.state.login_throttle
+        if not throttle.allowed(ip):
+            retry = throttle.retry_after(ip)
+            return JSONResponse(
+                {"error": "too many login attempts", "retry_after_s": retry},
+                status_code=429,
+                headers={"retry-after": str(retry)},
+            )
+
+        body = {}
+        try:
+            body = await request.json()
+        except Exception:
+            form = await request.form()
+            body = dict(form)
+        token = str(body.get("token", ""))
+        if not token or not hmac.compare_digest(token, settings.admin_token):
+            throttle.record(ip)
+            return JSONResponse({"error": "invalid admin token"}, status_code=403)
+
+        sid = await request.app.state.sessions.create()
+        response = JSONResponse({"ok": True})
+        secure = request.url.scheme == "https" or request.headers.get(
+            "x-forwarded-proto", ""
+        ) == "https"
+        response.set_cookie(
+            "gw_admin",
+            sid,
+            httponly=True,
+            samesite="strict",
+            secure=secure,
+            max_age=8 * 3600,
+            path="/",
+        )
+        return response
+
+    @app.post("/admin/logout")
+    async def admin_logout(request: Request):
+        sid = request.cookies.get("gw_admin", "")
+        if sid:
+            await request.app.state.sessions.revoke(sid)
+        response = JSONResponse({"ok": True})
+        response.delete_cookie("gw_admin", path="/")
+        return response
+
+    @app.post("/admin/cache/alias/delete")
+    async def admin_cache_alias_delete(
+        body: CacheLookupBody, request: Request, _: None = Depends(require_admin)
+    ):
+        """Delete a bad alias. The primary entry it points at is untouched."""
+        cache: SemanticCache = request.app.state.cache
+        fp = body.system_fingerprint or system_fingerprint([], None)
+        ns = cache.namespace(body.model, body.tenant, fp)
+        removed = await cache.delete_alias(ns, normalize(body.prompt))
+        return {"deleted": removed, "namespace": ns}
+
+    @app.get("/dashboard", response_class=HTMLResponse)
+    async def dashboard(request: Request):
+        # Unauthenticated visitors get the login form, never the data view.
+        authed = False
+        token = request.headers.get("x-admin-token", "")
+        if token and hmac.compare_digest(token, settings.admin_token):
+            authed = True
+        sid = request.cookies.get("gw_admin", "")
+        if not authed and sid:
+            authed = await request.app.state.sessions.valid(sid)
+        path = Path(__file__).parent / "web" / (
+            "dashboard.html" if authed else "login.html"
+        )
+        return HTMLResponse(path.read_text())
+
+    @app.get("/")
+    async def root():
+        return RedirectResponse("/dashboard")
+
+    return app

@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Inference Gateway · Observability</title>
+<style>
+  /* Grafana Dark palette */
+  :root {
+    --bg: #111217;
+    --panel: #181B1F;
+    --panel-2: #1F2226;
+    --border: #2C3235;
+    --text: #CCCCDC;
+    --muted: #8E929E;
+    --green: #73BF69;
+    --yellow: #FADE2A;
+    --orange: #FF9830;
+    --red: #F2495C;
+    --blue: #5794F2;
+    --purple: #B877D9;
+    --teal: #00A8A8;
+    --pink: #FF7383;
+    --nav: #181B1F;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 13px/1.45 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, .big, td.mono, .tick { font-variant-numeric: tabular-nums; }
+
+  /* top nav */
+  .nav {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--nav); border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+  }
+  .nav .logo {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: linear-gradient(135deg, var(--orange), var(--red) 55%, var(--purple));
+    display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff;
+    box-shadow: 0 0 12px #ff983044;
+  }
+  .nav h1 { font-size: 14px; font-weight: 600; margin: 0; letter-spacing: .2px; }
+  .nav h1 span { color: var(--orange); }
+  .nav .crumb { color: var(--muted); font-size: 12px; }
+  .nav .spacer { flex: 1; }
+  .refresh {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 4px; padding: 4px 8px; font-size: 12px; color: var(--text);
+  }
+  .refresh select {
+    background: transparent; border: none; color: var(--text); font: inherit; outline: none;
+  }
+  .live-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 8px #73bf69aa; animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 14px 16px 48px; }
+
+  /* dashboard header */
+  .head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin: 6px 0 12px;
+  }
+  .head h2 { font-size: 18px; font-weight: 600; margin: 0; }
+  .head .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tagchip {
+    font-size: 11px; padding: 3px 8px; border-radius: 3px;
+    background: #2C3235; color: var(--muted);
+  }
+  button {
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    border-radius: 4px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  button:hover { border-color: #4A5568; background: var(--panel-2); }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button.danger { background: transparent; border-color: var(--red); color: var(--red); }
+  button.danger:hover { background: #f2495c1a; }
+
+  /* grid */
+  .grid { display: grid; grid-template-columns: repeat(24, 1fr); gap: 8px; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 2px;
+    padding: 8px 10px 10px; min-width: 0; position: relative; overflow: hidden;
+  }
+  .panel::before {
+    content: ''; position: absolute; inset: 0 0 auto 0; height: 1px;
+    background: linear-gradient(90deg, transparent, #ffffff08, transparent);
+  }
+  .p-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px; gap: 8px;
+  }
+  .p-title {
+    font-size: 11px; font-weight: 500; color: var(--muted);
+    letter-spacing: .3px; text-transform: uppercase; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .p-sub { font-size: 10px; color: #6E7278; }
+  .s2 { grid-column: span 2; } .s3 { grid-column: span 3; } .s4 { grid-column: span 4; }
+  .s6 { grid-column: span 6; } .s8 { grid-column: span 8; } .s12 { grid-column: span 12; }
+  .s16 { grid-column: span 16; } .s24 { grid-column: span 24; }
+  @media (max-width: 1100px) {
+    .s2,.s3 { grid-column: span 4; }
+    .s4,.s6 { grid-column: span 8; }
+    .s8,.s12,.s16 { grid-column: span 24; }
+  }
+  @media (max-width: 680px) {
+    .s2,.s3,.s4,.s6 { grid-column: span 12; }
+  }
+
+  /* stat tiles */
+  .stat { display: flex; flex-direction: column; justify-content: space-between; min-height: 86px; }
+  .stat .val {
+    font-size: 26px; font-weight: 500; letter-spacing: -0.5px;
+    font-variant-numeric: tabular-nums; line-height: 1.1;
+  }
+  .stat .val small { font-size: 14px; color: var(--muted); font-weight: 400; }
+  .stat .foot { font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .c-green { color: var(--green); } .c-red { color: var(--red); }
+  .c-blue { color: var(--blue); } .c-orange { color: var(--orange); }
+  .c-purple { color: var(--purple); } .c-yellow { color: var(--yellow); }
+  .c-teal { color: var(--teal); }
+  .glow-g { text-shadow: 0 0 18px #73bf6944; }
+  .glow-b { text-shadow: 0 0 18px #5794f244; }
+  .glow-o { text-shadow: 0 0 18px #ff983044; }
+  .glow-r { text-shadow: 0 0 18px #f2495c44; }
+  .glow-p { text-shadow: 0 0 18px #b877d944; }
+
+  /* gauge */
+  .gauge-wrap { display: flex; align-items: center; gap: 10px; }
+  .gauge { width: 128px; height: 76px; flex: none; overflow: visible; display: block; }
+  .gauge-legend { font-size: 11px; color: var(--muted); display: grid; gap: 4px; }
+  .gauge-legend b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  /* charts */
+  .chart { width: 100%; height: 180px; display: block; }
+  .chart.tall { height: 200px; }
+  .legend-row {
+    display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px;
+    font-size: 11px; color: var(--muted);
+  }
+  .legend-row .sw {
+    display: inline-block; width: 10px; height: 3px; border-radius: 2px;
+    margin-right: 5px; vertical-align: middle;
+  }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th {
+    text-align: left; color: var(--muted); font-weight: 500; font-size: 10px;
+    letter-spacing: .5px; text-transform: uppercase; padding: 6px 8px;
+    border-bottom: 1px solid var(--border); background: #1c1f2488;
+  }
+  td { padding: 6px 8px; border-bottom: 1px solid #23272b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #ffffff05; }
+  .badge {
+    display: inline-block; font-size: 10px; padding: 1px 7px; border-radius: 3px; font-weight: 500;
+  }
+  .badge.hit { color: #C8F0C4; background: #234B22; }
+  .badge.miss { color: #C4CDD8; background: #2C3235; }
+  .badge.bypass, .badge.disabled { color: #FFD8A8; background: #4A3416; }
+  .badge.error { color: #FFB3BA; background: #5C1A20; }
+  .badge.ok { color: #C8F0C4; background: #234B22; }
+  .badge.down { color: #FFB3BA; background: #5C1A20; }
+  .badge.closed { color: #C8F0C4; background: #234B22; }
+  .badge.open { color: #FFB3BA; background: #5C1A20; }
+  .badge.half_open { color: #FFD8A8; background: #4A3416; }
+  code { color: #9ECBFF; font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace; font-size: 11px; }
+
+  .err { color: var(--red); font-size: 12px; margin-top: 8px; display: none; }
+  .footer { margin-top: 14px; color: #6E7278; font-size: 11px; display: flex; gap: 16px; flex-wrap: wrap; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .scroll { overflow: auto; max-height: 320px; }
+  .empty { color: var(--muted); font-size: 12px; padding: 12px; text-align: center; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="logo">GW</div>
+  <h1>LLM <span>Inference Gateway</span></h1>
+  <span class="crumb">/ dashboards / serving</span>
+  <div class="spacer"></div>
+  <div class="refresh">
+    <span class="live-dot"></span>
+    <select id="interval">
+      <option value="1000">1s</option>
+      <option value="1500" selected>1.5s</option>
+      <option value="3000">3s</option>
+      <option value="5000">5s</option>
+      <option value="10000">10s</option>
+    </select>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="head">
+    <h2>Serving overview</h2>
+    <div class="tags">
+      <span class="tagchip" id="chipEmbedder">embedder</span>
+      <span class="tagchip" id="chipRedis">redis</span>
+      <span class="tagchip" id="chipTh">threshold</span>
+      <span class="tagchip" id="chipUptime">uptime</span>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button id="pause">Pause</button>
+      <button class="danger" id="flush">Flush cache</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- stat row -->
+    <div class="panel stat s4">
+      <div class="p-head"><span class="p-title">Requests</span></div>
+      <div class="val c-blue glow-b" id="requests">0</div>
+      <div class="foot" id="reqsub">0 errors · 0 timed</div>
+    </div>
+    <div class="panel stat s4">
+      <div class="p-head"><span class="p-title">Error rate</span></div>
+      <div class="val c-green glow-g" id="errrate">0.00%</div>
+      <div class="foot" id="errsub">0 upstream errors · 0 truncations</div>
+    </div>
+    <div class="panel stat s4">
+      <div class="p-head"><span class="p-title">p95 TTFT · hit</span></div>
+      <div class="val c-green glow-g" id="p95hit">—</div>
+      <div class="foot" id="p50hit">p50 — · n=0</div>
+    </div>
+    <div class="panel stat s4">
+      <div class="p-head"><span class="p-title">p95 TTFT · miss</span></div>
+      <div class="val c-orange glow-o" id="p95miss">—</div>
+      <div class="foot" id="p50miss">p50 — · n=0</div>
+    </div>
+    <div class="panel stat s4">
+      <div class="p-head"><span class="p-title">Throughput</span></div>
+      <div class="val c-purple glow-p" id="tps">—</div>
+      <div class="foot">completion tokens / second</div>
+    </div>
+    <div class="panel stat s4">
+      <div class="p-head"><span class="p-title">Est. spend</span></div>
+      <div class="val c-yellow" id="cost">$0.0000</div>
+      <div class="foot">priced tokens since reset · $0 if unpriced</div>
+    </div>
+
+    <!-- ttft series -->
+    <div class="panel s16">
+      <div class="p-head">
+        <div>
+          <div class="p-title">Time to first token</div>
+          <div class="p-sub">client-side p50, rolling window</div>
+        </div>
+      </div>
+      <svg class="chart tall" id="ttftChart" viewBox="0 0 600 200" preserveAspectRatio="none"></svg>
+      <div class="legend-row">
+        <span><i class="sw" style="background:var(--green)"></i>cache hit p50</span>
+        <span><i class="sw" style="background:var(--orange)"></i>cache miss p50</span>
+        <span><i class="sw" style="background:var(--blue)"></i>all p50</span>
+      </div>
+    </div>
+
+    <!-- hit rate gauge -->
+    <div class="panel s8">
+      <div class="p-head"><span class="p-title">Cache hit rate</span></div>
+      <div class="gauge-wrap">
+        <svg class="gauge" id="hitGauge" viewBox="0 0 128 76"></svg>
+        <div class="gauge-legend">
+          <div>hit <b id="gHit">0</b></div>
+          <div>miss <b id="gMiss">0</b></div>
+          <div>bypass <b id="gBypass">0</b></div>
+          <div>lookups <b id="gLook">0</b></div>
+          <div style="margin-top:4px">upstream avoided <b id="avoided" class="c-green">0</b></div>
+        </div>
+      </div>
+      <div class="bar" style="height:6px;border-radius:3px;background:#2C3235;overflow:hidden;display:flex;margin-top:10px">
+        <i id="hitbar" style="background:var(--green);height:100%;width:0%"></i>
+        <i id="missbar" style="background:#4A5568;height:100%;width:0%"></i>
+      </div>
+    </div>
+
+    <!-- rps -->
+    <div class="panel s8">
+      <div class="p-head">
+        <div>
+          <div class="p-title">Request rate</div>
+          <div class="p-sub">requests completed, rolling</div>
+        </div>
+      </div>
+      <svg class="chart" id="rpsChart" viewBox="0 0 300 180" preserveAspectRatio="none"></svg>
+      <div class="legend-row">
+        <span><i class="sw" style="background:var(--blue)"></i>req / poll</span>
+        <span><i class="sw" style="background:var(--teal)"></i>tokens / s</span>
+      </div>
+    </div>
+
+    <!-- singleflight + embed -->
+    <div class="panel s8">
+      <div class="p-head"><span class="p-title">Coalescing &amp; embedding</span></div>
+      <div class="stat" style="min-height:0">
+        <div class="val c-teal" id="flights">0</div>
+        <div class="foot" id="flightssub">0 leaders · 0 coalesced · 0 timeout</div>
+      </div>
+      <div style="display:flex;gap:16px;margin-top:10px;font-size:12px">
+        <div>
+          <div class="p-sub">embed queue</div>
+          <div class="val c-orange" style="font-size:20px" id="eq">0</div>
+        </div>
+        <div>
+          <div class="p-sub">stores / errors</div>
+          <div class="val c-blue" style="font-size:20px" id="stores">0 / 0</div>
+        </div>
+        <div>
+          <div class="p-sub">single-flight</div>
+          <div class="val c-purple" style="font-size:20px" id="sfmode">on</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- errors trend -->
+    <div class="panel s8">
+      <div class="p-head">
+        <div>
+          <div class="p-title">Errors &amp; truncations</div>
+          <div class="p-sub">streams that did not finish cleanly</div>
+        </div>
+      </div>
+      <svg class="chart" id="errChart" viewBox="0 0 300 180" preserveAspectRatio="none"></svg>
+      <div class="legend-row">
+        <span><i class="sw" style="background:var(--red)"></i>errors</span>
+        <span><i class="sw" style="background:var(--yellow)"></i>4xx / truncations</span>
+      </div>
+    </div>
+
+    <!-- backends -->
+    <div class="panel s12">
+      <div class="p-head"><span class="p-title">Backends</span></div>
+      <table>
+        <thead><tr><th>name</th><th>health</th><th>circuit</th><th>inflight</th><th>ok</th><th>errors</th></tr></thead>
+        <tbody id="backends"></tbody>
+      </table>
+    </div>
+
+    <!-- runtime -->
+    <div class="panel s12">
+      <div class="p-head"><span class="p-title">Runtime</span></div>
+      <table>
+        <tbody>
+          <tr><td class="p-sub">embedder</td><td class="mono" id="embedder">—</td></tr>
+          <tr><td class="p-sub">threshold / margin</td><td class="mono" id="threshold">—</td></tr>
+          <tr><td class="p-sub">cache scope</td><td class="mono" id="scope">—</td></tr>
+          <tr><td class="p-sub">single-flight</td><td class="mono" id="sf">—</td></tr>
+          <tr><td class="p-sub">redis</td><td class="mono" id="redis">—</td></tr>
+          <tr><td class="p-sub">uptime</td><td class="mono" id="uptime">—</td></tr>
+          <tr><td class="p-sub">max temperature</td><td class="mono" id="maxtemp">—</td></tr>
+          <tr><td class="p-sub">single-turn only</td><td class="mono" id="singleturn">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- recent -->
+    <div class="panel s24">
+      <div class="p-head">
+        <span class="p-title">Recent requests</span>
+        <span class="p-sub">prompts are never shown · similarity only</span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>time</th><th>tenant</th><th>cache</th><th>sim</th><th>backend</th><th>ttft</th><th>total</th><th>tok</th><th>status</th></tr>
+          </thead>
+          <tbody id="recent"></tbody>
+        </table>
+      </div>
+      <div class="err" id="err"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Metrics: <a href="/metrics" target="_blank">/metrics</a></span>
+    <span>Config: <a href="/admin/config" target="_blank">/admin/config</a></span>
+    <span>Health: <a href="/readyz" target="_blank">/readyz</a></span>
+    <span>Gateway never renders prompt text. Similarity is the best candidate cosine.</span>
+  </div>
+</div>
+
+<script>
+const qs = new URLSearchParams(location.search);
+// The admin token is never read from the URL. It arrives as an HttpOnly
+// cookie set by /admin/login, which page scripts cannot read.
+const token = '';
+if (qs.get('token')) {
+  history.replaceState(null, '', '/dashboard');
+  console.warn('token in URL ignored; sign in at /dashboard');
+}
+
+const H = {
+  ttftHit: [], ttftMiss: [], ttftAll: [],
+  rps: [], tps: [], err: [], trunc: []
+};
+const MAX_PTS = 80;
+let paused = false, timer = null, lastReq = 0;
+
+const $ = id => document.getElementById(id);
+const fmtMs = v => v == null ? '—' : (v >= 1000 ? (v/1000).toFixed(2)+'s' : Math.round(v)+'ms');
+const fmtNum = v => (v ?? 0).toLocaleString();
+const fmtUsd = v => '$' + (v || 0).toFixed(4);
+
+function push(arr, v) {
+  if (v == null) return;
+  arr.push(v);
+  if (arr.length > MAX_PTS) arr.shift();
+}
+
+/* ---------- SVG time series ---------- */
+function seriesChart(svg, series, opts = {}) {
+  const w = 600, h = 200, padL = 6, padR = 44, padT = 8, padB = 16;
+  svg.innerHTML = '';
+  const all = series.flatMap(s => s.data).filter(v => v != null);
+  if (!all.length) {
+    svg.innerHTML = `<text x="50%" y="50%" fill="#6E7278" font-size="11" text-anchor="middle">waiting for data</text>`;
+    return;
+  }
+  const max = opts.max || Math.max(...all) * 1.15 || 1;
+  const min = 0;
+  const n = Math.max(...series.map(s => s.data.length), 2);
+  const X = i => padL + (n <= 1 ? 0 : (i / (n - 1)) * (w - padL - padR));
+  const Y = v => padT + (1 - (v - min) / (max - min)) * (h - padT - padB);
+
+  // grid + y ticks
+  let g = '';
+  for (let i = 0; i <= 4; i++) {
+    const val = min + (max - min) * (i / 4);
+    const y = Y(val);
+    g += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#2C3235" stroke-width="1"/>`;
+    g += `<text x="${w - padR + 6}" y="${y + 3}" fill="#6E7278" font-size="9">${fmtTick(val)}</text>`;
+  }
+  svg.innerHTML = g;
+
+  for (const s of series) {
+    if (!s.data.length) continue;
+    const pts = s.data.map((v, i) => [X(i + (n - s.data.length)), Y(v)]);
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const area = d + ` L${pts[pts.length-1][0].toFixed(1)} ${h-padB} L${pts[0][0].toFixed(1)} ${h-padB} Z`;
+    const gid = 'g' + s.color.replace(/[^a-z0-9]/gi, '');
+    svg.insertAdjacentHTML('beforeend',
+      `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+         <stop offset="0" stop-color="${s.color}" stop-opacity="0.35"/>
+         <stop offset="1" stop-color="${s.color}" stop-opacity="0.02"/>
+       </linearGradient></defs>
+       <path d="${area}" fill="url(#${gid})"/>
+       <path d="${d}" fill="none" stroke="${s.color}" stroke-width="1.8" stroke-linejoin="round"/>
+       <circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="2.5" fill="${s.color}"/>`
+    );
+    // last value
+    const last = s.data[s.data.length - 1];
+    svg.insertAdjacentHTML('beforeend',
+      `<text x="${w - padR - 4}" y="${Y(last) - 6}" fill="${s.color}" font-size="10" text-anchor="end">${fmtTick(last)}</text>`
+    );
+  }
+}
+
+function fmtTick(v) {
+  if (v >= 1000) return (v/1000).toFixed(1) + 'k';
+  if (v >= 10) return Math.round(v).toString();
+  return v.toFixed(1);
+}
+
+function drawGauge(pct) {
+  const svg = $('hitGauge');
+  const W = 128, H = 76;
+  const cx = W / 2, cy = 62, r = 48;
+  const p = Math.max(0, Math.min(1, Number(pct) || 0));
+
+  // Semicircle over the top: left (π) → right (2π). Always the minor arc.
+  const a0 = Math.PI;
+  const a1 = Math.PI + Math.max(0.004, p) * Math.PI;
+  const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+  const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+  const xe = cx + r, ye = cy; // p = 1 endpoint
+
+  const color = p > 0.5 ? '#73BF69' : p > 0.2 ? '#FADE2A' : '#F2495C';
+  const track = `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 0 1 ${xe.toFixed(2)} ${ye.toFixed(2)}`;
+  const val = `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `
+    <path d="${track}" fill="none" stroke="#2C3235" stroke-width="11" stroke-linecap="round"/>
+    <path d="${val}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round"/>
+    <text x="${cx}" y="${cy - 10}" text-anchor="middle" fill="#CCCCDC" font-size="17" font-weight="600">${Math.round(p * 100)}%</text>
+    <text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#8E929E" font-size="8">hit rate</text>
+  `;
+}
+
+/* ---------- load ---------- */
+async function load() {
+  if (paused) return;
+  try {
+    const r = await fetch('/admin/stats', { credentials: 'same-origin' });
+    if (!r.ok) throw new Error(r.status === 403 ? 'not signed in — open /dashboard to sign in' : 'HTTP ' + r.status);
+    const s = await r.json();
+    $('err').style.display = 'none';
+
+    const c = s.counters || {};
+    const cache = s.cache || {};
+    const ttft = s.ttft_ms || {};
+    const requests = c.requests || 0;
+
+    $('chipEmbedder').textContent = s.embedder || '';
+    $('chipRedis').textContent = s.redis ? 'redis' : 'memory fallback';
+    $('chipRedis').style.color = s.redis ? 'var(--green)' : 'var(--orange)';
+    $('chipTh').textContent = 'θ ' + s.cache_config?.threshold;
+    $('chipUptime').textContent = fmtUptime(s.uptime_s);
+
+    $('requests').textContent = fmtNum(requests);
+    $('reqsub').textContent = `${fmtNum(c.errors || 0)} errors · ${fmtNum(s.ttft_all_ms?.n || 0)} timed`;
+
+    const er = requests ? (c.errors || 0) / requests : 0;
+    const erEl = $('errrate');
+    erEl.textContent = (er * 100).toFixed(2) + '%';
+    erEl.className = 'val ' + (er > 0.05 ? 'c-red glow-r' : er > 0.01 ? 'c-orange glow-o' : 'c-green glow-g');
+    $('errsub').textContent = `${fmtNum(c.upstream_errors || 0)} upstream · ${fmtNum(cache.errors || 0)} cache err`;
+
+    const hit = ttft.hit, miss = ttft.miss;
+    $('p95hit').textContent = hit ? fmtMs(hit.p95) : '—';
+    $('p50hit').textContent = hit ? `p50 ${fmtMs(hit.p50)} · n=${hit.n}` : 'no hits yet';
+    $('p95miss').textContent = miss ? fmtMs(miss.p95) : '—';
+    $('p50miss').textContent = miss ? `p50 ${fmtMs(miss.p50)} · n=${miss.n}` : 'no misses yet';
+
+    $('tps').textContent = s.tokens_per_sec == null ? '—' : s.tokens_per_sec.toFixed(1);
+    $('cost').textContent = fmtUsd(s.cost_usd);
+    $('eq').textContent = fmtNum(s.embedding_queue_depth ?? 0);
+    $('stores').textContent = `${fmtNum(cache.stores)} / ${fmtNum(cache.errors)}`;
+
+    push(H.ttftHit, hit?.p50);
+    push(H.ttftMiss, miss?.p50);
+    push(H.ttftAll, s.ttft_all_ms?.p50);
+    seriesChart($('ttftChart'), [
+      { color: '#73BF69', data: H.ttftHit },
+      { color: '#FF9830', data: H.ttftMiss },
+      { color: '#5794F2', data: H.ttftAll },
+    ]);
+
+    const hr = cache.hit_rate;
+    drawGauge(hr);
+    const lookups = cache.lookups || 0;
+    $('gHit').textContent = fmtNum(cache.hits);
+    $('gMiss').textContent = fmtNum(cache.misses);
+    $('gBypass').textContent = fmtNum(cache.bypass);
+    $('gLook').textContent = fmtNum(lookups);
+    $('avoided').textContent = fmtNum(cache.hits);
+    const hp = lookups ? (cache.hits / lookups) * 100 : 0;
+    $('hitbar').style.width = hp + '%';
+    $('missbar').style.width = (100 - hp) + '%';
+
+    // rps = requests since last poll
+    const dreq = Math.max(0, requests - lastReq);
+    lastReq = requests;
+    push(H.rps, dreq);
+    push(H.tps, s.tokens_per_sec);
+    seriesChart($('rpsChart'), [
+      { color: '#5794F2', data: H.rps },
+      { color: '#00A8A8', data: H.tps },
+    ], { max: Math.max(10, ...H.rps, ...H.tps) * 1.2 });
+
+    const f = s.singleflight || {};
+    $('flights').textContent = fmtNum((f.leader || 0) + (f.coalesced || 0));
+    $('flightssub').textContent = `${fmtNum(f.leader||0)} leaders · ${fmtNum(f.coalesced||0)} coalesced · ${fmtNum(f.timeout||0)} timeout`;
+    $('sfmode').textContent = s.cache_config?.singleflight ? 'on' : 'off';
+
+    push(H.err, c.errors || 0);
+    push(H.trunc, c.upstream_errors || 0);
+    seriesChart($('errChart'), [
+      { color: '#F2495C', data: H.err },
+      { color: '#FADE2A', data: H.trunc },
+    ], { max: Math.max(4, ...H.err, ...H.trunc) * 1.2 });
+
+    $('errors') && 0; // legacy id gone
+    $('embedder').textContent = s.embedder;
+    $('threshold').textContent = `${s.cache_config.threshold} / ${s.cache_config.ambiguity_margin}`;
+    $('scope').textContent = s.cache_config.scope;
+    $('sf').textContent = s.cache_config.singleflight ? 'enabled' : 'disabled';
+    $('redis').textContent = s.redis ? 'connected' : 'memory fallback';
+    $('uptime').textContent = fmtUptime(s.uptime_s);
+    $('maxtemp').textContent = s.cache_config.max_temperature;
+    $('singleturn').textContent = s.cache_config.single_turn_only ? 'yes' : 'no';
+
+    const bs = s.backends_runtime || {};
+    $('backends').innerHTML = Object.entries(bs).map(([name, b]) => `
+      <tr>
+        <td><code>${name}</code></td>
+        <td><span class="badge ${b.healthy ? 'ok' : 'down'}">${b.healthy ? 'healthy' : 'down'}</span></td>
+        <td><span class="badge ${b.circuit.state}">${b.circuit.state}</span></td>
+        <td class="mono">${b.inflight}${b.max_concurrency ? ' / ' + b.max_concurrency : ''}</td>
+        <td class="mono">${fmtNum(b.stats?.success || 0)}</td>
+        <td class="mono">${fmtNum(b.stats?.errors || 0)}</td>
+      </tr>`).join('') || '<tr><td colspan="6" class="empty">no backends</td></tr>';
+
+    $('recent').innerHTML = (s.recent || []).map(r => {
+      const t = new Date(r.ts * 1000).toLocaleTimeString();
+      const cls = r.status >= 500 ? 'error' : r.cache;
+      return `<tr>
+        <td class="mono" style="color:var(--muted)">${t}</td>
+        <td>${r.tenant}</td>
+        <td><span class="badge ${cls}">${r.cache}</span></td>
+        <td class="mono">${r.similarity == null ? '—' : r.similarity.toFixed(3)}</td>
+        <td><code>${r.backend || '—'}</code></td>
+        <td class="mono">${fmtMs(r.ttft_ms)}</td>
+        <td class="mono">${fmtMs(r.total_ms)}</td>
+        <td class="mono">${fmtNum((r.prompt_tokens||0)+(r.completion_tokens||0))}</td>
+        <td class="mono" style="color:${r.status >= 400 ? 'var(--red)' : 'var(--muted)'}">${r.status}</td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="9" class="empty">no requests yet — send one via /v1/chat/completions</td></tr>';
+  } catch (e) {
+    const el = $('err');
+    el.style.display = 'block';
+    el.textContent = String(e.message || e);
+  }
+}
+
+function fmtUptime(s) {
+  if (s == null) return '—';
+  const m = Math.floor(s / 60), sec = Math.round(s % 60);
+  if (m >= 60) return Math.floor(m / 60) + 'h ' + (m % 60) + 'm';
+  return m + 'm ' + sec + 's';
+}
+
+function start() {
+  clearInterval(timer);
+  timer = setInterval(load, parseInt($('interval').value, 10));
+  load();
+}
+
+$('pause').onclick = () => {
+  paused = !paused;
+  $('pause').textContent = paused ? 'Resume' : 'Pause';
+  if (!paused) start();
+};
+$('flush').onclick = async () => {
+  if (!confirm('Flush the semantic cache for all tenants?')) return;
+  await fetch('/admin/reset?flush_cache=true', { method: 'POST', credentials: 'same-origin' });
+  Object.values(H).forEach(a => a.length = 0);
+  lastReq = 0;
+  load();
+};
+$('interval').onchange = start;
+start();
+</script>
+</body>
+</html>
