@@ -1,0 +1,512 @@
+{
+  "meta": {
+    "timestamp": "2026-12-01T18:28:17+00:00",
+    "cluster": "llm-gw-test / ap-south-1",
+    "nodes": "2x t4g.small service nodes (gateway + embedding) + 1x t4g.small auxiliary node (generator, mock, Redis)",
+    "gateway_replicas": 2,
+    "embedding_replicas": 2,
+    "lookup_budget_ms": 250.0,
+    "expected_budget_ms": 250.0,
+    "budget_samples": [
+      250.0,
+      250.0,
+      250.0,
+      250.0,
+      250.0,
+      250.0,
+      250.0,
+      250.0
+    ],
+    "cache_mode": "semantic",
+    "mode_samples": [
+      "semantic",
+      "semantic",
+      "semantic",
+      "semantic",
+      "semantic",
+      "semantic",
+      "semantic",
+      "semantic"
+    ],
+    "system_tag": "budget-250-final4-20261130T143555Z",
+    "arms": "cache",
+    "alias_ttl_s": 900,
+    "cache_threshold": 0.84,
+    "embed_batch_max": 16,
+    "embed_batch_window_ms": 8.0,
+    "cpu_peak": {
+      "bench": 0,
+      "gateway": 0,
+      "embedding": 0
+    },
+    "gateway_url": "http://gateway-lb.llm-gateway.svc",
+    "concurrency": 25,
+    "max_tokens": 48,
+    "reps": 3,
+    "prewarm": 25,
+    "retry_connect": 2
+  },
+  "share": {
+    "20": {
+      "cache": {
+        "name": "share20_cache",
+        "wall_s": 13.375,
+        "requests": 800,
+        "ok": 800,
+        "errors": 0,
+        "requests_per_sec": 59.82,
+        "status_counts": {
+          "200": 800
+        },
+        "cache_counts": {
+          "hit": 543,
+          "miss": 257
+        },
+        "hit_rate": 0.6787,
+        "correct_hits": 530,
+        "wrong_hits": 13,
+        "unattributed_hits": 0,
+        "hit_precision": 0.9761,
+        "connect_retries": 0,
+        "prewarm_keys": [
+          "0445fb083a54bacafa9f7b18",
+          "055c117d5181f8d980f8f029",
+          "12b8e9d25aad997ea71fc936",
+          "16bb646dfeefde4dd00695a4",
+          "173d595bff128ec9bba51883",
+          "21086a8a5e98d93980ac7936",
+          "2f19ef6925e7bfb0e678c60b",
+          "31191f0174963fdb8f64cca4",
+          "3301fd2da13b5f455d3037a3",
+          "3bbccac2f166d0c7b2c471cb",
+          "3f8839311e79dc2c3c0f3cb1",
+          "3ff297e9444d98564fa9aeec",
+          "459b2a2eb86eddc04d82a70b",
+          "4854826fd207d9d5cb8ac274",
+          "509a143009232ed3ff6f1f51",
+          "5a8120e7b65059a429f5f18d",
+          "5be31e958ab4cf7000783f1a",
+          "6287e9edfe7c723cb3554ba9",
+          "6fc3caed271de0ce92e0effe",
+          "71742d6b87dd57bff8d67e61",
+          "754a5b52775450b79fca3179",
+          "799500d64e54d3eedd67d929",
+          "800530dbd821f2a0cfa6fec3",
+          "90e0d24004315261f9919ddd",
+          "93d8aaa3d84c85213a6c44b7",
+          "9a42b25bffb3e25f695db89f",
+          "9a7a5d405c4a3f4f70247771",
+          "9f73c2716b66df976f6a9554",
+          "aa105897a3c1e02e12c7850d",
+          "aacd4c34f13e9ab2686c4c9f",
+          "d15db46350a665977ead256a",
+          "d1fef069b73b6d259fa1208b",
+          "e0ff8440187855341e2eb10b",
+          "e8d1495be3d862ad94ece26e",
+          "ee1c4a6f7c9de019cb0e8c71",
+          "effb0692aa2ee329117a6708",
+          "f0dc138c96fe9995afd9b7fb",
+          "f4e778d9a6679793f0009ec8",
+          "f60d6b10c40a05a3c1b1ca3c",
+          "fc991bb7dbae2bca577c26b7"
+        ],
+        "class_counts": {
+          "prewarmed_exact": 160,
+          "first_sight_paraphrase": 120,
+          "repeat_paraphrase": 520
+        },
+        "classes": {
+          "prewarmed_exact": {
+            "requests": 160,
+            "ok": 160,
+            "hits": 160,
+            "hit_rate": 1.0,
+            "correct_hits": 160,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": 1.0,
+            "eligible": 160,
+            "exact_alias_hits": 160,
+            "semantic_hits": 0,
+            "attempted_lookups": 160,
+            "attempted_hits": 160,
+            "attempted_misses": 0,
+            "attempted_recall": 1.0,
+            "semantic_attempts": 0,
+            "semantic_recall": null,
+            "budget_skips": 0,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "exact": 160
+            }
+          },
+          "first_sight_paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 9,
+            "hit_rate": 0.075,
+            "correct_hits": 7,
+            "wrong_hits": 2,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 2,
+            "precision": 0.7778,
+            "eligible": 120,
+            "exact_alias_hits": 0,
+            "semantic_hits": 9,
+            "attempted_lookups": 20,
+            "attempted_hits": 9,
+            "attempted_misses": 11,
+            "attempted_recall": 0.45,
+            "semantic_attempts": 20,
+            "semantic_recall": 0.45,
+            "budget_skips": 100,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "below_threshold": 11,
+              "lookup_budget": 100,
+              "semantic": 9
+            }
+          },
+          "repeat_paraphrase": {
+            "requests": 520,
+            "ok": 520,
+            "hits": 374,
+            "hit_rate": 0.7192,
+            "correct_hits": 363,
+            "wrong_hits": 11,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 4,
+            "precision": 0.9706,
+            "eligible": 520,
+            "exact_alias_hits": 366,
+            "semantic_hits": 8,
+            "attempted_lookups": 388,
+            "attempted_hits": 374,
+            "attempted_misses": 14,
+            "attempted_recall": 0.9639,
+            "semantic_attempts": 22,
+            "semantic_recall": 0.3636,
+            "budget_skips": 132,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "below_threshold": 13,
+              "lookup_budget": 132,
+              "exact": 319,
+              "alias": 47,
+              "semantic": 8,
+              "negation_mismatch": 1
+            }
+          }
+        },
+        "cache_reason_counts": {
+          "exact": 479,
+          "below_threshold": 24,
+          "lookup_budget": 232,
+          "semantic": 17,
+          "alias": 47,
+          "negation_mismatch": 1
+        },
+        "distinct_wrong_pairs": 4,
+        "paraphrase": {
+          "requests": 640,
+          "ok": 640,
+          "hits": 383,
+          "hit_rate": 0.5984,
+          "correct_hits": 370,
+          "wrong_hits": 13,
+          "unattributed_hits": 0,
+          "distinct_wrong_pairs": 4,
+          "precision": 0.9661,
+          "eligible": 640,
+          "exact_alias_hits": 366,
+          "semantic_hits": 17,
+          "attempted_lookups": 408,
+          "attempted_hits": 383,
+          "attempted_misses": 25,
+          "attempted_recall": 0.9387,
+          "semantic_attempts": 42,
+          "semantic_recall": 0.4048,
+          "budget_skips": 232,
+          "semantic_disabled_skips": 0,
+          "reasons": {
+            "below_threshold": 24,
+            "lookup_budget": 232,
+            "semantic": 17,
+            "exact": 319,
+            "alias": 47,
+            "negation_mismatch": 1
+          },
+          "first_sight": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 9,
+            "hit_rate": 0.075,
+            "correct_hits": 7,
+            "wrong_hits": 2,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 2,
+            "precision": 0.7778,
+            "eligible": 120,
+            "exact_alias_hits": 0,
+            "semantic_hits": 9,
+            "attempted_lookups": 20,
+            "attempted_hits": 9,
+            "attempted_misses": 11,
+            "attempted_recall": 0.45,
+            "semantic_attempts": 20,
+            "semantic_recall": 0.45,
+            "budget_skips": 100,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "below_threshold": 11,
+              "lookup_budget": 100,
+              "semantic": 9
+            }
+          },
+          "repeat": {
+            "requests": 520,
+            "ok": 520,
+            "hits": 374,
+            "hit_rate": 0.7192,
+            "correct_hits": 363,
+            "wrong_hits": 11,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 4,
+            "precision": 0.9706,
+            "eligible": 520,
+            "exact_alias_hits": 366,
+            "semantic_hits": 8,
+            "attempted_lookups": 388,
+            "attempted_hits": 374,
+            "attempted_misses": 14,
+            "attempted_recall": 0.9639,
+            "semantic_attempts": 22,
+            "semantic_recall": 0.3636,
+            "budget_skips": 132,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "below_threshold": 13,
+              "lookup_budget": 132,
+              "exact": 319,
+              "alias": 47,
+              "semantic": 8,
+              "negation_mismatch": 1
+            }
+          }
+        },
+        "first_sight": {
+          "requests": 120,
+          "ok": 120,
+          "hits": 9,
+          "hit_rate": 0.075,
+          "correct_hits": 7,
+          "wrong_hits": 2,
+          "unattributed_hits": 0,
+          "distinct_wrong_pairs": 2,
+          "precision": 0.7778
+        },
+        "repeat": {
+          "requests": 520,
+          "ok": 520,
+          "hits": 374,
+          "hit_rate": 0.7192,
+          "correct_hits": 363,
+          "wrong_hits": 11,
+          "unattributed_hits": 0,
+          "distinct_wrong_pairs": 4,
+          "precision": 0.9706
+        },
+        "ttft_ms": {
+          "all": {
+            "n": 800,
+            "p50": 44.5402820041636,
+            "p95": 441.4814159972593,
+            "p99": 484.6422600094229,
+            "mean": 155.84132089781633
+          },
+          "hit": {
+            "n": 543,
+            "p50": 22.474365003290586,
+            "p95": 111.01570799655747,
+            "p99": 254.24486098927446,
+            "mean": 37.31827325972623
+          },
+          "exact": {
+            "n": 480,
+            "p50": 20.430781005416065,
+            "p95": 82.64117500220891,
+            "p99": 156.6072329878807,
+            "mean": 30.58766028965086
+          },
+          "semantic": {
+            "n": 63,
+            "p50": 34.09565299807582,
+            "p95": 268.4333240031265,
+            "p99": 412.8019110066816,
+            "mean": 88.59913398411
+          },
+          "miss": {
+            "n": 257,
+            "p50": 405.42771699256264,
+            "p95": 470.92840999539476,
+            "p99": 512.603549999767,
+            "mean": 406.2616122109795
+          },
+          "upstream": {
+            "n": 257,
+            "p50": 405.42771699256264,
+            "p95": 470.92840999539476,
+            "p99": 512.603549999767,
+            "mean": 406.2616122109795
+          }
+        },
+        "total_ms": {
+          "p50": 69.65660498826765,
+          "p95": 1158.0401050014189,
+          "p99": 1209.3159869982628
+        },
+        "stream_tokens_per_sec": {
+          "p50": 68.04280884905786,
+          "p95": 71.31048879379875,
+          "n": 257
+        },
+        "tokens": {
+          "prompt": 27384,
+          "completion": 38400
+        },
+        "upstream_calls_client": 257,
+        "wrong_group_hits": 13,
+        "wrong_group_examples": [
+          {
+            "prompt_id": "g13-p2#new517",
+            "query_group": "g13",
+            "response_group": "g14",
+            "similarity": 0.9028444886207581,
+            "prompt": "Why is a semantic cache different from an exact-match response cache?"
+          },
+          {
+            "prompt_id": "g21-p2#new61",
+            "query_group": "g21",
+            "response_group": "g40",
+            "similarity": 0.8469585180282593,
+            "prompt": "Why do embeddings capture meaning better than keyword matching?"
+          },
+          {
+            "prompt_id": "g13-p2#new637",
+            "query_group": "g13",
+            "response_group": "g14",
+            "similarity": 0.9028444886207581,
+            "prompt": "Why is a semantic cache different from an exact-match response cache?"
+          },
+          {
+            "prompt_id": "g13-p2#new37",
+            "query_group": "g13",
+            "response_group": "g14",
+            "similarity": 0.9028444886207581,
+            "prompt": "Why is a semantic cache different from an exact-match response cache?"
+          },
+          {
+            "prompt_id": "g23-p1#new426",
+            "query_group": "g23",
+            "response_group": "g21",
+            "similarity": 0.8546562194824219,
+            "prompt": "Explain how a vector database stores and queries embeddings."
+          },
+          {
+            "prompt_id": "g21-p2#new541",
+            "query_group": "g21",
+            "response_group": "g40",
+            "similarity": 0.8469585180282593,
+            "prompt": "Why do embeddings capture meaning better than keyword matching?"
+          },
+          {
+            "prompt_id": "g21-p2#new301",
+            "query_group": "g21",
+            "response_group": "g40",
+            "similarity": 0.8469585180282593,
+            "prompt": "Why do embeddings capture meaning better than keyword matching?"
+          },
+          {
+            "prompt_id": "g23-p1#new546",
+            "query_group": "g23",
+            "response_group": "g21",
+            "similarity": 0.8546562194824219,
+            "prompt": "Explain how a vector database stores and queries embeddings."
+          },
+          {
+            "prompt_id": "g19-p1#new534",
+            "query_group": "g19",
+            "response_group": "g25",
+            "similarity": 0.8668986558914185,
+            "prompt": "Explain round-robin and least-connections load balancing."
+          },
+          {
+            "prompt_id": "g21-p2#new181",
+            "query_group": "g21",
+            "response_group": "g40",
+            "similarity": 0.8469585180282593,
+            "prompt": "Why do embeddings capture meaning better than keyword matching?"
+          }
+        ],
+        "errors_detail": [],
+        "cache_mode": "semantic",
+        "upstream_calls_mock": 257,
+        "hosted_cost_usd": 0.00871,
+        "connect_failures": 0,
+        "mean_e2e_ms": 394.7,
+        "lookup_budget_exceeded": 232,
+        "lookup_budget_counter": 120,
+        "aliases": 9,
+        "alias_deletes": 0,
+        "stale_writes": 0,
+        "flush": {
+          "flushed": 112,
+          "namespace": null,
+          "entries_after_flush": 0,
+          "aliases_after_flush": 0,
+          "generation": {
+            "global": 29
+          },
+          "writer_drained": true,
+          "writer_pending": 0,
+          "cluster_writer_pending": 0,
+          "writers": {},
+          "clean": true
+        },
+        "cache_entries_after_flush": 0,
+        "cache_aliases_after_flush": 0,
+        "cache_entries_start": 40,
+        "cache_aliases_start": 0,
+        "cache_entries_end": 151,
+        "cache_aliases_end": 14,
+        "cache_start": {
+          "entries": 40,
+          "aliases": 0,
+          "generation": 29,
+          "writer_queue_depth": 0,
+          "writer_pending": 0,
+          "cluster_writer_pending": 0,
+          "writers": {},
+          "stale_writes": 0
+        },
+        "cache_end": {
+          "entries": 151,
+          "aliases": 14,
+          "generation": 29,
+          "writer_queue_depth": 41,
+          "writer_pending": 43,
+          "cluster_writer_pending": 74,
+          "writers": {
+            "gateway-7b5b6bbc46-62ljp:1:6f506e87": 43,
+            "gateway-7b5b6bbc46-4bn94:1:7b448381": 31
+          },
+          "stale_writes": 0
+        },
+        "expected_start_entries": 40,
+        "warm_wait_s": 4.59,
+        "preexisting_count": 40
+      }
+    }
+  }
+}

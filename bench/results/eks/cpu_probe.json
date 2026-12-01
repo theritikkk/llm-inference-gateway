@@ -1,0 +1,20 @@
+{
+  "interval_s": 2,
+  "limits_m": {
+    "bench": 700,
+    "embedding": 1000,
+    "gateway": 500,
+    "mock-local": 500
+  },
+  "peaks_m": {
+    "bench": 141,
+    "embedding": 387,
+    "gateway": 252,
+    "mock-local": 94,
+    "redis": 14,
+    "redis-cache": 14
+  },
+  "run_id": "cpu-probe-20261201T183111Z",
+  "samples": 16,
+  "source": "kubectl top pods during a separate 1-rep suite"
+}
