@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+.local/
+*.log
+.DS_Store
+models/
+bench/data/*.tmp
+*.egg-info/
+bench/results/archive/
+
+# Raw screen captures from earlier test runs. They show the pre-fix dashboard
+# with the admin token in the URL and do not match the current artifacts.
+# Clean, post-fix screenshots live in docs/screenshots/ and ARE committed.
+/screenshots/
+
+# OCR cache for the evolution timeline; rebuilt by bench/screenshot_timeline.py.
+bench/results/screenshot_ocr/

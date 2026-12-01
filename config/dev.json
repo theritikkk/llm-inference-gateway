@@ -1,0 +1,27 @@
+[
+  {
+    "name": "local-sim",
+    "kind": "ollama",
+    "base_url": "http://127.0.0.1:9101",
+    "models": {"local": "mock-local", "*": "mock-local"},
+    "priority": 0,
+    "max_concurrency": 4,
+    "admission": "spill",
+    "first_token_timeout_s": 30,
+    "stream_idle_timeout_s": 30,
+    "health_path": "/health"
+  },
+  {
+    "name": "hosted-sim",
+    "kind": "openai",
+    "base_url": "http://127.0.0.1:9102",
+    "api_key": "mock-key",
+    "models": {"local": "mock-hosted", "hosted": "mock-hosted", "*": "mock-hosted"},
+    "priority": 10,
+    "max_concurrency": 32,
+    "admission": "queue",
+    "first_token_timeout_s": 30,
+    "stream_idle_timeout_s": 30,
+    "health_path": "/health"
+  }
+]
