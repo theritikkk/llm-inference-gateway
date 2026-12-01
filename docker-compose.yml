@@ -1,0 +1,49 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+
+  embedding:
+    build:
+      context: .
+      dockerfile: services/embedding/Dockerfile
+    ports:
+      - "8100:8100"
+    environment:
+      EMBEDDING_MODEL: BAAI/bge-small-en-v1.5
+      EMBEDDING_QUEUE_MAX: "256"
+      EMBEDDING_BATCH_MAX: "8"
+      EMBEDDING_WINDOW_MS: "4"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/readyz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  gateway:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      GATEWAY_REDIS_URL: redis://redis:6379/0
+      GATEWAY_BACKENDS_FILE: config/dev.json
+      GATEWAY_EMBEDDING_PROVIDER: remote
+      GATEWAY_EMBEDDING_URL: http://embedding:8100
+      GATEWAY_CACHE_THRESHOLD: "0.84"
+      GATEWAY_ADMIN_TOKEN: dev-admin-token
+      # Ollama runs on the host, not in this compose file.
+      GATEWAY_EMBED_BATCH_MAX: "6"
+      GATEWAY_EMBED_BATCH_WINDOW_MS: "4"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      redis:
+        condition: service_healthy
+      embedding:
+        condition: service_started

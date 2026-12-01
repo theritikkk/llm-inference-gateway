@@ -1,0 +1,7 @@
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn[standard]>=0.32"
+COPY bench/mock_upstream.py ./mock_upstream.py
+EXPOSE 9101
+CMD ["python", "mock_upstream.py", "--host", "0.0.0.0", "--port", "9101"]
