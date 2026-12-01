@@ -1,0 +1,60 @@
+{"id": "h01-c", "group": "h01", "topic": "mutex vs semaphore", "kind": "canonical", "prompt": "What is the difference between a mutex and a semaphore?"}
+{"id": "h01-p1", "group": "h01", "topic": "mutex vs semaphore", "kind": "paraphrase", "prompt": "When should I use a mutex instead of a semaphore?"}
+{"id": "h01-p2", "group": "h01", "topic": "mutex vs semaphore", "kind": "paraphrase", "prompt": "Explain how a counting semaphore differs from a binary mutex."}
+{"id": "h01-p3", "group": "h01", "topic": "mutex vs semaphore", "kind": "paraphrase", "prompt": "Why does a mutex have ownership but a semaphore does not?"}
+{"id": "h02-c", "group": "h02", "topic": "deadlock vs livelock", "kind": "canonical", "prompt": "How is a livelock different from a deadlock?"}
+{"id": "h02-p1", "group": "h02", "topic": "deadlock vs livelock", "kind": "paraphrase", "prompt": "Why can two threads livelock without ever blocking?"}
+{"id": "h02-p2", "group": "h02", "topic": "deadlock vs livelock", "kind": "paraphrase", "prompt": "Explain the difference between deadlock and livelock in concurrent systems."}
+{"id": "h02-p3", "group": "h02", "topic": "deadlock vs livelock", "kind": "paraphrase", "prompt": "What causes a livelock and how do I detect it?"}
+{"id": "h03-c", "group": "h03", "topic": "TCP vs UDP", "kind": "canonical", "prompt": "When should I choose UDP over TCP?"}
+{"id": "h03-p1", "group": "h03", "topic": "TCP vs UDP", "kind": "paraphrase", "prompt": "Why would a video call use UDP instead of TCP?"}
+{"id": "h03-p2", "group": "h03", "topic": "TCP vs UDP", "kind": "paraphrase", "prompt": "Explain the tradeoffs between TCP and UDP for real-time traffic."}
+{"id": "h03-p3", "group": "h03", "topic": "TCP vs UDP", "kind": "paraphrase", "prompt": "What does UDP give up compared with TCP?"}
+{"id": "h04-c", "group": "h04", "topic": "HTTP 401 vs 403", "kind": "canonical", "prompt": "What is the difference between HTTP 401 and 403?"}
+{"id": "h04-p1", "group": "h04", "topic": "HTTP 401 vs 403", "kind": "paraphrase", "prompt": "Why does a 403 mean I am authenticated but not allowed?"}
+{"id": "h04-p2", "group": "h04", "topic": "HTTP 401 vs 403", "kind": "paraphrase", "prompt": "Explain when an API should return 401 instead of 403."}
+{"id": "h04-p3", "group": "h04", "topic": "HTTP 401 vs 403", "kind": "paraphrase", "prompt": "Is 401 about authentication and 403 about authorization?"}
+{"id": "h05-c", "group": "h05", "topic": "HTTP 200 vs 204", "kind": "canonical", "prompt": "When should an API return 204 instead of 200?"}
+{"id": "h05-p1", "group": "h05", "topic": "HTTP 200 vs 204", "kind": "paraphrase", "prompt": "Why use 204 No Content for a successful DELETE?"}
+{"id": "h05-p2", "group": "h05", "topic": "HTTP 200 vs 204", "kind": "paraphrase", "prompt": "Explain the difference between a 200 and a 204 response."}
+{"id": "h05-p3", "group": "h05", "topic": "HTTP 200 vs 204", "kind": "paraphrase", "prompt": "Does a 204 response include a body?"}
+{"id": "h06-c", "group": "h06", "topic": "horizontal vs vertical scaling", "kind": "canonical", "prompt": "What is the difference between horizontal and vertical scaling?"}
+{"id": "h06-p1", "group": "h06", "topic": "horizontal vs vertical scaling", "kind": "paraphrase", "prompt": "When should I scale out instead of scaling up?"}
+{"id": "h06-p2", "group": "h06", "topic": "horizontal vs vertical scaling", "kind": "paraphrase", "prompt": "Explain the tradeoffs of adding machines versus making one machine bigger."}
+{"id": "h06-p3", "group": "h06", "topic": "horizontal vs vertical scaling", "kind": "paraphrase", "prompt": "Why does horizontal scaling need stateless services?"}
+{"id": "h07-c", "group": "h07", "topic": "sharding vs partitioning", "kind": "canonical", "prompt": "How is sharding different from partitioning a database?"}
+{"id": "h07-p1", "group": "h07", "topic": "sharding vs partitioning", "kind": "paraphrase", "prompt": "Is sharding just partitioning across machines?"}
+{"id": "h07-p2", "group": "h07", "topic": "sharding vs partitioning", "kind": "paraphrase", "prompt": "Explain the difference between table partitioning and sharding."}
+{"id": "h07-p3", "group": "h07", "topic": "sharding vs partitioning", "kind": "paraphrase", "prompt": "When does partitioning become sharding?"}
+{"id": "h08-c", "group": "h08", "topic": "eventual vs strong consistency", "kind": "canonical", "prompt": "What does eventual consistency give up compared with strong consistency?"}
+{"id": "h08-p1", "group": "h08", "topic": "eventual vs strong consistency", "kind": "paraphrase", "prompt": "Why do distributed databases choose eventual consistency?"}
+{"id": "h08-p2", "group": "h08", "topic": "eventual vs strong consistency", "kind": "paraphrase", "prompt": "Explain the tradeoff between strong and eventual consistency."}
+{"id": "h08-p3", "group": "h08", "topic": "eventual vs strong consistency", "kind": "paraphrase", "prompt": "When is eventual consistency unacceptable?"}
+{"id": "h09-c", "group": "h09", "topic": "read-through vs write-through cache", "kind": "canonical", "prompt": "How does a read-through cache differ from a write-through cache?"}
+{"id": "h09-p1", "group": "h09", "topic": "read-through vs write-through cache", "kind": "paraphrase", "prompt": "Explain the difference between read-through and write-through caching."}
+{"id": "h09-p2", "group": "h09", "topic": "read-through vs write-through cache", "kind": "paraphrase", "prompt": "When should I use read-through instead of write-through?"}
+{"id": "h09-p3", "group": "h09", "topic": "read-through vs write-through cache", "kind": "paraphrase", "prompt": "Which cache pattern keeps the cache and database in sync on writes?"}
+{"id": "h10-c", "group": "h10", "topic": "cache-aside vs read-through", "kind": "canonical", "prompt": "What is the difference between cache-aside and read-through caching?"}
+{"id": "h10-p1", "group": "h10", "topic": "cache-aside vs read-through", "kind": "paraphrase", "prompt": "Why is cache-aside also called lazy loading?"}
+{"id": "h10-p2", "group": "h10", "topic": "cache-aside vs read-through", "kind": "paraphrase", "prompt": "Explain cache-aside versus read-through with an example."}
+{"id": "h10-p3", "group": "h10", "topic": "cache-aside vs read-through", "kind": "paraphrase", "prompt": "Which pattern puts the cache lookup in the application?"}
+{"id": "h11-c", "group": "h11", "topic": "liveness vs readiness probe", "kind": "canonical", "prompt": "What is the difference between a liveness probe and a readiness probe?"}
+{"id": "h11-p1", "group": "h11", "topic": "liveness vs readiness probe", "kind": "paraphrase", "prompt": "Why does a failing readiness probe stop traffic but a liveness probe restart the pod?"}
+{"id": "h11-p2", "group": "h11", "topic": "liveness vs readiness probe", "kind": "paraphrase", "prompt": "Explain when to use a liveness probe instead of a readiness probe."}
+{"id": "h11-p3", "group": "h11", "topic": "liveness vs readiness probe", "kind": "paraphrase", "prompt": "Should a slow dependency fail readiness or liveness?"}
+{"id": "h12-c", "group": "h12", "topic": "blue-green vs canary", "kind": "canonical", "prompt": "How does a canary release differ from blue-green deployment?"}
+{"id": "h12-p1", "group": "h12", "topic": "blue-green vs canary", "kind": "paraphrase", "prompt": "Why use a canary instead of switching blue-green at once?"}
+{"id": "h12-p2", "group": "h12", "topic": "blue-green vs canary", "kind": "paraphrase", "prompt": "Explain the difference between blue-green and canary deployments."}
+{"id": "h12-p3", "group": "h12", "topic": "blue-green vs canary", "kind": "paraphrase", "prompt": "Which deployment sends a small percentage of traffic to the new version?"}
+{"id": "h13-c", "group": "h13", "topic": "idempotent vs safe methods", "kind": "canonical", "prompt": "What is the difference between a safe and an idempotent HTTP method?"}
+{"id": "h13-p1", "group": "h13", "topic": "idempotent vs safe methods", "kind": "paraphrase", "prompt": "Why is PUT idempotent but POST is not?"}
+{"id": "h13-p2", "group": "h13", "topic": "idempotent vs safe methods", "kind": "paraphrase", "prompt": "Explain safe versus idempotent methods with examples."}
+{"id": "h13-p3", "group": "h13", "topic": "idempotent vs safe methods", "kind": "paraphrase", "prompt": "Is DELETE idempotent even though it changes state?"}
+{"id": "h14-c", "group": "h14", "topic": "optimistic vs pessimistic locking", "kind": "canonical", "prompt": "When should I use optimistic locking instead of pessimistic locking?"}
+{"id": "h14-p1", "group": "h14", "topic": "optimistic vs pessimistic locking", "kind": "paraphrase", "prompt": "Explain the tradeoff between optimistic and pessimistic concurrency control."}
+{"id": "h14-p2", "group": "h14", "topic": "optimistic vs pessimistic locking", "kind": "paraphrase", "prompt": "Why does optimistic locking retry on conflict?"}
+{"id": "h14-p3", "group": "h14", "topic": "optimistic vs pessimistic locking", "kind": "paraphrase", "prompt": "Which locking strategy is better under high contention?"}
+{"id": "h15-c", "group": "h15", "topic": "batch vs stream processing", "kind": "canonical", "prompt": "What is the difference between batch processing and stream processing?"}
+{"id": "h15-p1", "group": "h15", "topic": "batch vs stream processing", "kind": "paraphrase", "prompt": "When should I use streaming instead of a nightly batch job?"}
+{"id": "h15-p2", "group": "h15", "topic": "batch vs stream processing", "kind": "paraphrase", "prompt": "Explain the tradeoffs between batch and stream processing."}
+{"id": "h15-p3", "group": "h15", "topic": "batch vs stream processing", "kind": "paraphrase", "prompt": "Why does stream processing have higher operational cost?"}

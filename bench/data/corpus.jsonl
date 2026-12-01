@@ -1,0 +1,160 @@
+{"id": "g01-c", "group": "g01", "topic": "token bucket rate limiting", "kind": "canonical", "prompt": "How does a token bucket rate limiter work and what does burst size control?", "hard_negative_of": null}
+{"id": "g01-p1", "group": "g01", "topic": "token bucket rate limiting", "kind": "paraphrase", "prompt": "Explain the token bucket algorithm for rate limiting, including what the burst capacity means.", "hard_negative_of": null}
+{"id": "g01-p2", "group": "g01", "topic": "token bucket rate limiting", "kind": "paraphrase", "prompt": "In a token bucket limiter, what is the role of the bucket size and refill rate?", "hard_negative_of": null}
+{"id": "g01-p3", "group": "g01", "topic": "token bucket rate limiting", "kind": "paraphrase", "prompt": "Why would I choose a token bucket instead of a fixed window for API rate limiting?", "hard_negative_of": null}
+{"id": "g02-c", "group": "g02", "topic": "leaky bucket rate limiting", "kind": "canonical", "prompt": "How does a leaky bucket rate limiter smooth traffic and why is burst handling different?", "hard_negative_of": "g01"}
+{"id": "g02-p1", "group": "g02", "topic": "leaky bucket rate limiting", "kind": "paraphrase", "prompt": "Explain the leaky bucket algorithm and how it enforces a steady output rate.", "hard_negative_of": "g01"}
+{"id": "g02-p2", "group": "g02", "topic": "leaky bucket rate limiting", "kind": "paraphrase", "prompt": "What does a leaky bucket do with bursts of requests compared with a token bucket?", "hard_negative_of": "g01"}
+{"id": "g02-p3", "group": "g02", "topic": "leaky bucket rate limiting", "kind": "paraphrase", "prompt": "When should I use leaky bucket shaping for an API instead of a token bucket?", "hard_negative_of": "g01"}
+{"id": "g03-c", "group": "g03", "topic": "p95 latency", "kind": "canonical", "prompt": "What does p95 latency mean and why does the tail matter more than the average?", "hard_negative_of": null}
+{"id": "g03-p1", "group": "g03", "topic": "p95 latency", "kind": "paraphrase", "prompt": "Explain 95th percentile response time and why averages hide slow requests.", "hard_negative_of": null}
+{"id": "g03-p2", "group": "g03", "topic": "p95 latency", "kind": "paraphrase", "prompt": "Why should an SLO track p95 latency instead of mean latency?", "hard_negative_of": null}
+{"id": "g03-p3", "group": "g03", "topic": "p95 latency", "kind": "paraphrase", "prompt": "How should I interpret the 95th percentile for an API?", "hard_negative_of": null}
+{"id": "g04-c", "group": "g04", "topic": "p99 latency", "kind": "canonical", "prompt": "What does p99 latency mean and when should I alert on the 99th percentile?", "hard_negative_of": "g03"}
+{"id": "g04-p1", "group": "g04", "topic": "p99 latency", "kind": "paraphrase", "prompt": "Explain 99th percentile response time and why it is noisier than p95.", "hard_negative_of": "g03"}
+{"id": "g04-p2", "group": "g04", "topic": "p99 latency", "kind": "paraphrase", "prompt": "When is p99 a better SLO than p95 for a backend service?", "hard_negative_of": "g03"}
+{"id": "g04-p3", "group": "g04", "topic": "p99 latency", "kind": "paraphrase", "prompt": "How should I interpret the 99th percentile for an API?", "hard_negative_of": "g03"}
+{"id": "g05-c", "group": "g05", "topic": "HTTP 429", "kind": "canonical", "prompt": "What does an HTTP 429 response mean and how should a client retry it?", "hard_negative_of": null}
+{"id": "g05-p1", "group": "g05", "topic": "HTTP 429", "kind": "paraphrase", "prompt": "Explain status code 429 Too Many Requests and the correct retry behavior.", "hard_negative_of": null}
+{"id": "g05-p2", "group": "g05", "topic": "HTTP 429", "kind": "paraphrase", "prompt": "Why does my API return 429 and when should the client back off?", "hard_negative_of": null}
+{"id": "g05-p3", "group": "g05", "topic": "HTTP 429", "kind": "paraphrase", "prompt": "How is a 429 different from other server errors, and what should the client do?", "hard_negative_of": null}
+{"id": "g06-c", "group": "g06", "topic": "HTTP 503", "kind": "canonical", "prompt": "What does an HTTP 503 response mean and how should a client handle it?", "hard_negative_of": "g05"}
+{"id": "g06-p1", "group": "g06", "topic": "HTTP 503", "kind": "paraphrase", "prompt": "Explain status code 503 Service Unavailable and the right retry policy.", "hard_negative_of": "g05"}
+{"id": "g06-p2", "group": "g06", "topic": "HTTP 503", "kind": "paraphrase", "prompt": "Why does my API return 503 and when should the client back off?", "hard_negative_of": "g05"}
+{"id": "g06-p3", "group": "g06", "topic": "HTTP 503", "kind": "paraphrase", "prompt": "How is a 503 different from a throttling response, and what should the client do?", "hard_negative_of": "g05"}
+{"id": "g07-c", "group": "g07", "topic": "database index", "kind": "canonical", "prompt": "How does a database index speed up queries and what does it cost on writes?", "hard_negative_of": null}
+{"id": "g07-p1", "group": "g07", "topic": "database index", "kind": "paraphrase", "prompt": "Explain why adding an index makes reads faster but slows inserts and updates.", "hard_negative_of": null}
+{"id": "g07-p2", "group": "g07", "topic": "database index", "kind": "paraphrase", "prompt": "What is the tradeoff of creating an index on a relational database column?", "hard_negative_of": null}
+{"id": "g07-p3", "group": "g07", "topic": "database index", "kind": "paraphrase", "prompt": "When should I add an index to a SQL table?", "hard_negative_of": null}
+{"id": "g08-c", "group": "g08", "topic": "covering index", "kind": "canonical", "prompt": "What is a covering index and why can it avoid a table lookup?", "hard_negative_of": "g07"}
+{"id": "g08-p1", "group": "g08", "topic": "covering index", "kind": "paraphrase", "prompt": "Explain how a covering index serves a query entirely from the index.", "hard_negative_of": "g07"}
+{"id": "g08-p2", "group": "g08", "topic": "covering index", "kind": "paraphrase", "prompt": "Why is a covering index faster than a regular secondary index?", "hard_negative_of": "g07"}
+{"id": "g08-p3", "group": "g08", "topic": "covering index", "kind": "paraphrase", "prompt": "How do I design an index so a query never touches the table?", "hard_negative_of": "g07"}
+{"id": "g09-c", "group": "g09", "topic": "Redis persistence: RDB vs AOF", "kind": "canonical", "prompt": "Should I use Redis RDB snapshots or AOF for persistence, and what are the tradeoffs?", "hard_negative_of": null}
+{"id": "g09-p1", "group": "g09", "topic": "Redis persistence: RDB vs AOF", "kind": "paraphrase", "prompt": "Compare Redis RDB and AOF persistence in terms of durability and recovery time.", "hard_negative_of": null}
+{"id": "g09-p2", "group": "g09", "topic": "Redis persistence: RDB vs AOF", "kind": "paraphrase", "prompt": "Which Redis persistence mode is safer, RDB snapshots or append-only file?", "hard_negative_of": null}
+{"id": "g09-p3", "group": "g09", "topic": "Redis persistence: RDB vs AOF", "kind": "paraphrase", "prompt": "How do I choose between RDB and AOF in Redis?", "hard_negative_of": null}
+{"id": "g10-c", "group": "g10", "topic": "Redis replication", "kind": "canonical", "prompt": "How does Redis replication work and what happens to reads when a replica lags?", "hard_negative_of": "g09"}
+{"id": "g10-p1", "group": "g10", "topic": "Redis replication", "kind": "paraphrase", "prompt": "Explain Redis primary-replica replication and the risk of reading stale data.", "hard_negative_of": "g09"}
+{"id": "g10-p2", "group": "g10", "topic": "Redis replication", "kind": "paraphrase", "prompt": "What consistency guarantees does Redis replication provide?", "hard_negative_of": "g09"}
+{"id": "g10-p3", "group": "g10", "topic": "Redis replication", "kind": "paraphrase", "prompt": "Why can a Redis replica serve stale reads when replication lags?", "hard_negative_of": "g09"}
+{"id": "g11-c", "group": "g11", "topic": "enable Redis persistence", "kind": "canonical", "prompt": "How do I enable Redis persistence in production?", "hard_negative_of": null}
+{"id": "g11-p1", "group": "g11", "topic": "enable Redis persistence", "kind": "paraphrase", "prompt": "What steps enable Redis persistence safely in production?", "hard_negative_of": null}
+{"id": "g11-p2", "group": "g11", "topic": "enable Redis persistence", "kind": "paraphrase", "prompt": "How should I enable persistence so Redis data survives a restart?", "hard_negative_of": null}
+{"id": "g11-p3", "group": "g11", "topic": "enable Redis persistence", "kind": "paraphrase", "prompt": "What is the recommended way to enable Redis persistence?", "hard_negative_of": null}
+{"id": "g12-c", "group": "g12", "topic": "disable Redis persistence", "kind": "canonical", "prompt": "How do I disable Redis persistence for a pure cache?", "hard_negative_of": "g11"}
+{"id": "g12-p1", "group": "g12", "topic": "disable Redis persistence", "kind": "paraphrase", "prompt": "What steps disable Redis persistence for a cache deployment?", "hard_negative_of": "g11"}
+{"id": "g12-p2", "group": "g12", "topic": "disable Redis persistence", "kind": "paraphrase", "prompt": "How should I disable persistence so Redis never writes snapshots?", "hard_negative_of": "g11"}
+{"id": "g12-p3", "group": "g12", "topic": "disable Redis persistence", "kind": "paraphrase", "prompt": "What is the recommended way to disable Redis persistence?", "hard_negative_of": "g11"}
+{"id": "g13-c", "group": "g13", "topic": "semantic cache", "kind": "canonical", "prompt": "How does a semantic cache use embeddings to serve similar prompts?", "hard_negative_of": null}
+{"id": "g13-p1", "group": "g13", "topic": "semantic cache", "kind": "paraphrase", "prompt": "Explain semantic caching for LLM requests and how it finds near-duplicate prompts.", "hard_negative_of": null}
+{"id": "g13-p2", "group": "g13", "topic": "semantic cache", "kind": "paraphrase", "prompt": "Why is a semantic cache different from an exact-match response cache?", "hard_negative_of": null}
+{"id": "g13-p3", "group": "g13", "topic": "semantic cache", "kind": "paraphrase", "prompt": "What similarity threshold should a semantic cache use for LLM responses?", "hard_negative_of": null}
+{"id": "g14-c", "group": "g14", "topic": "exact-match response cache", "kind": "canonical", "prompt": "How does an exact-match cache for API responses work and when does it miss?", "hard_negative_of": "g13"}
+{"id": "g14-p1", "group": "g14", "topic": "exact-match response cache", "kind": "paraphrase", "prompt": "Explain response caching keyed by the full normalized request.", "hard_negative_of": "g13"}
+{"id": "g14-p2", "group": "g14", "topic": "exact-match response cache", "kind": "paraphrase", "prompt": "Why does an exact-match cache miss when the prompt changes by one word?", "hard_negative_of": "g13"}
+{"id": "g14-p3", "group": "g14", "topic": "exact-match response cache", "kind": "paraphrase", "prompt": "When is exact-match caching enough compared with semantic caching?", "hard_negative_of": "g13"}
+{"id": "g15-c", "group": "g15", "topic": "circuit breaker", "kind": "canonical", "prompt": "How does a circuit breaker protect a service from a failing dependency?", "hard_negative_of": null}
+{"id": "g15-p1", "group": "g15", "topic": "circuit breaker", "kind": "paraphrase", "prompt": "Explain the closed, open, and half-open states of a circuit breaker.", "hard_negative_of": null}
+{"id": "g15-p2", "group": "g15", "topic": "circuit breaker", "kind": "paraphrase", "prompt": "Why should I use a circuit breaker instead of retrying every failed call?", "hard_negative_of": null}
+{"id": "g15-p3", "group": "g15", "topic": "circuit breaker", "kind": "paraphrase", "prompt": "What thresholds should open a circuit breaker for an upstream API?", "hard_negative_of": null}
+{"id": "g16-c", "group": "g16", "topic": "retries with backoff", "kind": "canonical", "prompt": "How should I implement retries with exponential backoff and jitter?", "hard_negative_of": "g15"}
+{"id": "g16-p1", "group": "g16", "topic": "retries with backoff", "kind": "paraphrase", "prompt": "Explain why exponential backoff needs random jitter to avoid retry storms.", "hard_negative_of": "g15"}
+{"id": "g16-p2", "group": "g16", "topic": "retries with backoff", "kind": "paraphrase", "prompt": "What is a safe retry policy for a transient upstream failure?", "hard_negative_of": "g15"}
+{"id": "g16-p3", "group": "g16", "topic": "retries with backoff", "kind": "paraphrase", "prompt": "How do I cap retries so a failing dependency is not hammered?", "hard_negative_of": "g15"}
+{"id": "g17-c", "group": "g17", "topic": "server-sent events", "kind": "canonical", "prompt": "How does server-sent events streaming work for LLM token output?", "hard_negative_of": null}
+{"id": "g17-p1", "group": "g17", "topic": "server-sent events", "kind": "paraphrase", "prompt": "Explain SSE and why it is used to stream chat completions.", "hard_negative_of": null}
+{"id": "g17-p2", "group": "g17", "topic": "server-sent events", "kind": "paraphrase", "prompt": "What is the difference between an SSE stream and a normal JSON response?", "hard_negative_of": null}
+{"id": "g17-p3", "group": "g17", "topic": "server-sent events", "kind": "paraphrase", "prompt": "How do I parse server-sent events from an OpenAI-compatible API?", "hard_negative_of": null}
+{"id": "g18-c", "group": "g18", "topic": "WebSocket streaming", "kind": "canonical", "prompt": "When should I use a WebSocket instead of server-sent events?", "hard_negative_of": "g17"}
+{"id": "g18-p1", "group": "g18", "topic": "WebSocket streaming", "kind": "paraphrase", "prompt": "Compare WebSockets and SSE for real-time server push.", "hard_negative_of": "g17"}
+{"id": "g18-p2", "group": "g18", "topic": "WebSocket streaming", "kind": "paraphrase", "prompt": "Why would a chat application choose WebSocket over SSE?", "hard_negative_of": "g17"}
+{"id": "g18-p3", "group": "g18", "topic": "WebSocket streaming", "kind": "paraphrase", "prompt": "What are the tradeoffs of WebSocket versus SSE for streaming?", "hard_negative_of": "g17"}
+{"id": "g19-c", "group": "g19", "topic": "load balancing", "kind": "canonical", "prompt": "How does a load balancer distribute traffic across backend instances?", "hard_negative_of": null}
+{"id": "g19-p1", "group": "g19", "topic": "load balancing", "kind": "paraphrase", "prompt": "Explain round-robin and least-connections load balancing.", "hard_negative_of": null}
+{"id": "g19-p2", "group": "g19", "topic": "load balancing", "kind": "paraphrase", "prompt": "Why does a load balancer need health checks?", "hard_negative_of": null}
+{"id": "g19-p3", "group": "g19", "topic": "load balancing", "kind": "paraphrase", "prompt": "What algorithm should a layer 7 load balancer use for HTTP traffic?", "hard_negative_of": null}
+{"id": "g20-c", "group": "g20", "topic": "per-tenant rate limiting", "kind": "canonical", "prompt": "How does per-tenant rate limiting protect an API from abuse?", "hard_negative_of": "g19"}
+{"id": "g20-p1", "group": "g20", "topic": "per-tenant rate limiting", "kind": "paraphrase", "prompt": "Explain how to enforce request quotas for each API tenant.", "hard_negative_of": "g19"}
+{"id": "g20-p2", "group": "g20", "topic": "per-tenant rate limiting", "kind": "paraphrase", "prompt": "Why should rate limits be applied per tenant instead of globally?", "hard_negative_of": "g19"}
+{"id": "g20-p3", "group": "g20", "topic": "per-tenant rate limiting", "kind": "paraphrase", "prompt": "What should an API return when a tenant exceeds its rate limit?", "hard_negative_of": "g19"}
+{"id": "g21-c", "group": "g21", "topic": "text embeddings", "kind": "canonical", "prompt": "What are text embeddings and how are they used for semantic search?", "hard_negative_of": null}
+{"id": "g21-p1", "group": "g21", "topic": "text embeddings", "kind": "paraphrase", "prompt": "Explain how an embedding model turns text into vectors for retrieval.", "hard_negative_of": null}
+{"id": "g21-p2", "group": "g21", "topic": "text embeddings", "kind": "paraphrase", "prompt": "Why do embeddings capture meaning better than keyword matching?", "hard_negative_of": null}
+{"id": "g21-p3", "group": "g21", "topic": "text embeddings", "kind": "paraphrase", "prompt": "How do I choose an embedding model for a search index?", "hard_negative_of": null}
+{"id": "g22-c", "group": "g22", "topic": "fine-tuning", "kind": "canonical", "prompt": "When should I fine-tune a language model instead of using retrieval or prompting?", "hard_negative_of": "g21"}
+{"id": "g22-p1", "group": "g22", "topic": "fine-tuning", "kind": "paraphrase", "prompt": "Explain the tradeoffs of fine-tuning versus RAG for a domain-specific task.", "hard_negative_of": "g21"}
+{"id": "g22-p2", "group": "g22", "topic": "fine-tuning", "kind": "paraphrase", "prompt": "Why is fine-tuning a poor way to add fresh factual knowledge?", "hard_negative_of": "g21"}
+{"id": "g22-p3", "group": "g22", "topic": "fine-tuning", "kind": "paraphrase", "prompt": "What kind of behavior changes justify fine-tuning an LLM?", "hard_negative_of": "g21"}
+{"id": "g23-c", "group": "g23", "topic": "vector database", "kind": "canonical", "prompt": "What does a vector database do that a relational database cannot?", "hard_negative_of": null}
+{"id": "g23-p1", "group": "g23", "topic": "vector database", "kind": "paraphrase", "prompt": "Explain how a vector database stores and queries embeddings.", "hard_negative_of": null}
+{"id": "g23-p2", "group": "g23", "topic": "vector database", "kind": "paraphrase", "prompt": "Why can't I just use a normal SQL database for embedding search?", "hard_negative_of": null}
+{"id": "g23-p3", "group": "g23", "topic": "vector database", "kind": "paraphrase", "prompt": "When should I introduce a vector database into my stack?", "hard_negative_of": null}
+{"id": "g24-c", "group": "g24", "topic": "cosine similarity", "kind": "canonical", "prompt": "How does cosine similarity compare two embedding vectors?", "hard_negative_of": "g23"}
+{"id": "g24-p1", "group": "g24", "topic": "cosine similarity", "kind": "paraphrase", "prompt": "Explain why cosine similarity ignores vector magnitude.", "hard_negative_of": "g23"}
+{"id": "g24-p2", "group": "g24", "topic": "cosine similarity", "kind": "paraphrase", "prompt": "What is a good cosine similarity threshold for near-duplicate text?", "hard_negative_of": "g23"}
+{"id": "g24-p3", "group": "g24", "topic": "cosine similarity", "kind": "paraphrase", "prompt": "How is cosine similarity different from Euclidean distance?", "hard_negative_of": "g23"}
+{"id": "g25-c", "group": "g25", "topic": "connection pooling", "kind": "canonical", "prompt": "Why does a database connection pool matter under high concurrency?", "hard_negative_of": null}
+{"id": "g25-p1", "group": "g25", "topic": "connection pooling", "kind": "paraphrase", "prompt": "Explain how connection pooling reduces latency and prevents overload.", "hard_negative_of": null}
+{"id": "g25-p2", "group": "g25", "topic": "connection pooling", "kind": "paraphrase", "prompt": "What happens when the connection pool is exhausted?", "hard_negative_of": null}
+{"id": "g25-p3", "group": "g25", "topic": "connection pooling", "kind": "paraphrase", "prompt": "How should I size a database connection pool for a web service?", "hard_negative_of": null}
+{"id": "g26-c", "group": "g26", "topic": "backpressure", "kind": "canonical", "prompt": "What is backpressure and how should a service apply it to overload?", "hard_negative_of": null}
+{"id": "g26-p1", "group": "g26", "topic": "backpressure", "kind": "paraphrase", "prompt": "Explain backpressure versus unbounded queueing in a streaming system.", "hard_negative_of": null}
+{"id": "g26-p2", "group": "g26", "topic": "backpressure", "kind": "paraphrase", "prompt": "Why is rejecting work early better than letting a queue grow?", "hard_negative_of": null}
+{"id": "g26-p3", "group": "g26", "topic": "backpressure", "kind": "paraphrase", "prompt": "How do I implement backpressure when an upstream is slower than my service?", "hard_negative_of": null}
+{"id": "g27-c", "group": "g27", "topic": "idempotency keys", "kind": "canonical", "prompt": "How do idempotency keys make retries safe for a payments API?", "hard_negative_of": null}
+{"id": "g27-p1", "group": "g27", "topic": "idempotency keys", "kind": "paraphrase", "prompt": "Explain idempotency keys and how to deduplicate a repeated POST request.", "hard_negative_of": null}
+{"id": "g27-p2", "group": "g27", "topic": "idempotency keys", "kind": "paraphrase", "prompt": "Why should a payment endpoint accept an idempotency key?", "hard_negative_of": null}
+{"id": "g27-p3", "group": "g27", "topic": "idempotency keys", "kind": "paraphrase", "prompt": "What happens if a client retries with the same idempotency key?", "hard_negative_of": null}
+{"id": "g28-c", "group": "g28", "topic": "observability", "kind": "canonical", "prompt": "What is observability and how do metrics, logs, and traces fit together?", "hard_negative_of": null}
+{"id": "g28-p1", "group": "g28", "topic": "observability", "kind": "paraphrase", "prompt": "Explain the three pillars of observability for a backend service.", "hard_negative_of": null}
+{"id": "g28-p2", "group": "g28", "topic": "observability", "kind": "paraphrase", "prompt": "Why do logs alone fail to explain a slow distributed request?", "hard_negative_of": null}
+{"id": "g28-p3", "group": "g28", "topic": "observability", "kind": "paraphrase", "prompt": "How should I instrument a service for metrics, logs, and tracing?", "hard_negative_of": null}
+{"id": "g29-c", "group": "g29", "topic": "distributed tracing", "kind": "canonical", "prompt": "How does distributed tracing follow a request across microservices?", "hard_negative_of": "g28"}
+{"id": "g29-p1", "group": "g29", "topic": "distributed tracing", "kind": "paraphrase", "prompt": "Explain trace IDs and spans in a distributed system.", "hard_negative_of": "g28"}
+{"id": "g29-p2", "group": "g29", "topic": "distributed tracing", "kind": "paraphrase", "prompt": "Why is distributed tracing necessary when services call each other?", "hard_negative_of": "g28"}
+{"id": "g29-p3", "group": "g29", "topic": "distributed tracing", "kind": "paraphrase", "prompt": "How do I propagate trace context across HTTP calls?", "hard_negative_of": "g28"}
+{"id": "g30-c", "group": "g30", "topic": "structured logging", "kind": "canonical", "prompt": "Why should production services emit structured JSON logs?", "hard_negative_of": null}
+{"id": "g30-p1", "group": "g30", "topic": "structured logging", "kind": "paraphrase", "prompt": "Explain the advantages of structured logging over plain text lines.", "hard_negative_of": null}
+{"id": "g30-p2", "group": "g30", "topic": "structured logging", "kind": "paraphrase", "prompt": "How do JSON logs make request correlation and alerting easier?", "hard_negative_of": null}
+{"id": "g30-p3", "group": "g30", "topic": "structured logging", "kind": "paraphrase", "prompt": "What fields should every structured log line include?", "hard_negative_of": null}
+{"id": "g31-c", "group": "g31", "topic": "Kubernetes HPA", "kind": "canonical", "prompt": "How does the Kubernetes horizontal pod autoscaler decide when to add pods?", "hard_negative_of": null}
+{"id": "g31-p1", "group": "g31", "topic": "Kubernetes HPA", "kind": "paraphrase", "prompt": "Explain how HPA scales a deployment based on CPU or custom metrics.", "hard_negative_of": null}
+{"id": "g31-p2", "group": "g31", "topic": "Kubernetes HPA", "kind": "paraphrase", "prompt": "Why does HPA lag behind a sudden traffic spike?", "hard_negative_of": null}
+{"id": "g31-p3", "group": "g31", "topic": "Kubernetes HPA", "kind": "paraphrase", "prompt": "How should I configure a horizontal pod autoscaler for an API?", "hard_negative_of": null}
+{"id": "g32-c", "group": "g32", "topic": "readiness and liveness probes", "kind": "canonical", "prompt": "What is the difference between a Kubernetes readiness probe and a liveness probe?", "hard_negative_of": null}
+{"id": "g32-p1", "group": "g32", "topic": "readiness and liveness probes", "kind": "paraphrase", "prompt": "Explain why a readiness probe should fail while a liveness probe stays healthy.", "hard_negative_of": null}
+{"id": "g32-p2", "group": "g32", "topic": "readiness and liveness probes", "kind": "paraphrase", "prompt": "How do readiness and liveness probes affect pod restarts and traffic?", "hard_negative_of": null}
+{"id": "g32-p3", "group": "g32", "topic": "readiness and liveness probes", "kind": "paraphrase", "prompt": "When should a pod be removed from service endpoints versus restarted?", "hard_negative_of": null}
+{"id": "g33-c", "group": "g33", "topic": "canary deployment", "kind": "canonical", "prompt": "How does a canary deployment limit the blast radius of a bad release?", "hard_negative_of": null}
+{"id": "g33-p1", "group": "g33", "topic": "canary deployment", "kind": "paraphrase", "prompt": "Explain canary releases and how traffic is shifted gradually.", "hard_negative_of": null}
+{"id": "g33-p2", "group": "g33", "topic": "canary deployment", "kind": "paraphrase", "prompt": "Why is a canary safer than deploying to every instance at once?", "hard_negative_of": null}
+{"id": "g33-p3", "group": "g33", "topic": "canary deployment", "kind": "paraphrase", "prompt": "What metrics should gate a canary rollout?", "hard_negative_of": null}
+{"id": "g34-c", "group": "g34", "topic": "blue-green deployment", "kind": "canonical", "prompt": "How does a blue-green deployment switch traffic between two environments?", "hard_negative_of": "g33"}
+{"id": "g34-p1", "group": "g34", "topic": "blue-green deployment", "kind": "paraphrase", "prompt": "Explain blue-green releases and how rollback works.", "hard_negative_of": "g33"}
+{"id": "g34-p2", "group": "g34", "topic": "blue-green deployment", "kind": "paraphrase", "prompt": "Why does blue-green deployment need two identical production environments?", "hard_negative_of": "g33"}
+{"id": "g34-p3", "group": "g34", "topic": "blue-green deployment", "kind": "paraphrase", "prompt": "When is blue-green better than a rolling deployment?", "hard_negative_of": "g33"}
+{"id": "g35-c", "group": "g35", "topic": "JWT authentication", "kind": "canonical", "prompt": "How does a JWT authenticate a user without a server-side session?", "hard_negative_of": null}
+{"id": "g35-p1", "group": "g35", "topic": "JWT authentication", "kind": "paraphrase", "prompt": "Explain the structure of a JSON Web Token and how it is verified.", "hard_negative_of": null}
+{"id": "g35-p2", "group": "g35", "topic": "JWT authentication", "kind": "paraphrase", "prompt": "Why can a JWT be validated without hitting the session store?", "hard_negative_of": null}
+{"id": "g35-p3", "group": "g35", "topic": "JWT authentication", "kind": "paraphrase", "prompt": "What are the security risks of using JWTs for authentication?", "hard_negative_of": null}
+{"id": "g36-c", "group": "g36", "topic": "session cookies", "kind": "canonical", "prompt": "How do session cookies authenticate a user and how are they revoked?", "hard_negative_of": "g35"}
+{"id": "g36-p1", "group": "g36", "topic": "session cookies", "kind": "paraphrase", "prompt": "Explain server-side sessions and why a cookie only stores an opaque ID.", "hard_negative_of": "g35"}
+{"id": "g36-p2", "group": "g36", "topic": "session cookies", "kind": "paraphrase", "prompt": "Why is revoking a session cookie easier than revoking a JWT?", "hard_negative_of": "g35"}
+{"id": "g36-p3", "group": "g36", "topic": "session cookies", "kind": "paraphrase", "prompt": "When should I use sessions instead of tokens for authentication?", "hard_negative_of": "g35"}
+{"id": "g37-c", "group": "g37", "topic": "prompt injection", "kind": "canonical", "prompt": "What is prompt injection and how do I defend an LLM application against it?", "hard_negative_of": null}
+{"id": "g37-p1", "group": "g37", "topic": "prompt injection", "kind": "paraphrase", "prompt": "Explain how untrusted text can hijack an LLM prompt.", "hard_negative_of": null}
+{"id": "g37-p2", "group": "g37", "topic": "prompt injection", "kind": "paraphrase", "prompt": "Why is prompt injection hard to fix with a system prompt alone?", "hard_negative_of": null}
+{"id": "g37-p3", "group": "g37", "topic": "prompt injection", "kind": "paraphrase", "prompt": "What defenses reduce the risk of indirect prompt injection in a RAG app?", "hard_negative_of": null}
+{"id": "g38-c", "group": "g38", "topic": "RAG chunking", "kind": "canonical", "prompt": "How should I chunk documents for a retrieval-augmented generation pipeline?", "hard_negative_of": null}
+{"id": "g38-p1", "group": "g38", "topic": "RAG chunking", "kind": "paraphrase", "prompt": "Explain chunk size and overlap tradeoffs for RAG retrieval.", "hard_negative_of": null}
+{"id": "g38-p2", "group": "g38", "topic": "RAG chunking", "kind": "paraphrase", "prompt": "Why does bad chunking hurt retrieval quality in a RAG system?", "hard_negative_of": null}
+{"id": "g38-p3", "group": "g38", "topic": "RAG chunking", "kind": "paraphrase", "prompt": "What chunking strategy works for long technical documents in RAG?", "hard_negative_of": null}
+{"id": "g39-c", "group": "g39", "topic": "reranking", "kind": "canonical", "prompt": "What does a reranker add to a retrieval pipeline after vector search?", "hard_negative_of": null}
+{"id": "g39-p1", "group": "g39", "topic": "reranking", "kind": "paraphrase", "prompt": "Explain cross-encoder reranking and why it improves search relevance.", "hard_negative_of": null}
+{"id": "g39-p2", "group": "g39", "topic": "reranking", "kind": "paraphrase", "prompt": "Why retrieve many candidates and rerank only the top few?", "hard_negative_of": null}
+{"id": "g39-p3", "group": "g39", "topic": "reranking", "kind": "paraphrase", "prompt": "When is a reranker worth the extra latency in a RAG system?", "hard_negative_of": null}
+{"id": "g40-c", "group": "g40", "topic": "hybrid search", "kind": "canonical", "prompt": "Why does hybrid search combine BM25 with dense vector retrieval?", "hard_negative_of": null}
+{"id": "g40-p1", "group": "g40", "topic": "hybrid search", "kind": "paraphrase", "prompt": "Explain how keyword search and embeddings complement each other.", "hard_negative_of": null}
+{"id": "g40-p2", "group": "g40", "topic": "hybrid search", "kind": "paraphrase", "prompt": "When does BM25 beat a vector index for retrieval?", "hard_negative_of": null}
+{"id": "g40-p3", "group": "g40", "topic": "hybrid search", "kind": "paraphrase", "prompt": "How should I merge BM25 and vector scores in a hybrid search system?", "hard_negative_of": null}

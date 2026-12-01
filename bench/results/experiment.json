@@ -1,0 +1,2903 @@
+{
+  "meta": {
+    "timestamp": "2026-11-21T19:10:24+00:00",
+    "machine": "Darwin arm64 / Python 3.12.12",
+    "base_url": "http://127.0.0.1:8080",
+    "concurrency": 50,
+    "max_tokens": 48,
+    "seed": 7,
+    "model": "local",
+    "gateway": {
+      "embedder": "fastembed:BAAI/bge-small-en-v1.5:384:v1",
+      "threshold": 0.84,
+      "margin": 0.0,
+      "singleflight": true,
+      "singleflight_window": 0.03,
+      "cache_scope": "tenant",
+      "cache_max_entries": 2000
+    },
+    "corpus": {
+      "groups": 40,
+      "prompts": 160,
+      "source": "bench/data/corpus.jsonl"
+    },
+    "mock": {
+      "local": {
+        "ttft_ms": 110.0,
+        "ttft_jitter_ms": 25.0,
+        "tokens_per_sec": 70.0,
+        "max_concurrency": 64,
+        "token_count": 48,
+        "http_error_rate": 0.0,
+        "stall_after_tokens": null,
+        "truncate_after_tokens": null,
+        "down": false
+      },
+      "hosted": {
+        "ttft_ms": 180.0,
+        "ttft_jitter_ms": 30.0,
+        "tokens_per_sec": 90.0,
+        "max_concurrency": 64,
+        "token_count": 48,
+        "http_error_rate": 0.0,
+        "stall_after_tokens": null,
+        "truncate_after_tokens": null,
+        "down": false
+      }
+    },
+    "reps": 3
+  },
+  "runs": {
+    "cache_off": {
+      "summary": {
+        "cache_counts": {
+          "bypass": 160
+        },
+        "errors": 0,
+        "errors_detail": [],
+        "gateway_stats": {
+          "cache": {
+            "bypass": 160,
+            "errors": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "lookups": 0,
+            "misses": 0,
+            "stores": 0
+          },
+          "counters": {
+            "cache_bypass": 160,
+            "completion_tokens": 7680,
+            "prompt_tokens": 2675,
+            "requests": 160
+          },
+          "singleflight": {},
+          "ttft_all_ms": {
+            "n": 160,
+            "p50": 158.7,
+            "p95": 294.1
+          },
+          "ttft_ms": {
+            "miss": {
+              "n": 160,
+              "p50": 158.7,
+              "p95": 294.1,
+              "p99": 339.0
+            }
+          }
+        },
+        "gateway_stats_before": {
+          "cache": {
+            "bypass": 0,
+            "errors": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "lookups": 0,
+            "misses": 0,
+            "stores": 0
+          },
+          "counters": {}
+        },
+        "hit_rate": 0.0,
+        "mock_hosted": {
+          "active": 0,
+          "completed": 0,
+          "max_active": 0,
+          "queue_p50_ms": 0.0,
+          "queue_p95_ms": 0.0,
+          "rejected": 0,
+          "started": 0,
+          "tokens": 0
+        },
+        "mock_local": {
+          "active": 0,
+          "completed": 160,
+          "max_active": 50,
+          "queue_p50_ms": 0.02,
+          "queue_p95_ms": 0.04,
+          "rejected": 0,
+          "started": 160,
+          "tokens": 7680
+        },
+        "name": "cache_off",
+        "ok": 160,
+        "paraphrase": {
+          "hit_rate": 0.0,
+          "hits": 0,
+          "ok": 120,
+          "requests": 120
+        },
+        "requests": 160,
+        "requests_per_sec": 42.89,
+        "status_counts": {
+          "200": 160
+        },
+        "stream_tokens_per_sec": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "tokens": {
+          "completion": 7680,
+          "prompt": 2675
+        },
+        "total_ms": {
+          "p50": 948.696,
+          "p95": 1131.115,
+          "p99": 1145.528
+        },
+        "ttft_ms": {
+          "all": {
+            "mean": 247.518,
+            "n": 160,
+            "p50": 251.872,
+            "p95": 333.825,
+            "p99": 442.799
+          },
+          "exact": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          },
+          "hit": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          },
+          "miss": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          },
+          "semantic": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          },
+          "upstream": {
+            "mean": 247.518,
+            "n": 160,
+            "p50": 251.872,
+            "p95": 333.825,
+            "p99": 442.799
+          }
+        },
+        "upstream_calls_client": 160,
+        "upstream_calls_mock": 160,
+        "wall_s": 3.731,
+        "wrong_group_examples": [],
+        "wrong_group_hits": 0
+      },
+      "repeats": [
+        {
+          "name": "cache_off",
+          "wall_s": 4.377,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 36.55,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "bypass": 160
+          },
+          "hit_rate": 0.0,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 0,
+            "hit_rate": 0.0
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 275.74345900211483,
+              "p95": 333.82504200562835,
+              "p99": 1052.012250002008,
+              "mean": 300.01090261212084
+            },
+            "hit": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "exact": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "semantic": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "miss": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "upstream": {
+              "n": 160,
+              "p50": 275.74345900211483,
+              "p95": 333.82504200562835,
+              "p99": 1052.012250002008,
+              "mean": 300.01090261212084
+            }
+          },
+          "total_ms": {
+            "p50": 1073.7071249750443,
+            "p95": 1499.4720409740694,
+            "p99": 1514.1771669732407
+          },
+          "stream_tokens_per_sec": {
+            "p50": null,
+            "p95": null,
+            "n": 0
+          },
+          "tokens": {
+            "prompt": 2675,
+            "completion": 7680
+          },
+          "upstream_calls_client": 160,
+          "wrong_group_hits": 0,
+          "wrong_group_examples": [],
+          "errors_detail": [],
+          "upstream_calls_mock": 160,
+          "mock_local": {
+            "started": 160,
+            "completed": 160,
+            "tokens": 7680,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 50,
+            "queue_p50_ms": 0.02,
+            "queue_p95_ms": 0.04
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 160,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "ttft_ms": {
+              "miss": {
+                "p50": 225.4,
+                "p95": 294.1,
+                "p99": 751.9,
+                "n": 160
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 225.4,
+              "p95": 294.1,
+              "n": 160
+            },
+            "singleflight": {},
+            "counters": {
+              "requests": 160,
+              "cache_bypass": 160,
+              "prompt_tokens": 2675,
+              "completion_tokens": 7680
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "cache_off",
+          "wall_s": 3.731,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 42.89,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "bypass": 160
+          },
+          "hit_rate": 0.0,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 0,
+            "hit_rate": 0.0
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 251.8724999972619,
+              "p95": 434.94691705564037,
+              "p99": 442.7990830154158,
+              "mean": 247.5184765375161
+            },
+            "hit": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "exact": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "semantic": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "miss": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "upstream": {
+              "n": 160,
+              "p50": 251.8724999972619,
+              "p95": 434.94691705564037,
+              "p99": 442.7990830154158,
+              "mean": 247.5184765375161
+            }
+          },
+          "total_ms": {
+            "p50": 948.6959589994512,
+            "p95": 1131.1145829968154,
+            "p99": 1145.5279580550268
+          },
+          "stream_tokens_per_sec": {
+            "p50": null,
+            "p95": null,
+            "n": 0
+          },
+          "tokens": {
+            "prompt": 2675,
+            "completion": 7680
+          },
+          "upstream_calls_client": 160,
+          "wrong_group_hits": 0,
+          "wrong_group_examples": [],
+          "errors_detail": [],
+          "upstream_calls_mock": 160,
+          "mock_local": {
+            "started": 160,
+            "completed": 160,
+            "tokens": 7680,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 50,
+            "queue_p50_ms": 0.02,
+            "queue_p95_ms": 0.05
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 160,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "ttft_ms": {
+              "miss": {
+                "p50": 158.7,
+                "p95": 294.7,
+                "p99": 339.0,
+                "n": 160
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 158.7,
+              "p95": 294.7,
+              "n": 160
+            },
+            "singleflight": {},
+            "counters": {
+              "requests": 160,
+              "cache_bypass": 160,
+              "prompt_tokens": 2675,
+              "completion_tokens": 7680
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "cache_off",
+          "wall_s": 3.457,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 46.28,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "bypass": 160
+          },
+          "hit_rate": 0.0,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 0,
+            "hit_rate": 0.0
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 148.3436250127852,
+              "p95": 192.3660829779692,
+              "p99": 201.65954198455438,
+              "mean": 148.86460100024124
+            },
+            "hit": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "exact": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "semantic": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "miss": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "upstream": {
+              "n": 160,
+              "p50": 148.3436250127852,
+              "p95": 192.3660829779692,
+              "p99": 201.65954198455438,
+              "mean": 148.86460100024124
+            }
+          },
+          "total_ms": {
+            "p50": 858.8380830478854,
+            "p95": 924.9274579924531,
+            "p99": 938.94654099131
+          },
+          "stream_tokens_per_sec": {
+            "p50": null,
+            "p95": null,
+            "n": 0
+          },
+          "tokens": {
+            "prompt": 2675,
+            "completion": 7680
+          },
+          "upstream_calls_client": 160,
+          "wrong_group_hits": 0,
+          "wrong_group_examples": [],
+          "errors_detail": [],
+          "upstream_calls_mock": 160,
+          "mock_local": {
+            "started": 160,
+            "completed": 160,
+            "tokens": 7680,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 50,
+            "queue_p50_ms": 0.01,
+            "queue_p95_ms": 0.03
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 160,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "ttft_ms": {
+              "miss": {
+                "p50": 141.8,
+                "p95": 177.1,
+                "p99": 188.2,
+                "n": 160
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 141.8,
+              "p95": 177.1,
+              "n": 160
+            },
+            "singleflight": {},
+            "counters": {
+              "requests": 160,
+              "cache_bypass": 160,
+              "prompt_tokens": 2675,
+              "completion_tokens": 7680
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        }
+      ]
+    },
+    "cold": {
+      "summary": {
+        "cache_counts": {
+          "hit": 30,
+          "miss": 130
+        },
+        "errors": 0,
+        "errors_detail": [],
+        "gateway_stats": {
+          "cache": {
+            "bypass": 0,
+            "errors": 0,
+            "hit_rate": 0.188,
+            "hits": 30,
+            "lookups": 160,
+            "misses": 130,
+            "stores": 130
+          },
+          "counters": {
+            "cache_alias_attempts": 28,
+            "cache_aliases": 28,
+            "cache_hits": 30,
+            "cache_misses": 130,
+            "cache_stores": 130,
+            "completion_tokens": 7680,
+            "prompt_tokens": 2684,
+            "requests": 160
+          },
+          "singleflight": {
+            "coalesced": 2,
+            "leader": 130
+          },
+          "ttft_all_ms": {
+            "n": 160,
+            "p50": 455.7,
+            "p95": 842.9
+          },
+          "ttft_ms": {
+            "hit": {
+              "n": 30,
+              "p50": 393.2,
+              "p95": 646.0,
+              "p99": 707.0
+            },
+            "miss": {
+              "n": 130,
+              "p50": 477.6,
+              "p95": 847.3,
+              "p99": 1254.6
+            }
+          }
+        },
+        "gateway_stats_before": {
+          "cache": {
+            "bypass": 0,
+            "errors": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "lookups": 0,
+            "misses": 0,
+            "stores": 0
+          },
+          "counters": {}
+        },
+        "hit_rate": 0.188,
+        "mock_hosted": {
+          "active": 0,
+          "completed": 0,
+          "max_active": 0,
+          "queue_p50_ms": 0.0,
+          "queue_p95_ms": 0.0,
+          "rejected": 0,
+          "started": 0,
+          "tokens": 0
+        },
+        "mock_local": {
+          "active": 0,
+          "completed": 130,
+          "max_active": 50,
+          "queue_p50_ms": 0.02,
+          "queue_p95_ms": 0.05,
+          "rejected": 0,
+          "started": 130,
+          "tokens": 6240
+        },
+        "name": "cold",
+        "ok": 160,
+        "paraphrase": {
+          "hit_rate": 0.192,
+          "hits": 23,
+          "ok": 120,
+          "requests": 120
+        },
+        "requests": 160,
+        "requests_per_sec": 36.09,
+        "status_counts": {
+          "200": 160
+        },
+        "stream_tokens_per_sec": {
+          "n": 130,
+          "p50": 62.222,
+          "p95": 70.374
+        },
+        "tokens": {
+          "completion": 7680,
+          "prompt": 2684
+        },
+        "total_ms": {
+          "p50": 1264.952,
+          "p95": 1702.455,
+          "p99": 1949.454
+        },
+        "ttft_ms": {
+          "all": {
+            "mean": 452.397,
+            "n": 160,
+            "p50": 485.235,
+            "p95": 855.355,
+            "p99": 1263.799
+          },
+          "exact": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          },
+          "hit": {
+            "mean": 383.301,
+            "n": 30,
+            "p50": 421.428,
+            "p95": 663.187,
+            "p99": 714.18
+          },
+          "miss": {
+            "mean": 481.988,
+            "n": 130,
+            "p50": 509.417,
+            "p95": 859.842,
+            "p99": 1263.799
+          },
+          "semantic": {
+            "mean": 383.301,
+            "n": 30,
+            "p50": 421.428,
+            "p95": 663.187,
+            "p99": 714.18
+          },
+          "upstream": {
+            "mean": 481.988,
+            "n": 130,
+            "p50": 509.417,
+            "p95": 859.842,
+            "p99": 1263.799
+          }
+        },
+        "upstream_calls_client": 130,
+        "upstream_calls_mock": 130,
+        "wall_s": 4.434,
+        "wrong_group_examples": [
+          {
+            "prompt_id": "g13-p2",
+            "query_group": "g13",
+            "response_group": "g14",
+            "similarity": 0.9278662800788879,
+            "prompt": "Why is a semantic cache different from an exact-match response cache?"
+          },
+          {
+            "prompt_id": "g02-c",
+            "query_group": "g02",
+            "response_group": "g01",
+            "similarity": 0.8865439295768738,
+            "prompt": "How does a leaky bucket rate limiter smooth traffic and why is burst handling different?"
+          },
+          {
+            "prompt_id": "g19-p1",
+            "query_group": "g19",
+            "response_group": "g25",
+            "similarity": 0.8667589426040649,
+            "prompt": "Explain round-robin and least-connections load balancing."
+          },
+          {
+            "prompt_id": "g21-p2",
+            "query_group": "g21",
+            "response_group": "g40",
+            "similarity": 0.8471477031707764,
+            "prompt": "Why do embeddings capture meaning better than keyword matching?"
+          }
+        ],
+        "wrong_group_hits": 4
+      },
+      "repeats": [
+        {
+          "name": "cold",
+          "wall_s": 21.734,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 7.36,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "miss": 120,
+            "hit": 40
+          },
+          "hit_rate": 0.25,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 29,
+            "hit_rate": 0.2417
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 4659.465749980882,
+              "p95": 6867.595334013458,
+              "p99": 7070.60845795786,
+              "mean": 4728.762333879058
+            },
+            "hit": {
+              "n": 40,
+              "p50": 4902.924916998018,
+              "p95": 6765.805915987585,
+              "p99": 7215.938084002119,
+              "mean": 5094.651097951282
+            },
+            "exact": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "semantic": {
+              "n": 40,
+              "p50": 4902.924916998018,
+              "p95": 6765.805915987585,
+              "p99": 7215.938084002119,
+              "mean": 5094.651097951282
+            },
+            "miss": {
+              "n": 120,
+              "p50": 4608.051874965895,
+              "p95": 6867.595334013458,
+              "p99": 7055.710209009703,
+              "mean": 4606.79941252165
+            },
+            "upstream": {
+              "n": 120,
+              "p50": 4608.051874965895,
+              "p95": 6867.595334013458,
+              "p99": 7055.710209009703,
+              "mean": 4606.79941252165
+            }
+          },
+          "total_ms": {
+            "p50": 5632.675000000745,
+            "p95": 7722.074125020299,
+            "p99": 8146.834541985299
+          },
+          "stream_tokens_per_sec": {
+            "p50": 51.98301671301296,
+            "p95": 66.35856018600605,
+            "n": 120
+          },
+          "tokens": {
+            "prompt": 2678,
+            "completion": 7680
+          },
+          "upstream_calls_client": 120,
+          "wrong_group_hits": 4,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g13-p2",
+              "query_group": "g13",
+              "response_group": "g14",
+              "similarity": 0.9278662800788879,
+              "prompt": "Why is a semantic cache different from an exact-match response cache?"
+            },
+            {
+              "prompt_id": "g02-c",
+              "query_group": "g02",
+              "response_group": "g01",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a leaky bucket rate limiter smooth traffic and why is burst handling different?"
+            },
+            {
+              "prompt_id": "g19-p1",
+              "query_group": "g19",
+              "response_group": "g25",
+              "similarity": 0.8667589426040649,
+              "prompt": "Explain round-robin and least-connections load balancing."
+            },
+            {
+              "prompt_id": "g21-p2",
+              "query_group": "g21",
+              "response_group": "g40",
+              "similarity": 0.8471477031707764,
+              "prompt": "Why do embeddings capture meaning better than keyword matching?"
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 120,
+          "mock_local": {
+            "started": 120,
+            "completed": 120,
+            "tokens": 5760,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 16,
+            "queue_p50_ms": 0.02,
+            "queue_p95_ms": 0.11
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 40,
+              "misses": 120,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 120,
+              "lookups": 160,
+              "hit_rate": 0.25
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 4865.7,
+                "p95": 6720.8,
+                "p99": 6875.0,
+                "n": 40
+              },
+              "miss": {
+                "p50": 4557.2,
+                "p95": 6832.5,
+                "p99": 7009.1,
+                "n": 120
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 4620.8,
+              "p95": 6832.5,
+              "n": 160
+            },
+            "singleflight": {
+              "leader": 120,
+              "coalesced": 1
+            },
+            "counters": {
+              "cache_stores": 120,
+              "requests": 160,
+              "cache_misses": 120,
+              "prompt_tokens": 2678,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 39,
+              "cache_aliases": 39,
+              "cache_hits": 40
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "cold",
+          "wall_s": 4.174,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 38.34,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "miss": 132,
+            "hit": 28
+          },
+          "hit_rate": 0.175,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 23,
+            "hit_rate": 0.1917
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 485.23475002730265,
+              "p95": 855.3553750389256,
+              "p99": 897.8618750115857,
+              "mean": 452.39676868332026
+            },
+            "hit": {
+              "n": 28,
+              "p50": 267.1410840121098,
+              "p95": 663.1874170270748,
+              "p99": 714.1803340055048,
+              "mean": 312.89476797142663
+            },
+            "exact": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "semantic": {
+              "n": 28,
+              "p50": 267.1410840121098,
+              "p95": 663.1874170270748,
+              "p99": 714.1803340055048,
+              "mean": 312.89476797142663
+            },
+            "miss": {
+              "n": 132,
+              "p50": 509.41679102834314,
+              "p95": 859.8420000053011,
+              "p99": 897.8618750115857,
+              "mean": 481.98810216766134
+            },
+            "upstream": {
+              "n": 132,
+              "p50": 509.41679102834314,
+              "p95": 859.8420000053011,
+              "p99": 897.8618750115857,
+              "mean": 481.98810216766134
+            }
+          },
+          "total_ms": {
+            "p50": 1103.0494580045342,
+            "p95": 1605.5682500009425,
+            "p99": 1659.7858750028536
+          },
+          "stream_tokens_per_sec": {
+            "p50": 63.54146361800076,
+            "p95": 78.25763190574024,
+            "n": 132
+          },
+          "tokens": {
+            "prompt": 2684,
+            "completion": 7680
+          },
+          "upstream_calls_client": 132,
+          "wrong_group_hits": 4,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g02-c",
+              "query_group": "g02",
+              "response_group": "g01",
+              "similarity": 0.8865792155265808,
+              "prompt": "How does a leaky bucket rate limiter smooth traffic and why is burst handling different?"
+            },
+            {
+              "prompt_id": "g11-p3",
+              "query_group": "g11",
+              "response_group": "g09",
+              "similarity": 0.846163272857666,
+              "prompt": "What is the recommended way to enable Redis persistence?"
+            },
+            {
+              "prompt_id": "g18-p3",
+              "query_group": "g18",
+              "response_group": "g17",
+              "similarity": 0.8461334705352783,
+              "prompt": "What are the tradeoffs of WebSocket versus SSE for streaming?"
+            },
+            {
+              "prompt_id": "g19-p1",
+              "query_group": "g19",
+              "response_group": "g25",
+              "similarity": 0.8667589426040649,
+              "prompt": "Explain round-robin and least-connections load balancing."
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 132,
+          "mock_local": {
+            "started": 132,
+            "completed": 132,
+            "tokens": 6336,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 50,
+            "queue_p50_ms": 0.02,
+            "queue_p95_ms": 0.04
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 28,
+              "misses": 132,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 132,
+              "lookups": 160,
+              "hit_rate": 0.175
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 252.2,
+                "p95": 646.0,
+                "p99": 707.0,
+                "n": 28
+              },
+              "miss": {
+                "p50": 477.6,
+                "p95": 847.3,
+                "p99": 876.0,
+                "n": 132
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 455.7,
+              "p95": 842.9,
+              "n": 160
+            },
+            "singleflight": {
+              "leader": 132
+            },
+            "counters": {
+              "cache_stores": 132,
+              "requests": 160,
+              "cache_misses": 132,
+              "prompt_tokens": 2684,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 28,
+              "cache_aliases": 28,
+              "cache_hits": 28
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "cold",
+          "wall_s": 4.434,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 36.09,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "miss": 130,
+            "hit": 30
+          },
+          "hit_rate": 0.1875,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 23,
+            "hit_rate": 0.1917
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 426.34216701844707,
+              "p95": 665.3527499875054,
+              "p99": 1263.7987079797313,
+              "mean": 439.76006043012603
+            },
+            "hit": {
+              "n": 30,
+              "p50": 421.4281659806147,
+              "p95": 595.1773750130087,
+              "p99": 611.6840419708751,
+              "mean": 383.300711067083
+            },
+            "exact": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "semantic": {
+              "n": 30,
+              "p50": 421.4281659806147,
+              "p95": 595.1773750130087,
+              "p99": 611.6840419708751,
+              "mean": 383.300711067083
+            },
+            "miss": {
+              "n": 130,
+              "p50": 426.7870830371976,
+              "p95": 665.8179580117576,
+              "p99": 1263.7987079797313,
+              "mean": 452.78914105236674
+            },
+            "upstream": {
+              "n": 130,
+              "p50": 426.7870830371976,
+              "p95": 665.8179580117576,
+              "p99": 1263.7987079797313,
+              "mean": 452.78914105236674
+            }
+          },
+          "total_ms": {
+            "p50": 1264.9522090214305,
+            "p95": 1702.4551670183428,
+            "p99": 1949.4541669846512
+          },
+          "stream_tokens_per_sec": {
+            "p50": 62.2219255173148,
+            "p95": 70.37389679299638,
+            "n": 130
+          },
+          "tokens": {
+            "prompt": 2690,
+            "completion": 7680
+          },
+          "upstream_calls_client": 130,
+          "wrong_group_hits": 4,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g02-c",
+              "query_group": "g02",
+              "response_group": "g01",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a leaky bucket rate limiter smooth traffic and why is burst handling different?"
+            },
+            {
+              "prompt_id": "g11-p3",
+              "query_group": "g11",
+              "response_group": "g09",
+              "similarity": 0.8884124159812927,
+              "prompt": "What is the recommended way to enable Redis persistence?"
+            },
+            {
+              "prompt_id": "g18-p3",
+              "query_group": "g18",
+              "response_group": "g17",
+              "similarity": 0.8378915786743164,
+              "prompt": "What are the tradeoffs of WebSocket versus SSE for streaming?"
+            },
+            {
+              "prompt_id": "g19-p1",
+              "query_group": "g19",
+              "response_group": "g25",
+              "similarity": 0.8667495250701904,
+              "prompt": "Explain round-robin and least-connections load balancing."
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 130,
+          "mock_local": {
+            "started": 130,
+            "completed": 130,
+            "tokens": 6240,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 50,
+            "queue_p50_ms": 0.01,
+            "queue_p95_ms": 0.05
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 30,
+              "misses": 130,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 130,
+              "lookups": 160,
+              "hit_rate": 0.1875
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 393.2,
+                "p95": 564.6,
+                "p99": 579.5,
+                "n": 30
+              },
+              "miss": {
+                "p50": 408.2,
+                "p95": 629.8,
+                "p99": 1254.6,
+                "n": 130
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 408.0,
+              "p95": 627.4,
+              "n": 160
+            },
+            "singleflight": {
+              "leader": 130,
+              "coalesced": 2
+            },
+            "counters": {
+              "cache_stores": 130,
+              "requests": 160,
+              "cache_misses": 130,
+              "prompt_tokens": 2690,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 28,
+              "cache_aliases": 28,
+              "cache_hits": 30
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        }
+      ]
+    },
+    "warm": {
+      "summary": {
+        "cache_counts": {
+          "hit": 85,
+          "miss": 75
+        },
+        "errors": 0,
+        "errors_detail": [],
+        "gateway_stats": {
+          "cache": {
+            "bypass": 0,
+            "errors": 0,
+            "hit_rate": 0.531,
+            "hits": 85,
+            "lookups": 160,
+            "misses": 75,
+            "stores": 75
+          },
+          "counters": {
+            "cache_alias_attempts": 45,
+            "cache_aliases": 45,
+            "cache_hits": 85,
+            "cache_misses": 75,
+            "cache_stores": 75,
+            "completion_tokens": 7680,
+            "prompt_tokens": 2689,
+            "requests": 160
+          },
+          "singleflight": {
+            "coalesced": 1,
+            "leader": 75
+          },
+          "ttft_all_ms": {
+            "n": 160,
+            "p50": 406.1,
+            "p95": 756.3
+          },
+          "ttft_ms": {
+            "hit": {
+              "n": 85,
+              "p50": 134.1,
+              "p95": 626.1,
+              "p99": 667.3
+            },
+            "miss": {
+              "n": 75,
+              "p50": 572.3,
+              "p95": 788.6,
+              "p99": 2019.3
+            }
+          }
+        },
+        "gateway_stats_before": {
+          "cache": {
+            "bypass": 0,
+            "errors": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "lookups": 0,
+            "misses": 0,
+            "stores": 0
+          },
+          "counters": {}
+        },
+        "hit_rate": 0.531,
+        "mock_hosted": {
+          "active": 0,
+          "completed": 0,
+          "max_active": 0,
+          "queue_p50_ms": 0.0,
+          "queue_p95_ms": 0.0,
+          "rejected": 0,
+          "started": 0,
+          "tokens": 0
+        },
+        "mock_local": {
+          "active": 0,
+          "completed": 75,
+          "max_active": 41,
+          "queue_p50_ms": 0.02,
+          "queue_p95_ms": 0.05,
+          "rejected": 0,
+          "started": 75,
+          "tokens": 3600
+        },
+        "name": "warm",
+        "ok": 160,
+        "paraphrase": {
+          "hit_rate": 0.375,
+          "hits": 45,
+          "ok": 120,
+          "requests": 120
+        },
+        "requests": 160,
+        "requests_per_sec": 44.48,
+        "status_counts": {
+          "200": 160
+        },
+        "stream_tokens_per_sec": {
+          "n": 75,
+          "p50": 61.523,
+          "p95": 72.29
+        },
+        "tokens": {
+          "completion": 7680,
+          "prompt": 2689
+        },
+        "total_ms": {
+          "p50": 732.761,
+          "p95": 1924.266,
+          "p99": 2017.97
+        },
+        "ttft_ms": {
+          "all": {
+            "mean": 426.503,
+            "n": 160,
+            "p50": 438.014,
+            "p95": 782.176,
+            "p99": 984.461
+          },
+          "exact": {
+            "mean": 61.693,
+            "n": 39,
+            "p50": 47.786,
+            "p95": 143.148,
+            "p99": 172.865
+          },
+          "hit": {
+            "mean": 262.719,
+            "n": 85,
+            "p50": 172.865,
+            "p95": 649.418,
+            "p99": 701.712
+          },
+          "miss": {
+            "mean": 612.126,
+            "n": 75,
+            "p50": 619.034,
+            "p95": 814.777,
+            "p99": 2064.375
+          },
+          "semantic": {
+            "mean": 402.295,
+            "n": 46,
+            "p50": 402.816,
+            "p95": 679.154,
+            "p99": 701.712
+          },
+          "upstream": {
+            "mean": 612.126,
+            "n": 75,
+            "p50": 619.034,
+            "p95": 814.777,
+            "p99": 2064.375
+          }
+        },
+        "upstream_calls_client": 75,
+        "upstream_calls_mock": 75,
+        "wall_s": 3.597,
+        "wrong_group_examples": [
+          {
+            "prompt_id": "g01-c",
+            "query_group": "g01",
+            "response_group": "g02",
+            "similarity": 0.8865439295768738,
+            "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+          },
+          {
+            "prompt_id": "g13-p2",
+            "query_group": "g13",
+            "response_group": "g14",
+            "similarity": 0.9025300741195679,
+            "prompt": "Why is a semantic cache different from an exact-match response cache?"
+          },
+          {
+            "prompt_id": "g18-p3",
+            "query_group": "g18",
+            "response_group": "g17",
+            "similarity": 0.8461301326751709,
+            "prompt": "What are the tradeoffs of WebSocket versus SSE for streaming?"
+          }
+        ],
+        "wrong_group_hits": 3
+      },
+      "repeats": [
+        {
+          "name": "warm",
+          "wall_s": 3.597,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 44.48,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "hit": 85,
+            "miss": 75
+          },
+          "hit_rate": 0.5312,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 45,
+            "hit_rate": 0.375
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 438.01420903764665,
+              "p95": 782.1755420300178,
+              "p99": 984.4611249864101,
+              "mean": 426.5033627230878
+            },
+            "hit": {
+              "n": 85,
+              "p50": 238.24599996441975,
+              "p95": 649.4176669511944,
+              "p99": 701.7124170088209,
+              "mean": 262.718787751681
+            },
+            "exact": {
+              "n": 39,
+              "p50": 72.20891595352441,
+              "p95": 345.63795797294006,
+              "p99": 347.91204100474715,
+              "mean": 98.09002873804181
+            },
+            "semantic": {
+              "n": 46,
+              "p50": 402.8162500471808,
+              "p95": 679.1538330144249,
+              "p99": 701.7124170088209,
+              "mean": 402.29534430672294
+            },
+            "miss": {
+              "n": 75,
+              "p50": 619.0339159802534,
+              "p95": 814.7770829964429,
+              "p99": 2064.374749956187,
+              "mean": 612.1258810240155
+            },
+            "upstream": {
+              "n": 75,
+              "p50": 619.0339159802534,
+              "p95": 814.7770829964429,
+              "p99": 2064.374749956187,
+              "mean": 612.1258810240155
+            }
+          },
+          "total_ms": {
+            "p50": 732.7605410246179,
+            "p95": 1924.2663340410218,
+            "p99": 2017.969791952055
+          },
+          "stream_tokens_per_sec": {
+            "p50": 43.99916342026567,
+            "p95": 75.55688279106263,
+            "n": 75
+          },
+          "tokens": {
+            "prompt": 2689,
+            "completion": 7680
+          },
+          "upstream_calls_client": 75,
+          "wrong_group_hits": 3,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g01-c",
+              "query_group": "g01",
+              "response_group": "g02",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+            },
+            {
+              "prompt_id": "g13-p2",
+              "query_group": "g13",
+              "response_group": "g14",
+              "similarity": 0.9025300741195679,
+              "prompt": "Why is a semantic cache different from an exact-match response cache?"
+            },
+            {
+              "prompt_id": "g18-p3",
+              "query_group": "g18",
+              "response_group": "g17",
+              "similarity": 0.8461301326751709,
+              "prompt": "What are the tradeoffs of WebSocket versus SSE for streaming?"
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 75,
+          "mock_local": {
+            "started": 75,
+            "completed": 75,
+            "tokens": 3600,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 41,
+            "queue_p50_ms": 0.02,
+            "queue_p95_ms": 0.04
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 85,
+              "misses": 75,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 75,
+              "lookups": 160,
+              "hit_rate": 0.5312
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 175.1,
+                "p95": 626.1,
+                "p99": 667.3,
+                "n": 85
+              },
+              "miss": {
+                "p50": 572.3,
+                "p95": 788.6,
+                "p99": 2019.3,
+                "n": 75
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 406.1,
+              "p95": 756.3,
+              "n": 160
+            },
+            "singleflight": {
+              "leader": 75
+            },
+            "counters": {
+              "requests": 160,
+              "cache_hits": 85,
+              "prompt_tokens": 2689,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 45,
+              "cache_aliases": 45,
+              "cache_stores": 75,
+              "cache_misses": 75
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "warm",
+          "wall_s": 2.535,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 63.11,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "hit": 84,
+            "miss": 76
+          },
+          "hit_rate": 0.525,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 44,
+            "hit_rate": 0.3667
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 269.5083330036141,
+              "p95": 538.833207974676,
+              "p99": 689.1433750279248,
+              "mean": 260.8708244635636
+            },
+            "hit": {
+              "n": 84,
+              "p50": 99.61033397121355,
+              "p95": 374.6741669601761,
+              "p99": 470.387541980017,
+              "mean": 145.78855404605358
+            },
+            "exact": {
+              "n": 39,
+              "p50": 43.178124993573874,
+              "p95": 63.65770800039172,
+              "p99": 63.94829199416563,
+              "mean": 36.44073494554808
+            },
+            "semantic": {
+              "n": 45,
+              "p50": 219.1467919619754,
+              "p95": 426.26958299661055,
+              "p99": 470.387541980017,
+              "mean": 240.55666393315835
+            },
+            "miss": {
+              "n": 76,
+              "p50": 361.53454100713134,
+              "p95": 581.2657089554705,
+              "p99": 1321.9455829821527,
+              "mean": 388.06701808291683
+            },
+            "upstream": {
+              "n": 76,
+              "p50": 361.53454100713134,
+              "p95": 581.2657089554705,
+              "p99": 1321.9455829821527,
+              "mean": 388.06701808291683
+            }
+          },
+          "total_ms": {
+            "p50": 428.5496670054272,
+            "p95": 1322.6729580201209,
+            "p99": 1388.7761670048349
+          },
+          "stream_tokens_per_sec": {
+            "p50": 65.45294631966085,
+            "p95": 70.00556762872063,
+            "n": 76
+          },
+          "tokens": {
+            "prompt": 2690,
+            "completion": 7680
+          },
+          "upstream_calls_client": 76,
+          "wrong_group_hits": 2,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g01-c",
+              "query_group": "g01",
+              "response_group": "g02",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+            },
+            {
+              "prompt_id": "g13-p2",
+              "query_group": "g13",
+              "response_group": "g14",
+              "similarity": 0.9025386571884155,
+              "prompt": "Why is a semantic cache different from an exact-match response cache?"
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 76,
+          "mock_local": {
+            "started": 76,
+            "completed": 76,
+            "tokens": 3648,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 49,
+            "queue_p50_ms": 0.02,
+            "queue_p95_ms": 0.06
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 84,
+              "misses": 76,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 76,
+              "lookups": 160,
+              "hit_rate": 0.525
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 81.3,
+                "p95": 370.2,
+                "p99": 467.2,
+                "n": 84
+              },
+              "miss": {
+                "p50": 338.6,
+                "p95": 570.9,
+                "p99": 1316.7,
+                "n": 76
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 251.0,
+              "p95": 526.8,
+              "n": 160
+            },
+            "singleflight": {
+              "leader": 76,
+              "coalesced": 1
+            },
+            "counters": {
+              "requests": 160,
+              "cache_hits": 84,
+              "prompt_tokens": 2690,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 43,
+              "cache_aliases": 43,
+              "cache_stores": 76,
+              "cache_misses": 76
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "warm",
+          "wall_s": 5.481,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 29.19,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "hit": 85,
+            "miss": 75
+          },
+          "hit_rate": 0.5312,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 45,
+            "hit_rate": 0.375
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 1196.2049159919843,
+              "p95": 1685.4200410307385,
+              "p99": 1976.8092909944244,
+              "mean": 964.3423348949
+            },
+            "hit": {
+              "n": 85,
+              "p50": 172.864958003629,
+              "p95": 1512.037541018799,
+              "p99": 1730.790666944813,
+              "mean": 628.570873046513
+            },
+            "exact": {
+              "n": 39,
+              "p50": 47.78595798416063,
+              "p95": 143.14820803701878,
+              "p99": 172.864958003629,
+              "mean": 61.69269441250855
+            },
+            "semantic": {
+              "n": 46,
+              "p50": 1241.9420829974115,
+              "p95": 1521.0230419761501,
+              "p99": 1730.790666944813,
+              "mean": 1109.1849810188212
+            },
+            "miss": {
+              "n": 75,
+              "p50": 1494.8705839924514,
+              "p95": 1787.84970799461,
+              "p99": 2075.3819580422714,
+              "mean": 1344.8833249897386
+            },
+            "upstream": {
+              "n": 75,
+              "p50": 1494.8705839924514,
+              "p95": 1787.84970799461,
+              "p99": 2075.3819580422714,
+              "mean": 1344.8833249897386
+            }
+          },
+          "total_ms": {
+            "p50": 1400.2008339739405,
+            "p95": 2409.0132910059765,
+            "p99": 2774.010625027586
+          },
+          "stream_tokens_per_sec": {
+            "p50": 61.522900032022484,
+            "p95": 72.29016825231108,
+            "n": 75
+          },
+          "tokens": {
+            "prompt": 2689,
+            "completion": 7680
+          },
+          "upstream_calls_client": 75,
+          "wrong_group_hits": 3,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g01-c",
+              "query_group": "g01",
+              "response_group": "g02",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+            },
+            {
+              "prompt_id": "g13-p2",
+              "query_group": "g13",
+              "response_group": "g14",
+              "similarity": 0.9025386571884155,
+              "prompt": "Why is a semantic cache different from an exact-match response cache?"
+            },
+            {
+              "prompt_id": "g18-p3",
+              "query_group": "g18",
+              "response_group": "g17",
+              "similarity": 0.8461301326751709,
+              "prompt": "What are the tradeoffs of WebSocket versus SSE for streaming?"
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 75,
+          "mock_local": {
+            "started": 75,
+            "completed": 75,
+            "tokens": 3600,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 24,
+            "queue_p50_ms": 0.02,
+            "queue_p95_ms": 0.05
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 85,
+              "misses": 75,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 75,
+              "lookups": 160,
+              "hit_rate": 0.5312
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 134.1,
+                "p95": 1496.5,
+                "p99": 1713.2,
+                "n": 85
+              },
+              "miss": {
+                "p50": 1456.8,
+                "p95": 1722.5,
+                "p99": 2028.0,
+                "n": 75
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 1166.2,
+              "p95": 1635.1,
+              "n": 160
+            },
+            "singleflight": {
+              "leader": 75
+            },
+            "counters": {
+              "requests": 160,
+              "cache_hits": 85,
+              "prompt_tokens": 2689,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 45,
+              "cache_aliases": 45,
+              "cache_stores": 75,
+              "cache_misses": 75
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        }
+      ]
+    },
+    "repeat": {
+      "summary": {
+        "cache_counts": {
+          "hit": 160
+        },
+        "errors": 0,
+        "errors_detail": [],
+        "gateway_stats": {
+          "cache": {
+            "bypass": 0,
+            "errors": 0,
+            "hit_rate": 1.0,
+            "hits": 160,
+            "lookups": 160,
+            "misses": 0,
+            "stores": 0
+          },
+          "counters": {
+            "cache_alias_attempts": 1,
+            "cache_aliases": 1,
+            "cache_hits": 160,
+            "completion_tokens": 7680,
+            "prompt_tokens": 2689,
+            "requests": 160
+          },
+          "singleflight": {},
+          "ttft_all_ms": {
+            "n": 160,
+            "p50": 19.3,
+            "p95": 49.5
+          },
+          "ttft_ms": {
+            "hit": {
+              "n": 160,
+              "p50": 19.3,
+              "p95": 49.5,
+              "p99": 59.2
+            }
+          }
+        },
+        "gateway_stats_before": {
+          "cache": {
+            "bypass": 0,
+            "errors": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "lookups": 0,
+            "misses": 0,
+            "stores": 0
+          },
+          "counters": {}
+        },
+        "hit_rate": 1.0,
+        "mock_hosted": {
+          "active": 0,
+          "completed": 0,
+          "max_active": 0,
+          "queue_p50_ms": 0.0,
+          "queue_p95_ms": 0.0,
+          "rejected": 0,
+          "started": 0,
+          "tokens": 0
+        },
+        "mock_local": {
+          "active": 0,
+          "completed": 0,
+          "max_active": 0,
+          "queue_p50_ms": 0.0,
+          "queue_p95_ms": 0.0,
+          "rejected": 0,
+          "started": 0,
+          "tokens": 0
+        },
+        "name": "repeat",
+        "ok": 160,
+        "paraphrase": {
+          "hit_rate": 1.0,
+          "hits": 120,
+          "ok": 120,
+          "requests": 120
+        },
+        "requests": 160,
+        "requests_per_sec": 623.15,
+        "status_counts": {
+          "200": 160
+        },
+        "stream_tokens_per_sec": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "tokens": {
+          "completion": 7680,
+          "prompt": 2689
+        },
+        "total_ms": {
+          "p50": 68.675,
+          "p95": 104.328,
+          "p99": 109.464
+        },
+        "ttft_ms": {
+          "all": {
+            "mean": 45.201,
+            "n": 160,
+            "p50": 47.102,
+            "p95": 79.99,
+            "p99": 84.413
+          },
+          "exact": {
+            "mean": 43.984,
+            "n": 114,
+            "p50": 46.55,
+            "p95": 79.99,
+            "p99": 80.845
+          },
+          "hit": {
+            "mean": 45.201,
+            "n": 160,
+            "p50": 47.102,
+            "p95": 79.99,
+            "p99": 84.413
+          },
+          "miss": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          },
+          "semantic": {
+            "mean": 48.314,
+            "n": 46,
+            "p50": 50.974,
+            "p95": 82.762,
+            "p99": 95.461
+          },
+          "upstream": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          }
+        },
+        "upstream_calls_client": 0,
+        "upstream_calls_mock": 0,
+        "wall_s": 0.257,
+        "wrong_group_examples": [
+          {
+            "prompt_id": "g01-c",
+            "query_group": "g01",
+            "response_group": "g02",
+            "similarity": 0.8865439295768738,
+            "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+          },
+          {
+            "prompt_id": "g13-p2",
+            "query_group": "g13",
+            "response_group": "g14",
+            "similarity": 0.9025300741195679,
+            "prompt": "Why is a semantic cache different from an exact-match response cache?"
+          },
+          {
+            "prompt_id": "g18-p3",
+            "query_group": "g18",
+            "response_group": "g17",
+            "similarity": 0.8461301326751709,
+            "prompt": "What are the tradeoffs of WebSocket versus SSE for streaming?"
+          }
+        ],
+        "wrong_group_hits": 3
+      },
+      "repeats": [
+        {
+          "name": "repeat",
+          "wall_s": 0.213,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 749.63,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "hit": 160
+          },
+          "hit_rate": 1.0,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 120,
+            "hit_rate": 1.0
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 37.890959007199854,
+              "p95": 58.39462502626702,
+              "p99": 63.59425000846386,
+              "mean": 37.72365367258317
+            },
+            "hit": {
+              "n": 160,
+              "p50": 37.890959007199854,
+              "p95": 58.39462502626702,
+              "p99": 63.59425000846386,
+              "mean": 37.72365367258317
+            },
+            "exact": {
+              "n": 114,
+              "p50": 37.51341695897281,
+              "p95": 58.19000001065433,
+              "p99": 61.651542026083916,
+              "mean": 36.553763155927555
+            },
+            "semantic": {
+              "n": 46,
+              "p50": 40.938040998298675,
+              "p95": 63.33037500735372,
+              "p99": 64.27237496245652,
+              "mean": 40.62294756168621
+            },
+            "miss": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "upstream": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            }
+          },
+          "total_ms": {
+            "p50": 58.37275000521913,
+            "p95": 77.9253329965286,
+            "p99": 78.91516602830961
+          },
+          "stream_tokens_per_sec": {
+            "p50": null,
+            "p95": null,
+            "n": 0
+          },
+          "tokens": {
+            "prompt": 2689,
+            "completion": 7680
+          },
+          "upstream_calls_client": 0,
+          "wrong_group_hits": 3,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g01-c",
+              "query_group": "g01",
+              "response_group": "g02",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+            },
+            {
+              "prompt_id": "g13-p2",
+              "query_group": "g13",
+              "response_group": "g14",
+              "similarity": 0.9025300741195679,
+              "prompt": "Why is a semantic cache different from an exact-match response cache?"
+            },
+            {
+              "prompt_id": "g18-p3",
+              "query_group": "g18",
+              "response_group": "g17",
+              "similarity": 0.8461301326751709,
+              "prompt": "What are the tradeoffs of WebSocket versus SSE for streaming?"
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 0,
+          "mock_local": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 160,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 160,
+              "hit_rate": 1.0
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 19.3,
+                "p95": 25.7,
+                "p99": 27.3,
+                "n": 160
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 19.3,
+              "p95": 25.7,
+              "n": 160
+            },
+            "singleflight": {},
+            "counters": {
+              "requests": 160,
+              "cache_hits": 160,
+              "prompt_tokens": 2689,
+              "completion_tokens": 7680
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "repeat",
+          "wall_s": 0.257,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 623.15,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "hit": 160
+          },
+          "hit_rate": 1.0,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 120,
+            "hit_rate": 1.0
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 47.10229195188731,
+              "p95": 79.98995896195993,
+              "p99": 84.41337500698864,
+              "mean": 45.20143564441241
+            },
+            "hit": {
+              "n": 160,
+              "p50": 47.10229195188731,
+              "p95": 79.98995896195993,
+              "p99": 84.41337500698864,
+              "mean": 45.20143564441241
+            },
+            "exact": {
+              "n": 115,
+              "p50": 46.550125000067055,
+              "p95": 79.98995896195993,
+              "p99": 80.84504201542586,
+              "mean": 43.98353547110911
+            },
+            "semantic": {
+              "n": 45,
+              "p50": 51.048583001829684,
+              "p95": 82.7617910108529,
+              "p99": 95.4614169895649,
+              "mean": 48.31384719840975
+            },
+            "miss": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "upstream": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            }
+          },
+          "total_ms": {
+            "p50": 68.67529102601111,
+            "p95": 104.32762501295656,
+            "p99": 109.4642499811016
+          },
+          "stream_tokens_per_sec": {
+            "p50": null,
+            "p95": null,
+            "n": 0
+          },
+          "tokens": {
+            "prompt": 2690,
+            "completion": 7680
+          },
+          "upstream_calls_client": 0,
+          "wrong_group_hits": 2,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g01-c",
+              "query_group": "g01",
+              "response_group": "g02",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+            },
+            {
+              "prompt_id": "g13-p2",
+              "query_group": "g13",
+              "response_group": "g14",
+              "similarity": 0.9025386571884155,
+              "prompt": "Why is a semantic cache different from an exact-match response cache?"
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 0,
+          "mock_local": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 160,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 160,
+              "hit_rate": 1.0
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 18.2,
+                "p95": 49.5,
+                "p99": 59.2,
+                "n": 160
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 18.2,
+              "p95": 49.5,
+              "n": 160
+            },
+            "singleflight": {},
+            "counters": {
+              "requests": 160,
+              "cache_hits": 160,
+              "prompt_tokens": 2690,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 1,
+              "cache_aliases": 1
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "repeat",
+          "wall_s": 0.336,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 475.96,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "hit": 160
+          },
+          "hit_rate": 1.0,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 120,
+            "hit_rate": 1.0
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 50.08387501584366,
+              "p95": 92.70983299938962,
+              "p99": 98.0320000089705,
+              "mean": 61.62416638690047
+            },
+            "hit": {
+              "n": 160,
+              "p50": 50.08387501584366,
+              "p95": 92.70983299938962,
+              "p99": 98.0320000089705,
+              "mean": 61.62416638690047
+            },
+            "exact": {
+              "n": 114,
+              "p50": 49.32091699447483,
+              "p95": 90.51516698673368,
+              "p99": 97.73770900210366,
+              "mean": 60.5897372374066
+            },
+            "semantic": {
+              "n": 46,
+              "p50": 50.97362498054281,
+              "p95": 97.5213329656981,
+              "p99": 98.10420800931752,
+              "mean": 64.18775167042875
+            },
+            "miss": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "upstream": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            }
+          },
+          "total_ms": {
+            "p50": 104.7155829728581,
+            "p95": 127.1845840383321,
+            "p99": 129.5997080160305
+          },
+          "stream_tokens_per_sec": {
+            "p50": null,
+            "p95": null,
+            "n": 0
+          },
+          "tokens": {
+            "prompt": 2689,
+            "completion": 7680
+          },
+          "upstream_calls_client": 0,
+          "wrong_group_hits": 3,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g01-c",
+              "query_group": "g01",
+              "response_group": "g02",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+            },
+            {
+              "prompt_id": "g13-p2",
+              "query_group": "g13",
+              "response_group": "g14",
+              "similarity": 0.9025386571884155,
+              "prompt": "Why is a semantic cache different from an exact-match response cache?"
+            },
+            {
+              "prompt_id": "g18-p3",
+              "query_group": "g18",
+              "response_group": "g17",
+              "similarity": 0.8461301326751709,
+              "prompt": "What are the tradeoffs of WebSocket versus SSE for streaming?"
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 0,
+          "mock_local": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 160,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 160,
+              "hit_rate": 1.0
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 26.3,
+                "p95": 68.1,
+                "p99": 71.0,
+                "n": 160
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 26.3,
+              "p95": 68.1,
+              "n": 160
+            },
+            "singleflight": {},
+            "counters": {
+              "requests": 160,
+              "cache_hits": 160,
+              "prompt_tokens": 2689,
+              "completion_tokens": 7680
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        }
+      ]
+    }
+  },
+  "warmup": {
+    "cache_counts": {
+      "hit": 1,
+      "miss": 39
+    },
+    "errors": 0,
+    "errors_detail": [],
+    "hit_rate": 0.025,
+    "name": "warmup",
+    "ok": 40,
+    "paraphrase": {
+      "hit_rate": null,
+      "hits": 0,
+      "ok": 0,
+      "requests": 0
+    },
+    "requests": 40,
+    "requests_per_sec": 8.96,
+    "status_counts": {
+      "200": 40
+    },
+    "stream_tokens_per_sec": {
+      "n": 39,
+      "p50": 67.07,
+      "p95": 69.531
+    },
+    "tokens": {
+      "completion": 1920,
+      "prompt": 708
+    },
+    "total_ms": {
+      "p50": 882.648,
+      "p95": 926.055,
+      "p99": 948.971
+    },
+    "ttft_ms": {
+      "all": {
+        "mean": 159.76,
+        "n": 40,
+        "p50": 157.51,
+        "p95": 211.035,
+        "p99": 220.478
+      },
+      "exact": {
+        "mean": null,
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null
+      },
+      "hit": {
+        "mean": 31.232,
+        "n": 1,
+        "p50": 31.232,
+        "p95": 31.232,
+        "p99": 31.232
+      },
+      "miss": {
+        "mean": 163.395,
+        "n": 39,
+        "p50": 162.373,
+        "p95": 217.482,
+        "p99": 220.478
+      },
+      "semantic": {
+        "mean": 31.232,
+        "n": 1,
+        "p50": 31.232,
+        "p95": 31.232,
+        "p99": 31.232
+      },
+      "upstream": {
+        "mean": 163.395,
+        "n": 39,
+        "p50": 162.373,
+        "p95": 217.482,
+        "p99": 220.478
+      }
+    },
+    "upstream_calls_client": 39,
+    "wall_s": 4.463,
+    "wrong_group_examples": [
+      {
+        "prompt_id": "g01-c",
+        "query_group": "g01",
+        "response_group": "g02",
+        "similarity": 0.8865439295768738,
+        "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+      }
+    ],
+    "wrong_group_hits": 1
+  }
+}
