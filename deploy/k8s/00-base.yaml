@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: llm-gateway
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-config
+  namespace: llm-gateway
+data:
+  GATEWAY_REDIS_URL: redis://redis.llm-gateway.svc:6379/0
+  # Cache entries live on their own instance so an LRU eviction can never
+  # drop a rate-limit counter or a single-flight lock.
+  GATEWAY_REDIS_CACHE_URL: redis://redis-cache.llm-gateway.svc:6379/0
+  GATEWAY_CACHE_LOOKUP_BUDGET_MS: "500"
+  GATEWAY_CACHE_ALIAS_TTL_S: "900"
+  GATEWAY_CACHE_MODE: "semantic"
+  GATEWAY_BACKENDS: |
+    [
+      {
+        "name": "mock-local",
+        "kind": "ollama",
+        "base_url": "http://mock-local.llm-gateway.svc:9101",
+        "models": {"local": "mock-local", "*": "mock-local"},
+        "priority": 0,
+        "max_concurrency": 32,
+        "admission": "spill",
+        "first_token_timeout_s": 30,
+        "stream_idle_timeout_s": 30,
+        "health_path": "/health"
+      }
+    ]
+  GATEWAY_CACHE_THRESHOLD: "0.84"
+  GATEWAY_CACHE_SCOPE: "tenant"
+  GATEWAY_EMBEDDING_PROVIDER: "remote"
+  GATEWAY_EMBEDDING_URL: "http://embedding:8100"
+  GATEWAY_EMBEDDING_MODEL: "BAAI/bge-small-en-v1.5"
+  GATEWAY_EMBED_BATCH_MAX: "16"
+  GATEWAY_EMBED_BATCH_WINDOW_MS: "8"
+  GATEWAY_LOG_FORMAT: "json"
+  GATEWAY_LOG_LEVEL: "INFO"
+  GATEWAY_RATELIMIT_FAIL_OPEN: "1"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: gateway-secrets
+  namespace: llm-gateway
+type: Opaque
+stringData:
+  # Placeholders only. Real values are applied separately and live only in the
+  # cluster and in .local/ (gitignored). See scripts/deploy_eks.sh.
+  # Use sealed-secrets / external-secrets in a real cluster.
+  GATEWAY_ADMIN_TOKEN: "REPLACE_WITH_RANDOM_ADMIN_TOKEN"
+  GATEWAY_API_KEYS: 'REPLACE_WITH_API_KEY_JSON'
+  GATEWAY_MODEL_PRICING: '{"local":{"input_per_mtok":0.15,"output_per_mtok":0.60},"mock-local":{"input_per_mtok":0.15,"output_per_mtok":0.60}}'

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mock-admin
+  namespace: llm-gateway
+spec:
+  # Test-only: exposes the chaos mock's admin/stats API so a load test
+  # running outside the cluster can reset counters and read upstream calls.
+  type: NodePort
+  selector: { app: mock-local }
+  ports:
+    - port: 9101
+      targetPort: 9101
+      nodePort: 31623

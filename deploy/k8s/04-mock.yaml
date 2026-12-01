@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mock-local
+  namespace: llm-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: mock-local }
+  template:
+    metadata:
+      labels: { app: mock-local }
+    spec:
+      nodeSelector: { dedicated: aux }
+      tolerations:
+        - { key: dedicated, operator: Equal, value: aux, effect: NoSchedule }
+      containers:
+        - name: mock
+          image: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/llm-mock:latest
+          imagePullPolicy: Always
+          ports: [{ containerPort: 9101 }]
+          env:
+            - name: MOCK_HOST
+              value: "0.0.0.0"
+            - name: MOCK_NAME
+              value: local
+            - name: MOCK_TTFT_MS
+              value: "110"
+            - name: MOCK_TPS
+              value: "70"
+            - name: MOCK_MAX_CONCURRENCY
+              value: "32"
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          readinessProbe:
+            httpGet: { path: /health, port: 9101 }
+            initialDelaySeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mock-local
+  namespace: llm-gateway
+spec:
+  selector: { app: mock-local }
+  ports: [{ port: 9101, targetPort: 9101 }]

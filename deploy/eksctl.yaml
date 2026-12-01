@@ -1,0 +1,39 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+metadata:
+  name: llm-gw-test
+  region: ap-south-1
+  version: "1.32"
+nodeGroups:
+  - name: ng-arm
+    instanceType: t4g.small
+    minSize: 2
+    maxSize: 4
+    desiredCapacity: 2
+    volumeSize: 20
+    volumeType: gp3
+    privateNetworking: false
+    labels:
+      role: general
+    ssh:
+      allow: false
+  # Generator, mock upstream, and Redis live here so the two service nodes
+  # only run gateway + embedding. See deploy/k8s/07-bench.yaml.
+  - name: ng-aux
+    instanceType: t4g.small
+    minSize: 1
+    maxSize: 1
+    desiredCapacity: 1
+    volumeSize: 20
+    volumeType: gp3
+    privateNetworking: false
+    labels:
+      dedicated: aux
+    taints:
+      - key: dedicated
+        value: aux
+        effect: NoSchedule
+    ssh:
+      allow: false
+iam:
+  withOIDC: true

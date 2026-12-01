@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: embedding
+  namespace: llm-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: embedding }
+  template:
+    metadata:
+      labels: { app: embedding }
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels: { app: embedding }
+                topologyKey: kubernetes.io/hostname
+      containers:
+        - name: embedding
+          image: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/llm-embedding:latest
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8100 }]
+          env:
+            - name: EMBEDDING_MODEL
+              value: BAAI/bge-small-en-v1.5
+            - name: EMBEDDING_WORKERS
+              value: "1"
+            - name: EMBEDDING_QUEUE_MAX
+              value: "256"
+            - name: EMBEDDING_BATCH_MAX
+              value: "8"
+            - name: EMBEDDING_WINDOW_MS
+              value: "4"
+          resources:
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { cpu: 1000m, memory: 640Mi }
+          livenessProbe:
+            httpGet: { path: /health, port: 8100 }
+            initialDelaySeconds: 5
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8100 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: embedding
+  namespace: llm-gateway
+spec:
+  selector: { app: embedding }
+  ports: [{ port: 8100, targetPort: 8100 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: embedding
+  namespace: llm-gateway
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: embedding
+  # Pinned for the measurement so both replicas are present for every arm.
+  # The manifest still describes an HPA; raise maxReplicas to scale.
+  minReplicas: 2
+  maxReplicas: 2
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 80 }
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 120

@@ -1,0 +1,26 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+metadata:
+  name: llm-gw-test
+  region: ap-south-1
+  version: "1.32"
+nodeGroups:
+  # Isolation for the load generator and the two Redis instances. The two
+  # service nodes then run only a gateway replica and an embedding replica
+  # each, so an embedding pod is not competing with the generator, mock
+  # upstream, and both Redis processes for the same 2 vCPUs.
+  - name: ng-aux
+    instanceType: t4g.small
+    minSize: 1
+    maxSize: 1
+    desiredCapacity: 1
+    volumeSize: 20
+    volumeType: gp3
+    labels:
+      dedicated: aux
+    taints:
+      - key: dedicated
+        value: aux
+        effect: NoSchedule
+iam:
+  withOIDC: true

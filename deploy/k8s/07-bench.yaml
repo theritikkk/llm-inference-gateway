@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bench
+  namespace: llm-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: bench }
+  template:
+    metadata:
+      labels: { app: bench }
+    spec:
+      # The generator, mock upstream, and both Redis instances run on a
+      # dedicated auxiliary node. The two service nodes then run one gateway
+      # replica and one embedding replica each, so embedding does not compete
+      # with the generator or Redis for the same 2 vCPUs. CPU is still sampled
+      # and reported.
+      nodeSelector: { dedicated: aux }
+      tolerations:
+        - { key: dedicated, operator: Equal, value: aux, effect: NoSchedule }
+      containers:
+        - name: bench
+          image: REPLACE_WITH_AWS_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/llm-bench:latest
+          imagePullPolicy: Always
+          command: ["sleep", "infinity"]
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 700m, memory: 600Mi }

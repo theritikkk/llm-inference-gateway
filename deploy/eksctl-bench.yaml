@@ -1,0 +1,18 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+metadata:
+  name: llm-gw-test
+  region: ap-south-1
+managedNodeGroups:
+  - name: ng-bench
+    instanceType: t4g.small
+    minSize: 1
+    maxSize: 1
+    desiredCapacity: 1
+    volumeSize: 20
+    labels:
+      role: bench
+    taints:
+      - key: dedicated
+        value: bench
+        effect: NoSchedule

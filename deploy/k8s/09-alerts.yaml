@@ -1,0 +1,40 @@
+# Alerting rules for the parts that fail silently.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-alerts
+  namespace: llm-gateway
+data:
+  alerts.yaml: |
+    groups:
+      - name: llm-gateway
+        rules:
+          - alert: RedisCoordinationMemoryHigh
+            # The coordination Redis runs noeviction: a full instance starts
+            # rejecting writes, which removes rate limiting and flight locks.
+            expr: redis_memory_used_bytes{namespace="llm-gateway"} > 0.85 * redis_memory_max_bytes
+            for: 5m
+            labels: { severity: critical }
+            annotations:
+              summary: Coordination Redis above 85% of maxmemory (noeviction)
+
+          - alert: CacheWriteDropped
+            expr: increase(gateway_cache_events_total{result="store"}[10m]) == 0
+            for: 15m
+            labels: { severity: warning }
+            annotations:
+              summary: No cache writes in 15m while serving traffic
+
+          - alert: EmbeddingQueueSaturated
+            expr: gateway_embedding_queue_depth > 64
+            for: 5m
+            labels: { severity: warning }
+            annotations:
+              summary: Embedding queue is backed up; semantic lookups will be skipped
+
+          - alert: HostedCapRejections
+            expr: increase(gateway_hosted_cap_rejections_total[5m]) > 0
+            for: 5m
+            labels: { severity: warning }
+            annotations:
+              summary: A tenant is hitting the paid-call ceiling
