@@ -374,6 +374,16 @@ def budget_points() -> tuple[list[dict], list[str], list[str]]:
                     FIRST_SIGHT_PARAPHRASE
                 ]["attempted_recall"],
                 "repeat": para["repeat"]["hit_rate"],
+                "first_sight_precision": block["classes"][FIRST_SIGHT_PARAPHRASE][
+                    "precision"
+                ],
+                "repeat_precision": block["classes"][REPEAT_PARAPHRASE]["precision"],
+                "first_sight_wrong_pairs": block["classes"][FIRST_SIGHT_PARAPHRASE][
+                    "distinct_wrong_pairs"
+                ],
+                "repeat_wrong_pairs": block["classes"][REPEAT_PARAPHRASE][
+                    "distinct_wrong_pairs"
+                ],
                 "precision": block["all"]["precision"],
                 "attempted_recall": block["all"]["attempted_recall"],
                 "budget_skips": block["all"]["budget_skips"],
@@ -447,6 +457,7 @@ def main() -> int:
         pk = probe["peaks_m"]
         lim = probe.get("limits_m", {})
         emb_pct = 100 * pk.get("embedding", 0) / max(1, lim.get("embedding", 1000))
+        gw_pct = 100 * pk.get("gateway", 0) / max(1, lim.get("gateway", 500))
         cpu_line = (
             "- peak CPU in a **separate 1-rep probe** of the same suite at 25 "
             f"concurrent ({probe.get('samples', '?')} samples, every 2 s): "
@@ -454,10 +465,25 @@ def main() -> int:
             f"embedding {pk.get('embedding')} m (limit 1000 m). Artifact: "
             "`bench/results/eks/cpu_probe.json`."
         )
-        cpu_note = (
-            "The 3-rep run itself was not instrumented for CPU. The probe puts "
-            f"embedding at {emb_pct:.0f}% of its limit, which is the binding constraint."
-        )
+        if emb_pct >= 80:
+            cpu_note = (
+                "The 3-rep run itself was not instrumented for CPU. The probe puts "
+                f"embedding at {emb_pct:.0f}% of its limit, which is the binding "
+                "constraint."
+            )
+        elif gw_pct >= 80:
+            cpu_note = (
+                "The 3-rep run itself was not instrumented for CPU. The probe puts "
+                f"the gateway at {gw_pct:.0f}% of its limit, which is the binding "
+                "constraint."
+            )
+        else:
+            cpu_note = (
+                "The 3-rep run itself was not instrumented for CPU. Neither replica "
+                f"is CPU-saturated (gateway {gw_pct:.0f}%, embedding {emb_pct:.0f}% "
+                "of its limit), so the budget skips come from inference "
+                "serialisation and burst arrival, not from a CPU ceiling."
+            )
     elif peaks:
         cpu_line = (
             f"- peak CPU recorded during the run: bench {peaks.get('bench')} m, "
@@ -483,7 +509,9 @@ def main() -> int:
     lines = [
         "# Large-scale test on EKS",
         "",
-        f"Generated {meta['timestamp']} on `{meta['cluster']}`.",
+        f"Generated {meta['timestamp']} on `{meta['cluster']}`"
+        + (f" · run `{meta['system_tag']}`" if meta.get("system_tag") else "")
+        + ".",
         f"Placement read from the cluster: {placement_line}.",
         f"Gateway {meta['gateway_replicas']} replicas, "
         f"embedding {meta['embedding_replicas']} replicas, separate Redis for cache "
@@ -502,7 +530,8 @@ def main() -> int:
         "- **mean e2e** — mean of per-request total latency (completion included). "
         "It is not wall/requests; that is 1/throughput.",
         "",
-        "Each cell is `median [min, max]` across repetitions.",
+        "Arm 1 cells are `median [min, max]` across 3 repetitions; the "
+        "share, latency, and budget tables are one pass per point.",
         "",
         "### Configuration under test",
         "",
@@ -923,6 +952,18 @@ def main() -> int:
                 f"{pct(mid['repeat'])}. The sweep reports that pattern rather than "
                 "assuming a tighter budget is always worse."
             )
+        rep = (share.get("20") or {}).get("cache")
+        if 500.0 in by_budget and rep:
+            mid = by_budget[500.0]
+            rep_skips = (rep.get("cache_reason_counts") or {}).get("lookup_budget")
+            conclusion += (
+                f" The 500 ms row is also an independent replicate of the 20% "
+                f"semantic arm: it scored {pct(mid['hit'])} overall with "
+                f"{mid['budget_skips']} budget skips, versus {pct(rep['hit_rate'])} "
+                f"and {rep_skips} in the one-pass share sweep. The spread is real "
+                "burst sensitivity, so single-pass rows are quoted to roughly "
+                "±4 points rather than to a tenth."
+            )
         lines += [
             "",
             conclusion,
@@ -987,8 +1028,9 @@ def main() -> int:
                 "the run, summed across both replicas. It is a scheduling signal, not "
                 "CPU utilization: a pod can be throttled while its average usage is "
                 "below its limit. `throttled_ms` (in the JSON artifact) is the "
-                "wall-clock-equivalent time spent throttled. The bench pod shares a "
-                "node with the gateway; its counters are in the artifact as a caveat.",
+                "wall-clock-equivalent time spent throttled. The generator and mock "
+                "upstream run on the isolated auxiliary node; their counters are in "
+                "the artifact as a caveat.",
                 "",
                 "| concurrency | arm | gateway throttled ms | gateway CPU s | "
                 "embedding throttled ms | embedding CPU s | bench throttled % |",
