@@ -1,7 +1,7 @@
 # Large-scale test on EKS
 
 Generated 2026-12-01T18:18:15+00:00 on `llm-gw-test / ap-south-1` · run `final4-20261130T143555Z`.
-Placement read from the cluster: bench on ip-192-168-3-208.ap-south-1.compute.internal; embedding on ip-192-168-12-184.ap-south-1.compute.internal, ip-192-168-39-153.ap-south-1.compute.internal; gateway on ip-192-168-12-184.ap-south-1.compute.internal, ip-192-168-39-153.ap-south-1.compute.internal; mock-local on ip-192-168-3-208.ap-south-1.compute.internal; redis on ip-192-168-3-208.ap-south-1.compute.internal; redis-cache on ip-192-168-3-208.ap-south-1.compute.internal.
+Placement read from the cluster: 2x t4g.small service nodes (gateway + embedding) + 1x t4g.small auxiliary node (generator, mock, Redis).
 Gateway 2 replicas, embedding 2 replicas, separate Redis for cache and for coordination. HPAs pinned for the run.
 
 Corpus: 40 groups x 4 phrasings = 160 prompts. **25 concurrent**, 48 max output tokens, mock upstream. The repeat-share arms are one pass per arm at each share, run in a fixed order behind a generation-fenced flush: bypass, semantic, then exact. The semantic measurement therefore never starts behind exact-mode background writes. The tables sort bypass, exact, semantic.
@@ -145,11 +145,11 @@ Flush and entry-count assertions, recorded per arm before measurement. `writer d
 
 The budget bounds only the embedding step; exact and alias lookups are never bounded. Above it, the request goes upstream and is stored in the background. Same 800 requests, same hardware; only the budget changes. Each point was run against a verified live budget and started from a generation-fenced flush, so a previous point cannot warm it.
 
-| budget ms | hit | first-sight attempted | first-sight attempted recall | budget skips | first-sight para | repeat para | para precision | entries after flush | entries at start | entries at end | writers at start | writers at end | TTFT p50 ms | TTFT p95 ms | mean e2e ms | wall s | upstream |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 250 | 67.9% | 20/120 | 45.0% | 232 | 7.5% | 71.9% | 97.6% | 0 | 40 | 151 | 0 | 74 | 44.5 | 441.5 | 394.7 | 13.38 | 257 |
-| 500 | 86.9% | 89/120 | 38.2% | 40 | 28.3% | 96.3% | 98.4% | 0 | 40 | 129 | 0 | 0 | 57.8 | 647.5 | 268.7 | 8.97 | 105 |
-| 1000 | 90.4% | 120/120 | 40.8% | 0 | 40.8% | 98.8% | 98.5% | 0 | 40 | 112 | 0 | 0 | 69.1 | 787.1 | 262.5 | 8.76 | 77 |
+| budget ms | hit | first-sight attempted | first-sight attempted recall | budget skips | first-sight para | repeat para | first-sight precision | repeat precision | wrong pairs fs/repeat | entries after flush | entries at start | entries at end | writers at start | writers at end | TTFT p50 ms | TTFT p95 ms | mean e2e ms | wall s | upstream |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 250 | 67.9% | 20/120 | 45.0% | 232 | 7.5% | 71.9% | 77.8% | 97.1% | 2/4 | 0 | 40 | 151 | 0 | 74 | 44.5 | 441.5 | 394.7 | 13.38 | 257 |
+| 500 | 86.9% | 89/120 | 38.2% | 40 | 28.3% | 96.3% | 94.1% | 98.2% | 2/2 | 0 | 40 | 129 | 0 | 0 | 57.8 | 647.5 | 268.7 | 8.97 | 105 |
+| 1000 | 90.4% | 120/120 | 40.8% | 0 | 40.8% | 98.8% | 95.9% | 98.2% | 2/2 | 0 | 40 | 112 | 0 | 0 | 69.1 | 787.1 | 262.5 | 8.76 | 77 |
 
 The shipped default is **500 ms**. Measured points: 250 ms, 500 ms, 1000 ms. Budget skips range from 0 to 232 per 800-request arm. First-sight attempted recall is 38.2%–45.0% across 20–120 attempted lookups per arm; the end-to-end first-sight column is lower where the budget skipped lookups. `writers at start` is zero at every point; `writers at end` is the cluster-wide background queue when the arm finished. A nonzero end backlog means responses were still waiting on vectors that the next repeat could have used. That is a cost of the budget, not a flush leak: the table shows every arm's flush left zero entries, zero aliases, and zero pending writers before the 40 canonicals were seeded in exact mode. The 250 ms point ended with 74 writers and a repeat-paraphrase hit of 71.9%; the 500 ms point ended with 0 and 96.3%. The sweep reports that pattern rather than assuming a tighter budget is always worse. The 500 ms row is also an independent replicate of the 20% semantic arm: it scored 86.9% overall with 40 budget skips, versus 82.8% and 83 in the one-pass share sweep. The spread is real burst sensitivity, so single-pass rows are quoted to roughly ±4 points rather than to a tenth.
 The old sweep that plotted 250/500/1000 while all three artifacts recorded 500 ms is superseded and quarantined; it is not a budget result.

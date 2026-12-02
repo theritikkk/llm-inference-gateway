@@ -159,20 +159,23 @@ point ran at 20% repeat share (800 requests, 25 concurrent) after patching the
 before rollout, after rollout, and after the run (`entries_after_flush = 0`,
 `entries_at_start = 40`, `writers_at_start = 0`):
 
-| budget ms | hit | first-sight attempted | first-sight attempted recall | budget skips | first-sight para | repeat para | para precision | TTFT p50 ms | TTFT p95 ms | mean e2e ms | wall s | upstream |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 250 | 67.9% | 20/120 | 45.0% | 232 | 7.5% | 71.9% | 97.6% | 44.5 | 441.5 | 394.7 | 13.38 | 257 |
-| 500 | 86.9% | 89/120 | 38.2% | 40 | 28.3% | 96.3% | 98.4% | 57.8 | 647.5 | 268.7 | 8.97 | 105 |
-| 1000 | 90.4% | 120/120 | 40.8% | 0 | 40.8% | 98.8% | 98.5% | 69.1 | 787.1 | 262.5 | 8.76 | 77 |
+| budget ms | hit | first-sight attempted | first-sight attempted recall | budget skips | first-sight para | repeat para | first-sight precision | repeat precision | wrong pairs fs/repeat | TTFT p50 ms | TTFT p95 ms | mean e2e ms | wall s | upstream |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 250 | 67.9% | 20/120 | 45.0% | 232 | 7.5% | 71.9% | 77.8% | 97.1% | 2/4 | 44.5 | 441.5 | 394.7 | 13.38 | 257 |
+| 500 | 86.9% | 89/120 | 38.2% | 40 | 28.3% | 96.3% | 94.1% | 98.2% | 2/2 | 57.8 | 647.5 | 268.7 | 8.97 | 105 |
+| 1000 | 90.4% | 120/120 | 40.8% | 0 | 40.8% | 98.8% | 95.9% | 98.2% | 2/2 | 69.1 | 787.1 | 262.5 | 8.76 | 77 |
 
 The shipped default is **500 ms**. Raising the budget from 250 ms to 500 ms
 to 1000 ms cuts budget skips monotonically (`232 → 40 → 0`), lifts first-sight
 paraphrase hit (`7.5% → 28.3% → 40.8%`), raises overall hit rate
 (`67.9% → 86.9% → 90.4%`), and drops wall time (`13.38 s → 8.97 s → 8.76 s`).
 The 250 ms point is severe: only `20/120` first-sight lookups ran, and its
-`45.0%` attempted recall is a 20-sample number, not a stable rate. At 250 ms the
-arm also ended with `74` background writers, so it was still paying off the
-embedding backlog when the measurement stopped; 500 and 1000 ms ended with `0`.
+`45.0%` attempted recall is a 20-sample number, not a stable rate. First-sight
+precision at 250 ms is only `77.8%` (7/9 hits, 2 distinct wrong pairs), so the
+tighter budget also leaves much less evidence for precision; 500 and 1000 ms are
+`94.1%` and `95.9%`. At 250 ms the arm also ended with `74` background writers,
+so it was still paying off the embedding backlog when the measurement stopped;
+500 and 1000 ms ended with `0`.
 
 The 500 ms point is also an independent replicate of the 20% semantic arm in
 section 3: it scored `86.9%` with `40` skips versus `82.8%` with `83` skips in

@@ -845,7 +845,8 @@ def main() -> int:
         has_warm_wait = any(r.get("writer_wait_s") is not None for r in budget_rows)
         header = [
             "budget ms", "hit", "first-sight attempted", "first-sight attempted recall",
-            "budget skips", "first-sight para", "repeat para", "para precision",
+            "budget skips", "first-sight para", "repeat para",
+            "first-sight precision", "repeat precision", "wrong pairs fs/repeat",
             "entries after flush", "entries at start", "entries at end",
             "writers at start", "writers at end",
         ]
@@ -866,7 +867,10 @@ def main() -> int:
                 str(r["budget_skips"]),
                 pct(r["first_sight"]),
                 pct(r["repeat"]),
-                pct(r["precision"]),
+                pct(r.get("first_sight_precision")),
+                pct(r.get("repeat_precision")),
+                f"{r.get('first_sight_wrong_pairs', '—')}/"
+                f"{r.get('repeat_wrong_pairs', '—')}",
                 str(r["entries_after_flush"]),
                 str(r["start_entries"]),
                 str(r.get("entries_end", "—")),
