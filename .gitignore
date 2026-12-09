@@ -21,3 +21,4 @@ bench/results/archive/
 bench/results/screenshot_ocr/
 .coverage
 mutants/
+.schemathesis/

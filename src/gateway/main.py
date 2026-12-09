@@ -12,6 +12,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import RedirectResponse, StreamingResponse
 
 from . import __version__
@@ -78,6 +79,54 @@ class CacheLookupBody(BaseModel):
     model: str = "*"
     tenant: str = "debug"
     system_fingerprint: str = ""
+
+
+_ERROR_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "error": {
+            "type": "object",
+            "properties": {
+                "message": {"type": "string"},
+                "type": {"type": "string"},
+                "param": {"type": ["string", "null"]},
+                "code": {"type": ["string", "null"]},
+            },
+            "required": ["message", "type"],
+        }
+    },
+    "required": ["error"],
+}
+_ERROR_RESPONSE = {
+    "description": "Invalid request (OpenAI error shape)",
+    "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GatewayError"}}},
+}
+
+
+def _openapi(app: FastAPI) -> dict:
+    """FastAPI's schema, corrected to what the gateway actually returns.
+
+    Validation errors are answered with 400 and the OpenAI error shape (see
+    validation_handler), not FastAPI's default 422 HTTPValidationError.
+    """
+    if app.openapi_schema:
+        return app.openapi_schema
+    from fastapi.openapi.utils import get_openapi
+
+    schema = get_openapi(
+        title=app.title, version=app.version, description=app.description, routes=app.routes
+    )
+    components = schema.setdefault("components", {}).setdefault("schemas", {})
+    components["GatewayError"] = _ERROR_SCHEMA
+    for path in schema.get("paths", {}).values():
+        for op in path.values():
+            responses = op.get("responses", {})
+            if responses.pop("422", None) is not None:
+                responses.setdefault("400", _ERROR_RESPONSE)
+    for unused in ("HTTPValidationError", "ValidationError"):
+        components.pop(unused, None)
+    app.openapi_schema = schema
+    return schema
 
 
 def create_app(
@@ -279,6 +328,7 @@ def create_app(
         lifespan=lifespan,
     )
     app.state.settings = settings
+    app.openapi = lambda: _openapi(app)  # type: ignore[method-assign]
 
     @app.exception_handler(GatewayError)
     async def gateway_error_handler(request: Request, exc: GatewayError) -> JSONResponse:
@@ -286,6 +336,17 @@ def create_app(
         if exc.status_code == 401:
             headers.setdefault("www-authenticate", "Bearer")
         return JSONResponse(exc.body(), status_code=exc.status_code, headers=headers)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        # Framework errors (malformed JSON body, 404, 405) in the same OpenAI
+        # error shape as everything else, not FastAPI's {"detail": ...}.
+        err = GatewayError(
+            exc.status_code,
+            str(exc.detail),
+            code="invalid_request" if exc.status_code == 400 else None,
+        )
+        return JSONResponse(err.body(), status_code=exc.status_code, headers=exc.headers)
 
     @app.exception_handler(RequestValidationError)
     async def validation_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
@@ -336,7 +397,16 @@ def create_app(
         )
         return response
 
-    @app.post("/v1/chat/completions")
+    @app.post(
+        "/v1/chat/completions",
+        responses={
+            200: {
+                "description": "A completion, or an SSE stream when stream=true",
+                # Events are JSON chunks, then the literal [DONE].
+                "content": {"text/event-stream": {}},
+            }
+        },
+    )
     async def chat_completions(
         body: ChatCompletionRequest,
         request: Request,
@@ -410,7 +480,11 @@ def create_app(
             ],
         }
 
-    @app.get("/metrics")
+    @app.get(
+        "/metrics",
+        response_class=PlainTextResponse,
+        responses={200: {"content": {"text/plain": {"schema": {"type": "string"}}}}},
+    )
     async def metrics_endpoint(request: Request):
         payload, content_type = request.app.state.metrics.render()
         return PlainTextResponse(content=payload, media_type=content_type)
@@ -614,7 +688,28 @@ def create_app(
     async def admin_backends(request: Request, _: None = Depends(require_admin)):
         return request.app.state.router.snapshot()
 
-    @app.post("/admin/login")
+    @app.post(
+        "/admin/login",
+        responses={
+            400: _ERROR_RESPONSE,
+            403: {"description": "Wrong admin token", "content": {"application/json": {}}},
+            429: {"description": "Too many login attempts", "content": {"application/json": {}}},
+        },
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {"token": {"type": "string"}},
+                            "required": ["token"],
+                        }
+                    }
+                },
+            }
+        },
+    )
     async def admin_login(request: Request):
         """Exchange the admin token for a random session id in an HttpOnly cookie.
 
@@ -696,7 +791,14 @@ def create_app(
         path = Path(__file__).parent / "web" / ("dashboard.html" if authed else "login.html")
         return HTMLResponse(path.read_text())
 
-    @app.get("/")
+    @app.get(
+        "/",
+        response_class=RedirectResponse,
+        status_code=307,
+        responses={
+            200: {"description": "The dashboard, after the redirect", "content": {"text/html": {}}}
+        },
+    )
     async def root():
         return RedirectResponse("/dashboard")
 

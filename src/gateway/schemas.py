@@ -17,7 +17,8 @@ Role = Literal["system", "developer", "user", "assistant", "tool"]
 
 
 class Message(BaseModel):
-    model_config = ConfigDict(extra="allow")
+    # Strict: no "64" -> 64, false -> 0.0 or 0 -> False coercion of client input.
+    model_config = ConfigDict(extra="allow", strict=True)
     role: Role
     content: str | list[dict[str, Any]] | None = None
     name: str | None = None
@@ -45,21 +46,25 @@ class Message(BaseModel):
 
 
 class StreamOptions(BaseModel):
-    model_config = ConfigDict(extra="allow")
+    # Strict: no "64" -> 64, false -> 0.0 or 0 -> False coercion of client input.
+    model_config = ConfigDict(extra="allow", strict=True)
     include_usage: bool = False
 
 
 class ChatCompletionRequest(BaseModel):
-    model_config = ConfigDict(extra="allow")
+    # Strict: no "64" -> 64, false -> 0.0 or 0 -> False coercion of client input.
+    model_config = ConfigDict(extra="allow", strict=True)
     model: str
-    messages: list[Message]
+    messages: list[Message] = Field(min_length=1)
     stream: bool = False
     stream_options: StreamOptions | None = None
     temperature: float | None = None
     top_p: float | None = None
     max_tokens: int | None = None
     max_completion_tokens: int | None = None
-    n: int = 1
+    # Only n=1 is served; the bounds document that, _validate enforces it
+    # with a clearer message than pydantic's.
+    n: int = Field(1, json_schema_extra={"minimum": 1, "maximum": 1})
     stop: str | list[str] | None = None
     tools: list[dict[str, Any]] | None = None
     tool_choice: Any | None = None

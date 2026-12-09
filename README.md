@@ -404,7 +404,7 @@ bench/
   mock_upstream.py   OpenAI SSE + Ollama NDJSON + chaos
   eks_load.py        EKS suite/share/latency phases, writes JSONL artifacts
   eks_report.py      EKS report built from artifacts only
-tests/               251 tests; Redis-backed ones run when Redis is on 6390 (CI provides it)
+tests/               274 tests; Redis-backed ones run when Redis is on 6390 (CI provides it)
 services/embedding/  standalone embedder (own queue, metrics, Dockerfile)
 docs/                RESULTS, DESIGN, BENCHMARK, SCALE, RESUME
 scripts/demo.sh      90-second curl walkthrough
