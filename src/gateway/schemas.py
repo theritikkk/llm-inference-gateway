@@ -111,7 +111,9 @@ class Usage(BaseModel):
 
     @classmethod
     def make(cls, prompt: int, completion: int) -> Usage:
-        return cls(prompt_tokens=prompt, completion_tokens=completion, total_tokens=prompt + completion)
+        return cls(
+            prompt_tokens=prompt, completion_tokens=completion, total_tokens=prompt + completion
+        )
 
 
 class GatewayMeta(BaseModel):

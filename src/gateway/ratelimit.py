@@ -114,9 +114,7 @@ class MemoryLimiter:
         self._buckets: dict[str, list[float]] = {}
         self._lock = asyncio.Lock()
 
-    async def check(
-        self, tenant: TenantContext, prompt_tokens: int
-    ) -> Decision:
+    async def check(self, tenant: TenantContext, prompt_tokens: int) -> Decision:
         now = time.monotonic()
         async with self._lock:
             b = self._buckets.setdefault(

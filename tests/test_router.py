@@ -61,9 +61,7 @@ async def test_admission_queue_timeout():
 
 
 def test_candidates_sorted_by_health_then_priority():
-    settings = make_settings(
-        backends=[backend("b", 10, 0), backend("a", 0, 0, kind="openai")]
-    )
+    settings = make_settings(backends=[backend("b", 10, 0), backend("a", 0, 0, kind="openai")])
     r = Router(settings, GatewayMetrics(True))
     cands = r.candidates("local")
     assert [c.cfg.name for c in cands] == ["a", "b"]

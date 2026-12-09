@@ -62,7 +62,7 @@ class HashingEmbedder:
         feats += [f"{a}_{b}" for a, b in itertools.pairwise(words)]
         for w in words:
             if len(w) > 4:
-                feats += [f"#{w[i:i + 3]}" for i in range(len(w) - 2)]
+                feats += [f"#{w[i : i + 3]}" for i in range(len(w) - 2)]
         return feats
 
     def _embed_one(self, text: str) -> np.ndarray:
@@ -317,9 +317,7 @@ class RemoteEmbedder:
         self.id = f"fastembed:{self.model}:{self.dim}:v1"
 
     async def embed_batch(self, texts: list[str]) -> list[np.ndarray]:
-        resp = await self._client.post(
-            f"{self.url}/embed", json={"texts": list(texts)}
-        )
+        resp = await self._client.post(f"{self.url}/embed", json={"texts": list(texts)})
         if resp.status_code == 429:
             raise RuntimeError("embedding service overloaded")
         resp.raise_for_status()

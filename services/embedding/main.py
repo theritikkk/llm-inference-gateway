@@ -111,9 +111,7 @@ class Engine:
 
     async def start(self) -> None:
         for i in range(max(1, WORKERS)):
-            self._tasks.append(
-                asyncio.create_task(self._worker(i), name=f"embed-worker-{i}")
-            )
+            self._tasks.append(asyncio.create_task(self._worker(i), name=f"embed-worker-{i}"))
 
     async def close(self) -> None:
         self._closing = True
@@ -173,9 +171,7 @@ class Engine:
                 continue
             texts = [b.text for b in batch]
             try:
-                vecs = await asyncio.wait_for(
-                    self.provider.embed_batch(texts), timeout=TIMEOUT_S
-                )
+                vecs = await asyncio.wait_for(self.provider.embed_batch(texts), timeout=TIMEOUT_S)
             except asyncio.CancelledError:
                 for b in batch:
                     if not b.future.done():
@@ -283,9 +279,7 @@ async def readyz():
 async def metrics():
     if engine is not None:
         QUEUE_DEPTH.set(engine.queue.qsize())
-    return Response(
-        content=generate_latest(registry), media_type="text/plain; version=0.0.4"
-    )
+    return Response(content=generate_latest(registry), media_type="text/plain; version=0.0.4")
 
 
 @app.post("/embed")

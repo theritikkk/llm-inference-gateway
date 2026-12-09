@@ -56,9 +56,7 @@ class CacheWriter:
         # Identifies this process in the shared writer registry. The host and
         # pid make a stuck writer attributable; the suffix keeps two writers in
         # one process (tests) distinct.
-        self.id = (
-            f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:8]}"
-        )
+        self.id = f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:8]}"
 
     async def start(self) -> None:
         for i in range(max(1, self._workers)):
@@ -303,9 +301,7 @@ class SemanticCache:
     ) -> LookupResult:
         started = started or time.perf_counter()
         try:
-            cands = await self.backend.candidates(
-                namespace, vec, self.settings.cache_candidates
-            )
+            cands = await self.backend.candidates(namespace, vec, self.settings.cache_candidates)
         except Exception as exc:
             log.warning("cache lookup failed, treating as miss: %s", exc)
             self.stats.incr("cache_errors")

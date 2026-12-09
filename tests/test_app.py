@@ -1,4 +1,3 @@
-
 import pytest
 from httpx import ASGITransport, AsyncClient
 
@@ -226,9 +225,7 @@ async def test_exact_mode_disables_semantic_lookup():
             exact = {**auth, "x-gateway-cache-mode": "exact"}
             # A close paraphrase must not be found by embedding in exact mode.
             paraphrase = "explain the token bucket algorithm"
-            r = await client.post(
-                "/v1/chat/completions", headers=exact, json=body(paraphrase)
-            )
+            r = await client.post("/v1/chat/completions", headers=exact, json=body(paraphrase))
             assert r.headers["x-gateway-cache"] == "miss"
             assert r.headers["x-gateway-cache-reason"] == "semantic_disabled"
 

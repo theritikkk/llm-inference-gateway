@@ -166,7 +166,9 @@ async def test_rate_limit_429(vecs):
     await collect_sse(pipeline, opened)
     with pytest.raises(Exception) as exc:
         await pipeline.open(chat_req(PROMPT), tenant, "r2")
-    assert "rate limit" in str(exc.value).lower() or "429" in str(getattr(exc.value, "status_code", ""))
+    assert "rate limit" in str(exc.value).lower() or "429" in str(
+        getattr(exc.value, "status_code", "")
+    )
 
 
 async def test_cache_off_via_disabled(vecs):

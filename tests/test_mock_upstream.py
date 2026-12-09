@@ -36,9 +36,7 @@ async def test_response_topic_ignores_the_gateway_system_tag():
             max_concurrency=1,
         )
     )
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as client:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         response = await client.post(
             "/v1/chat/completions",
             json={

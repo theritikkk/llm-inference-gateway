@@ -11,11 +11,32 @@ from prometheus_client import (
 
 # LLM latency distributions are long-tailed. These buckets resolve the
 # 5ms-2s cache-hit/healthy range and still cap the 60s tail.
-TTFT_BUCKETS = (0.002, 0.005, 0.01, 0.02, 0.035, 0.05, 0.075, 0.1, 0.15, 0.2,
-                0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0, 8.0, 13.0, 21.0,
-                34.0, 60.0)
-DURATION_BUCKETS = (0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0,
-                    20.0, 40.0, 80.0, 160.0)
+TTFT_BUCKETS = (
+    0.002,
+    0.005,
+    0.01,
+    0.02,
+    0.035,
+    0.05,
+    0.075,
+    0.1,
+    0.15,
+    0.2,
+    0.3,
+    0.5,
+    0.75,
+    1.0,
+    1.5,
+    2.0,
+    3.0,
+    5.0,
+    8.0,
+    13.0,
+    21.0,
+    34.0,
+    60.0,
+)
+DURATION_BUCKETS = (0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 40.0, 80.0, 160.0)
 SIM_BUCKETS = tuple(x / 100 for x in range(50, 101, 2))
 
 
@@ -175,7 +196,9 @@ class GatewayMetrics:
             registry=self.registry,
         )
         self.inflight = Gauge(
-            "gateway_inflight_requests", "Concurrent requests at the gateway", registry=self.registry
+            "gateway_inflight_requests",
+            "Concurrent requests at the gateway",
+            registry=self.registry,
         )
         self.build_info = Info(
             "gateway_build", "Build and runtime configuration", registry=self.registry

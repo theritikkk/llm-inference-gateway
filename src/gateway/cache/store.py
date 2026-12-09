@@ -14,6 +14,7 @@ except Exception:  # pragma: no cover
     class RedisError(Exception):  # type: ignore[no-redef]
         pass
 
+
 import orjson
 
 from ..errors import GatewayError
@@ -125,7 +126,9 @@ class MemoryStore:
     async def global_generation(self) -> int:
         return self._global_gen
 
-    async def candidates(self, ns: str, query_vec: np.ndarray, limit: int) -> list[tuple[str, float]]:
+    async def candidates(
+        self, ns: str, query_vec: np.ndarray, limit: int
+    ) -> list[tuple[str, float]]:
         now = time.time()
         bucket = self._data.get(ns, {})
         scored = [
@@ -139,18 +142,12 @@ class MemoryStore:
     async def get_many(self, ns: str, ids: list[str]) -> list[CacheEntry]:
         bucket = self._data.get(ns, {})
         now = time.time()
-        return [
-            bucket[i][0]
-            for i in ids
-            if i in bucket and bucket[i][0].expires_at > now
-        ]
+        return [bucket[i][0] for i in ids if i in bucket and bucket[i][0].expires_at > now]
 
     def _is_current(self, ns: str, generation: CacheGeneration | None) -> bool:
         if generation is None:
             return True
-        return generation == CacheGeneration(
-            self._global_gen, self._ns_gen.get(ns, 0)
-        )
+        return generation == CacheGeneration(self._global_gen, self._ns_gen.get(ns, 0))
 
     async def put(
         self,
@@ -344,7 +341,9 @@ return v
     async def ping(self) -> bool:
         return bool(await self.client.ping())
 
-    async def candidates(self, ns: str, query_vec: np.ndarray, limit: int) -> list[tuple[str, float]]:
+    async def candidates(
+        self, ns: str, query_vec: np.ndarray, limit: int
+    ) -> list[tuple[str, float]]:
         idx_key, vec_key, _ = self._keys(ns)
         ids = await self.client.zrevrange(idx_key, 0, limit - 1)
         if not ids:
@@ -477,9 +476,7 @@ return 1
         alias_key = self._alias_key(ns)
         import orjson
 
-        blob = orjson.dumps(
-            {"source": pointer.source_id, "similarity": pointer.similarity}
-        )
+        blob = orjson.dumps({"source": pointer.source_id, "similarity": pointer.similarity})
         gen = generation if generation is not None else await self.generation(ns)
         result = await self.client.eval(
             self._ALIAS_PUT_SCRIPT,
@@ -502,9 +499,7 @@ return 1
             return None
         try:
             obj = orjson.loads(raw)
-            return AliasPointer(
-                source_id=str(obj["source"]), similarity=float(obj["similarity"])
-            )
+            return AliasPointer(source_id=str(obj["source"]), similarity=float(obj["similarity"]))
         except Exception:
             return None
 

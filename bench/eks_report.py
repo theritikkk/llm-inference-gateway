@@ -61,7 +61,7 @@ def cell_pct(vals: list[float], digits=1) -> str:
     if not vals:
         return "—"
     med = statistics.median(vals)
-    return f"{med*100:.{digits}f}% [{min(vals)*100:.{digits}f}%, {max(vals)*100:.{digits}f}%]"
+    return f"{med * 100:.{digits}f}% [{min(vals) * 100:.{digits}f}%, {max(vals) * 100:.{digits}f}%]"
 
 
 def cell(vals: list[float], digits=1) -> str:
@@ -81,7 +81,9 @@ def placement() -> dict:
     try:
         out = subprocess.run(
             ["kubectl", "-n", "llm-gateway", "get", "pods", "-o", "wide", "--no-headers"],
-            capture_output=True, text=True, timeout=15,
+            capture_output=True,
+            text=True,
+            timeout=15,
         )
     except Exception:  # noqa: BLE001
         return {}
@@ -111,7 +113,9 @@ def cpu_now() -> dict:
     try:
         out = subprocess.run(
             ["kubectl", "-n", "llm-gateway", "top", "pods", "--no-headers"],
-            capture_output=True, text=True, timeout=15,
+            capture_output=True,
+            text=True,
+            timeout=15,
         )
     except Exception:  # noqa: BLE001
         return {}
@@ -152,14 +156,10 @@ def hit_stats(rows: list[dict]) -> dict:
     sem_hits = [r for r in hits if semantic(r)]
     eligible = [r for r in ok if r.get("cache") in ("hit", "miss")]
     skipped = [
-        r
-        for r in eligible
-        if r.get("cache_reason") in ("lookup_budget", "semantic_disabled")
+        r for r in eligible if r.get("cache_reason") in ("lookup_budget", "semantic_disabled")
     ]
     attempted = [
-        r
-        for r in eligible
-        if r.get("cache_reason") not in ("lookup_budget", "semantic_disabled")
+        r for r in eligible if r.get("cache_reason") not in ("lookup_budget", "semantic_disabled")
     ]
     attempted_hits = [r for r in attempted if r.get("cache") == "hit"]
     return {
@@ -170,20 +170,14 @@ def hit_stats(rows: list[dict]) -> dict:
         "correct": len(correct),
         "wrong": len(wrong),
         "unattributed": len(hits) - len(attributed),
-        "distinct_wrong_pairs": len(
-            {(r["group"], r.get("response_group")) for r in wrong}
-        ),
+        "distinct_wrong_pairs": len({(r["group"], r.get("response_group")) for r in wrong}),
         "precision": len(correct) / len(attributed) if attributed else None,
         "exact_alias_hits": len(hits) - len(sem_hits),
         "semantic_hits": len(sem_hits),
         "attempted": len(attempted),
         "attempted_hits": len(attempted_hits),
-        "attempted_recall": len(attempted_hits) / len(attempted)
-        if attempted
-        else None,
-        "budget_skips": sum(
-            1 for r in eligible if r.get("cache_reason") == "lookup_budget"
-        ),
+        "attempted_recall": len(attempted_hits) / len(attempted) if attempted else None,
+        "budget_skips": sum(1 for r in eligible if r.get("cache_reason") == "lookup_budget"),
         "semantic_disabled_skips": sum(
             1 for r in eligible if r.get("cache_reason") == "semantic_disabled"
         ),
@@ -204,9 +198,7 @@ def class_map(rows: list[dict]) -> dict[str, list[dict]]:
         for row in rows:
             out[row["request_class"]].append(row)
         return out
-    prewarm = prewarm_key_set(
-        r["prompt"] for r in rows if r.get("kind") == "canonical"
-    )
+    prewarm = prewarm_key_set(r["prompt"] for r in rows if r.get("kind") == "canonical")
     labels = classify_prompts(
         [(r.get("prompt", ""), r.get("start_offset_ms")) for r in rows], prewarm
     )
@@ -276,9 +268,7 @@ def budget_artifact_errors(
             errors.append(f"{directory.name}: missing or unreadable {name}")
             continue
         if abs(got - recorded) > 1e-6:
-            errors.append(
-                f"{directory.name}: {name} says {got:g} ms, recorded {recorded:g} ms"
-            )
+            errors.append(f"{directory.name}: {name} says {got:g} ms, recorded {recorded:g} ms")
     flush = summary.get("flush") or {}
     expected_flush = {
         "entries_after_flush": 0,
@@ -344,8 +334,7 @@ def budget_points() -> tuple[list[dict], list[str], list[str]]:
             continue
         if abs(label - float(recorded)) > 1e-6:
             errors.append(
-                f"{directory.name}: recorded {float(recorded):g} ms, "
-                f"directory says {label:g} ms"
+                f"{directory.name}: recorded {float(recorded):g} ms, directory says {label:g} ms"
             )
             continue
         problems = budget_artifact_errors(directory, float(recorded), summary, meta)
@@ -361,29 +350,21 @@ def budget_points() -> tuple[list[dict], list[str], list[str]]:
                 "budget": float(recorded),
                 "hit": summary.get("hit_rate"),
                 "first_sight": para["first_sight"]["hit_rate"],
-                "first_sight_attempted": block["classes"][FIRST_SIGHT_PARAPHRASE][
-                    "attempted"
-                ],
-                "first_sight_requests": block["classes"][FIRST_SIGHT_PARAPHRASE][
-                    "requests"
-                ],
+                "first_sight_attempted": block["classes"][FIRST_SIGHT_PARAPHRASE]["attempted"],
+                "first_sight_requests": block["classes"][FIRST_SIGHT_PARAPHRASE]["requests"],
                 "first_sight_attempted_hits": block["classes"][FIRST_SIGHT_PARAPHRASE][
                     "attempted_hits"
                 ],
-                "first_sight_attempted_recall": block["classes"][
-                    FIRST_SIGHT_PARAPHRASE
-                ]["attempted_recall"],
-                "repeat": para["repeat"]["hit_rate"],
-                "first_sight_precision": block["classes"][FIRST_SIGHT_PARAPHRASE][
-                    "precision"
+                "first_sight_attempted_recall": block["classes"][FIRST_SIGHT_PARAPHRASE][
+                    "attempted_recall"
                 ],
+                "repeat": para["repeat"]["hit_rate"],
+                "first_sight_precision": block["classes"][FIRST_SIGHT_PARAPHRASE]["precision"],
                 "repeat_precision": block["classes"][REPEAT_PARAPHRASE]["precision"],
                 "first_sight_wrong_pairs": block["classes"][FIRST_SIGHT_PARAPHRASE][
                     "distinct_wrong_pairs"
                 ],
-                "repeat_wrong_pairs": block["classes"][REPEAT_PARAPHRASE][
-                    "distinct_wrong_pairs"
-                ],
+                "repeat_wrong_pairs": block["classes"][REPEAT_PARAPHRASE]["distinct_wrong_pairs"],
                 "precision": block["all"]["precision"],
                 "attempted_recall": block["all"]["attempted_recall"],
                 "budget_skips": block["all"]["budget_skips"],
@@ -397,14 +378,10 @@ def budget_points() -> tuple[list[dict], list[str], list[str]]:
                 "writer_drained": flush.get("writer_drained"),
                 "start_entries": summary.get("cache_entries_start"),
                 "start_aliases": summary.get("cache_aliases_start"),
-                "start_writers": (summary.get("cache_start") or {}).get(
-                    "cluster_writer_pending"
-                ),
+                "start_writers": (summary.get("cache_start") or {}).get("cluster_writer_pending"),
                 "entries_end": (summary.get("cache_end") or {}).get("entries"),
                 "aliases_end": (summary.get("cache_end") or {}).get("aliases"),
-                "end_writers": (summary.get("cache_end") or {}).get(
-                    "cluster_writer_pending"
-                ),
+                "end_writers": (summary.get("cache_end") or {}).get("cluster_writer_pending"),
                 "writer_wait_s": summary.get("writer_wait_s"),
                 "stale_writes": summary.get("stale_writes"),
                 "system_tag": meta.get("system_tag"),
@@ -420,14 +397,12 @@ def budget_points() -> tuple[list[dict], list[str], list[str]]:
         if old is None or point["timestamp"] > old["timestamp"]:
             if old is not None:
                 notes.append(
-                    f"{old['dir']}: superseded by newer {point['dir']} "
-                    f"at {point['budget']:g} ms"
+                    f"{old['dir']}: superseded by newer {point['dir']} at {point['budget']:g} ms"
                 )
             by_budget[point["budget"]] = point
         else:
             notes.append(
-                f"{point['dir']}: superseded by newer {old['dir']} "
-                f"at {point['budget']:g} ms"
+                f"{point['dir']}: superseded by newer {old['dir']} at {point['budget']:g} ms"
             )
     return sorted(by_budget.values(), key=lambda p: p["budget"]), errors, notes
 
@@ -448,9 +423,7 @@ def main() -> int:
     reps = meta["reps"]
     place = placement()
     probe = cpu_probe()
-    peaks = probe.get("peaks_m") or {
-        k: v for k, v in meta.get("cpu_peak", {}).items() if v
-    }
+    peaks = probe.get("peaks_m") or {k: v for k, v in meta.get("cpu_peak", {}).items() if v}
     live = {} if peaks else cpu_now()
 
     if probe:
@@ -502,9 +475,9 @@ def main() -> int:
         cpu_line = "- CPU peaks were not recorded for this run."
         cpu_note = ""
 
-    placement_line = "; ".join(
-        f"{k} on {', '.join(v)}" for k, v in sorted(place.items())
-    ) or meta["nodes"]
+    placement_line = (
+        "; ".join(f"{k} on {', '.join(v)}" for k, v in sorted(place.items())) or meta["nodes"]
+    )
 
     lines = [
         "# Large-scale test on EKS",
@@ -572,9 +545,7 @@ def main() -> int:
                 if p is not None:
                     precisions.append(p)
                 wrongs.append(w)
-                skips.append(
-                    sum(1 for r in rows if r.get("cache_reason") == "lookup_budget")
-                )
+                skips.append(sum(1 for r in rows if r.get("cache_reason") == "lookup_budget"))
             skip_by_arm[arm] = skips
             lines.append(
                 f"| {labels[arm]} | "
@@ -742,9 +713,7 @@ def main() -> int:
                 rows = load_jsonl(OUT / f"share{pct_key}_{arm}.jsonl")
                 block = three_class_block(rows)
                 total = block["all"]
-                recorded = sum(total["reasons"].values()) - total["reasons"].get(
-                    "unrecorded", 0
-                )
+                recorded = sum(total["reasons"].values()) - total["reasons"].get("unrecorded", 0)
                 lines.append(
                     f"| {pct_key}% | {arm_label[arm]} | {pct(total['attempted_recall'])} | "
                     f"{total['budget_skips']} | {total['semantic_disabled_skips']} | "
@@ -844,11 +813,21 @@ def main() -> int:
         ]
         has_warm_wait = any(r.get("writer_wait_s") is not None for r in budget_rows)
         header = [
-            "budget ms", "hit", "first-sight attempted", "first-sight attempted recall",
-            "budget skips", "first-sight para", "repeat para",
-            "first-sight precision", "repeat precision", "wrong pairs fs/repeat",
-            "entries after flush", "entries at start", "entries at end",
-            "writers at start", "writers at end",
+            "budget ms",
+            "hit",
+            "first-sight attempted",
+            "first-sight attempted recall",
+            "budget skips",
+            "first-sight para",
+            "repeat para",
+            "first-sight precision",
+            "repeat precision",
+            "wrong pairs fs/repeat",
+            "entries after flush",
+            "entries at start",
+            "entries at end",
+            "writers at start",
+            "writers at end",
         ]
         if has_warm_wait:
             header.append("warm wait s")
@@ -861,16 +840,14 @@ def main() -> int:
             cells = [
                 f"{r['budget']:g}",
                 pct(r["hit"]),
-                f"{r.get('first_sight_attempted', '—')}/"
-                f"{r.get('first_sight_requests', '—')}",
+                f"{r.get('first_sight_attempted', '—')}/{r.get('first_sight_requests', '—')}",
                 pct(r.get("first_sight_attempted_recall")),
                 str(r["budget_skips"]),
                 pct(r["first_sight"]),
                 pct(r["repeat"]),
                 pct(r.get("first_sight_precision")),
                 pct(r.get("repeat_precision")),
-                f"{r.get('first_sight_wrong_pairs', '—')}/"
-                f"{r.get('repeat_wrong_pairs', '—')}",
+                f"{r.get('first_sight_wrong_pairs', '—')}/{r.get('repeat_wrong_pairs', '—')}",
                 str(r["entries_after_flush"]),
                 str(r["start_entries"]),
                 str(r.get("entries_end", "—")),
@@ -895,13 +872,9 @@ def main() -> int:
             for r in budget_rows
             if r.get("first_sight_attempted_recall") is not None
         ]
-        end_writers = [
-            r["end_writers"] for r in budget_rows if r.get("end_writers") is not None
-        ]
+        end_writers = [r["end_writers"] for r in budget_rows if r.get("end_writers") is not None]
         clean_starts = all(
-            r.get("entries_after_flush") == 0
-            and r.get("start_writers") == 0
-            for r in budget_rows
+            r.get("entries_after_flush") == 0 and r.get("start_writers") == 0 for r in budget_rows
         )
         start_desc = (
             "`writers at start` is zero at every point"
@@ -937,8 +910,7 @@ def main() -> int:
                     f"{r['budget']:g} ms (entries={r.get('entries_after_flush')}, "
                     f"writers={r.get('start_writers')})"
                     for r in budget_rows
-                    if r.get("entries_after_flush") != 0
-                    or r.get("start_writers") != 0
+                    if r.get("entries_after_flush") != 0 or r.get("start_writers") != 0
                 ]
                 conclusion += (
                     " **Start-state check failed at "
@@ -1081,25 +1053,16 @@ def main() -> int:
             rep_vals.append(para["repeat"]["hit_rate"])
         if exact and semantic:
             wall_compare.append(
-                f"{pct_key}%: exact {exact['wall_s']:.2f} s, semantic "
-                f"{semantic['wall_s']:.2f} s"
+                f"{pct_key}%: exact {exact['wall_s']:.2f} s, semantic {semantic['wall_s']:.2f} s"
             )
-    fs_range = (
-        f"{pct(min(fs_vals))}–{pct(max(fs_vals))}" if fs_vals else "not measured"
-    )
+    fs_range = f"{pct(min(fs_vals))}–{pct(max(fs_vals))}" if fs_vals else "not measured"
     fs_attempt_range = (
         f"{pct(min(fs_attempt_vals))}–{pct(max(fs_attempt_vals))}"
         if fs_attempt_vals
         else "not measured"
     )
-    fs_skip_range = (
-        f"{min(fs_skip_vals)}–{max(fs_skip_vals)}"
-        if fs_skip_vals
-        else "not measured"
-    )
-    rep_range = (
-        f"{pct(min(rep_vals))}–{pct(max(rep_vals))}" if rep_vals else "not measured"
-    )
+    fs_skip_range = f"{min(fs_skip_vals)}–{max(fs_skip_vals)}" if fs_skip_vals else "not measured"
+    rep_range = f"{pct(min(rep_vals))}–{pct(max(rep_vals))}" if rep_vals else "not measured"
 
     speed_note = ""
     skip_note = ""
@@ -1133,30 +1096,18 @@ def main() -> int:
     cold_med = off_med = None
     repeat_wall = off_wall = repeat_p50 = off_p50 = None
     if suite_raw.get("cold") and suite_raw.get("cache_off"):
-        cold_med = statistics.median(
-            s["ttft_ms"]["all"]["p50"] for s in suite_raw["cold"]
-        )
-        off_med = statistics.median(
-            s["ttft_ms"]["all"]["p50"] for s in suite_raw["cache_off"]
-        )
+        cold_med = statistics.median(s["ttft_ms"]["all"]["p50"] for s in suite_raw["cold"])
+        off_med = statistics.median(s["ttft_ms"]["all"]["p50"] for s in suite_raw["cache_off"])
     if suite_raw.get("repeat") and suite_raw.get("cache_off"):
         repeat_wall = statistics.median(s["wall_s"] for s in suite_raw["repeat"])
         off_wall = statistics.median(s["wall_s"] for s in suite_raw["cache_off"])
-        repeat_p50 = statistics.median(
-            s["ttft_ms"]["all"]["p50"] for s in suite_raw["repeat"]
-        )
-        off_p50 = statistics.median(
-            s["ttft_ms"]["all"]["p50"] for s in suite_raw["cache_off"]
-        )
+        repeat_p50 = statistics.median(s["ttft_ms"]["all"]["p50"] for s in suite_raw["repeat"])
+        off_p50 = statistics.median(s["ttft_ms"]["all"]["p50"] for s in suite_raw["cache_off"])
     share20 = share.get("20", {}) if share else {}
     walls = {
-        arm: share20[arm].get("wall_s")
-        for arm in ("bypass", "exact", "cache")
-        if arm in share20
+        arm: share20[arm].get("wall_s") for arm in ("bypass", "exact", "cache") if arm in share20
     }
-    wall_text = ", ".join(
-        f"{arm_label.get(arm, arm)} {v:.2f} s" for arm, v in walls.items()
-    )
+    wall_text = ", ".join(f"{arm_label.get(arm, arm)} {v:.2f} s" for arm, v in walls.items())
 
     budget_text = (
         "Arm 4 is generated only from artifacts whose recorded live budget matches "
@@ -1220,11 +1171,9 @@ def main() -> int:
         f"- {meta['prewarm']} connections opened before each arm, then counters reset.",
         "- Cost is modelled at $0.15 / $0.60 per million tokens against a free mock. "
         "It is an equivalent, not a bill.",
-        "- Absolute latency is a lab number (mock upstream, fixed TTFT). Ratios are "
-        "the result.",
+        "- Absolute latency is a lab number (mock upstream, fixed TTFT). Ratios are the result.",
         "",
-        "Reproduce: `bash scripts/budget_sweep.sh` and "
-        "`python bench/eks_load.py --phase all`.",
+        "Reproduce: `bash scripts/budget_sweep.sh` and `python bench/eks_load.py --phase all`.",
         "",
     ]
 

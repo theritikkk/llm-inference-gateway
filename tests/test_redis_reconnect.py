@@ -31,9 +31,7 @@ async def test_gateway_attaches_redis_after_startup_outage(tmp_path):
         redis_reconnect_max_s=0.2,
         redis_required_for_ready=True,
     )
-    app = create_app(
-        settings, embedder_override=ScriptedEmbedder({}), start_health_loop=False
-    )
+    app = create_app(settings, embedder_override=ScriptedEmbedder({}), start_health_loop=False)
     proc = None
     try:
         async with app.router.lifespan_context(app):
@@ -43,7 +41,13 @@ async def test_gateway_attaches_redis_after_startup_outage(tmp_path):
                 assert r.json()["cache"] == "memory"
 
                 proc = await asyncio.create_subprocess_exec(
-                    "redis-server", "--port", str(port), "--save", "", "--dir", str(tmp_path),
+                    "redis-server",
+                    "--port",
+                    str(port),
+                    "--save",
+                    "",
+                    "--dir",
+                    str(tmp_path),
                     stdout=asyncio.subprocess.DEVNULL,
                 )
                 for _ in range(100):

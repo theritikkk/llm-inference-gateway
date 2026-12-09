@@ -79,7 +79,11 @@ class RequestResult:
 
     @property
     def wrong_group(self) -> bool:
-        return self.cache == "hit" and self.response_group is not None and self.response_group != self.group
+        return (
+            self.cache == "hit"
+            and self.response_group is not None
+            and self.response_group != self.group
+        )
 
     @property
     def stream_tokens_per_sec(self) -> float | None:
@@ -199,9 +203,7 @@ async def one_request(
             result.status = response.status
             result.cache = response.headers.get("x-gateway-cache")
             result.cache_reason = response.headers.get("x-gateway-cache-reason")
-            result.cache_mode = (
-                response.headers.get("x-gateway-cache-mode") or result.cache_mode
-            )
+            result.cache_mode = response.headers.get("x-gateway-cache-mode") or result.cache_mode
             result.backend = response.headers.get("x-gateway-backend")
             if response.status != 200:
                 raw = await response.read()
@@ -282,14 +284,10 @@ def new_session(concurrency: int) -> aiohttp.ClientSession:
     return aiohttp.ClientSession(connector=connector, timeout=timeout)
 
 
-def apply_classification(
-    results: list[RequestResult], preexisting: set[str] | None = None
-) -> None:
+def apply_classification(results: list[RequestResult], preexisting: set[str] | None = None) -> None:
     """Assign the three-class label using the one shared classifier."""
     prewarm = prewarm_key_set(preexisting or ())
-    classes = classify_prompts(
-        [(r.prompt, r.start_offset_ms) for r in results], prewarm
-    )
+    classes = classify_prompts([(r.prompt, r.start_offset_ms) for r in results], prewarm)
     for result, label in zip(results, classes, strict=True):
         result.request_class = label
         result.first_sight = label == FIRST_SIGHT_PARAPHRASE
@@ -336,6 +334,7 @@ async def run_batch(
         session = new_session(concurrency)
 
     try:
+
         async def worker(record: dict) -> RequestResult:
             async with semaphore:
                 result = await one_request(
@@ -406,15 +405,11 @@ def summarize(
         label = r.cache or "unknown"
         cache_counts[label] = cache_counts.get(label, 0) + 1
     wrong = [r for r in results if r.wrong_group]
-    correct_hits = [
-        r for r in hits if r.response_group is not None and r.response_group == r.group
-    ]
+    correct_hits = [r for r in hits if r.response_group is not None and r.response_group == r.group]
     # A hit is "unattributed" when the client could not map the response back
     # to a topic (e.g. a non-mock upstream). Those are neither correct nor
     # wrong; precision is reported over attributed hits only.
-    unattributed = [
-        r for r in hits if r.response_group is None
-    ]
+    unattributed = [r for r in hits if r.response_group is None]
     attributed_hits = len(hits) - len(unattributed)
     stream_rates = [r.stream_tokens_per_sec for r in misses if r.stream_tokens_per_sec]
     retries = sum(r.retries for r in results)
@@ -475,9 +470,7 @@ def summarize(
         budget = [r for r in eligible if r.cache_reason == "lookup_budget"]
         mode_skips = [r for r in eligible if r.cache_reason == "semantic_disabled"]
         attempted = [
-            r
-            for r in eligible
-            if r.cache_reason not in ("lookup_budget", "semantic_disabled")
+            r for r in eligible if r.cache_reason not in ("lookup_budget", "semantic_disabled")
         ]
         attempted_hits = [r for r in attempted if r.cache == "hit"]
         attempted_misses = [r for r in attempted if r.cache == "miss"]
@@ -506,9 +499,7 @@ def summarize(
 
     para_first = [r for r in paraphrases if r.request_class == FIRST_SIGHT_PARAPHRASE]
     para_repeat = [r for r in paraphrases if r.request_class == REPEAT_PARAPHRASE]
-    by_class = {
-        label: [r for r in results if r.request_class == label] for label in CLASSES
-    }
+    by_class = {label: [r for r in results if r.request_class == label] for label in CLASSES}
     total_tokens = sum(r.completion_tokens for r in ok)
     prompt_tokens = sum(r.prompt_tokens for r in ok)
     return {
@@ -524,9 +515,7 @@ def summarize(
         "correct_hits": len(correct_hits),
         "wrong_hits": len(wrong),
         "unattributed_hits": len(unattributed),
-        "hit_precision": round(len(correct_hits) / attributed_hits, 4)
-        if attributed_hits
-        else None,
+        "hit_precision": round(len(correct_hits) / attributed_hits, 4) if attributed_hits else None,
         "connect_retries": retries,
         "prewarm_keys": sorted(prewarm_key_set(preexisting or ())),
         "class_counts": {label: len(by_class[label]) for label in CLASSES},
@@ -537,9 +526,7 @@ def summarize(
             }
             for label in CLASSES
         },
-        "cache_reason_counts": dict(
-            Counter(r.cache_reason or "unrecorded" for r in results)
-        ),
+        "cache_reason_counts": dict(Counter(r.cache_reason or "unrecorded" for r in results)),
         "distinct_wrong_pairs": distinct_wrong_pairs(results),
         "paraphrase": {
             **hit_block(paraphrases),

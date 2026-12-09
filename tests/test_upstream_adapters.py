@@ -224,7 +224,12 @@ async def test_ollama_stream_without_done_is_truncated():
 
 @pytest.mark.parametrize(
     ("status", "kind", "retryable"),
-    [(429, "throttled", True), (500, "upstream_5xx", True), (404, "upstream_4xx", True), (400, "upstream_4xx", False)],
+    [
+        (429, "throttled", True),
+        (500, "upstream_5xx", True),
+        (404, "upstream_4xx", True),
+        (400, "upstream_4xx", False),
+    ],
 )
 async def test_ollama_status_mapping(status, kind, retryable):
     adapter = _ollama(lambda r: httpx.Response(status, text="model not found"))

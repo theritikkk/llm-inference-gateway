@@ -47,8 +47,13 @@ async def test_lookup_budget_skips_slow_embedder():
     from gateway.ratelimit import RateLimiter
 
     pipeline = Pipeline(
-        settings, cache, backend, RateLimiter(settings, GatewayMetrics(True), None),
-        MemoryFlight(True), GatewayMetrics(True), Stats(),
+        settings,
+        cache,
+        backend,
+        RateLimiter(settings, GatewayMetrics(True), None),
+        MemoryFlight(True),
+        GatewayMetrics(True),
+        Stats(),
     )
     opened = await pipeline.open(chat_req("what is a token bucket"), make_tenant(), "r1")
     assert opened.cache_result.result == "miss"
@@ -95,9 +100,7 @@ async def test_hosted_cap_rejects_when_only_hosted_exists():
     assert opened.handle is not None
     await collect_sse(pipeline, opened)
     with pytest.raises(Exception) as exc:
-        await pipeline.open(
-            chat_req("second different prompt"), tenant, "r2", bypass_cache=True
-        )
+        await pipeline.open(chat_req("second different prompt"), tenant, "r2", bypass_cache=True)
     assert "hosted spend cap" in str(exc.value).lower()
     assert backend.calls == 1
 
@@ -136,9 +139,7 @@ async def test_hosted_cap_is_atomic_under_concurrency():
 
     async def one(i: int):
         try:
-            await pipeline.open(
-                chat_req(f"prompt number {i}"), tenant, f"r{i}", bypass_cache=True
-            )
+            await pipeline.open(chat_req(f"prompt number {i}"), tenant, f"r{i}", bypass_cache=True)
             return 1
         except Exception:
             return 0
@@ -158,8 +159,14 @@ async def test_alias_ttl_and_delete():
     batcher = EmbeddingBatcher(ScriptedEmbedder(vecs), 0.5, 8)
     cache = SemanticCache(cache_settings, store, batcher, GatewayMetrics(True), Stats())
     src = await cache.store(
-        "ns", "canonical", "answer", finish_reason="stop",
-        prompt_tokens=1, completion_tokens=1, backend="b", model="m",
+        "ns",
+        "canonical",
+        "answer",
+        finish_reason="stop",
+        prompt_tokens=1,
+        completion_tokens=1,
+        backend="b",
+        model="m",
     )
     assert src
     entry = (await cache.lookup("ns", "canonical")).entry
@@ -239,8 +246,13 @@ async def test_cancelled_lookup_then_embed_finishes_does_not_crash():
     cache = SemanticCache(settings, store, batcher, GatewayMetrics(True), Stats())
     backend = ScriptedBackend(["from upstream"])
     pipeline = Pipeline(
-        settings, cache, backend, RateLimiter(settings, GatewayMetrics(True), None),
-        MemoryFlight(True), GatewayMetrics(True), Stats(),
+        settings,
+        cache,
+        backend,
+        RateLimiter(settings, GatewayMetrics(True), None),
+        MemoryFlight(True),
+        GatewayMetrics(True),
+        Stats(),
     )
     tenant = make_tenant()
 
@@ -275,8 +287,14 @@ async def test_skipped_lookup_is_stored_in_background_then_hits():
     await writer.start()
     backend = ScriptedBackend(["cached answer"])
     pipeline = Pipeline(
-        settings, cache, backend, RateLimiter(settings, GatewayMetrics(True), None),
-        MemoryFlight(True), GatewayMetrics(True), Stats(), writer=writer,
+        settings,
+        cache,
+        backend,
+        RateLimiter(settings, GatewayMetrics(True), None),
+        MemoryFlight(True),
+        GatewayMetrics(True),
+        Stats(),
+        writer=writer,
     )
     tenant = make_tenant()
 

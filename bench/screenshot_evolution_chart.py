@@ -117,7 +117,7 @@ def segments(rows: list[dict], key: str, gap: int = 180) -> list[list[str]]:
             y = y_top(r["hit_rate"])
         else:
             y = y_bot(r[key])
-        current.append(f'{x(r["t"]):.1f},{y:.1f}')
+        current.append(f"{x(r['t']):.1f},{y:.1f}")
         prev_t = r["t"]
     if current:
         out.append(current)
@@ -153,12 +153,8 @@ def main() -> int:
         )
 
     # Gridlines and axes.
-    out.append(
-        f'<line x1="{LEFT}" y1="{TOP1}" x2="{RIGHT}" y2="{TOP1}" stroke="#d0d7de"/>'
-    )
-    out.append(
-        f'<line x1="{LEFT}" y1="{BOT1}" x2="{RIGHT}" y2="{BOT1}" stroke="#d0d7de"/>'
-    )
+    out.append(f'<line x1="{LEFT}" y1="{TOP1}" x2="{RIGHT}" y2="{TOP1}" stroke="#d0d7de"/>')
+    out.append(f'<line x1="{LEFT}" y1="{BOT1}" x2="{RIGHT}" y2="{BOT1}" stroke="#d0d7de"/>')
     for hr in (0, 25, 50, 75, 100):
         y = y_top(hr)
         out.append(
@@ -207,8 +203,7 @@ def main() -> int:
         )
     for r in rows:
         out.append(
-            f'<circle cx="{x(r["t"]):.1f}" cy="{y_top(r["hit_rate"]):.1f}" r="2" '
-            'fill="#1a7f37"/>'
+            f'<circle cx="{x(r["t"]):.1f}" cy="{y_top(r["hit_rate"]):.1f}" r="2" fill="#1a7f37"/>'
         )
 
     # p95 hit / miss lines + markers.
@@ -229,9 +224,7 @@ def main() -> int:
         (3 * 3600 + 20 * 60 + 42, 1410, "p95 hit 1.41 s ≈ p95 miss 1.46 s", -310, -34),
     ]
     for t, v, label, dx, dy in callouts:
-        out.append(
-            f'<circle cx="{x(t):.1f}" cy="{y_bot(v):.1f}" r="4" fill="#1f2328"/>'
-        )
+        out.append(f'<circle cx="{x(t):.1f}" cy="{y_bot(v):.1f}" r="4" fill="#1f2328"/>')
         out.append(
             f'<text x="{x(t) + dx:.1f}" y="{y_bot(v) + dy:.1f}" font-size="10.5" '
             f'fill="#1f2328" stroke="#ffffff" stroke-width="3" paint-order="stroke">'

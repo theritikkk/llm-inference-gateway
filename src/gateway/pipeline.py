@@ -161,9 +161,7 @@ class Pipeline:
         # A deployment-level exact mode cannot be upgraded by a request header;
         # a request can only downgrade semantic lookup to exact.
         effective_mode = (
-            "exact"
-            if self.settings.cache_mode == "exact" or cache_mode == "exact"
-            else "semantic"
+            "exact" if self.settings.cache_mode == "exact" or cache_mode == "exact" else "semantic"
         )
         prompt_text = conversation_text(req.messages) or req.last_user_text().strip()
         prompt_tokens = estimate_prompt_tokens(req)
@@ -278,9 +276,7 @@ class Pipeline:
                 reserved = await self.hosted.reserve(tenant.tenant, cap)
                 allow_hosted = reserved
                 if not reserved:
-                    self.metrics.hosted_cap_rejections.labels(
-                        tenant=tenant.tenant
-                    ).inc()
+                    self.metrics.hosted_cap_rejections.labels(tenant=tenant.tenant).inc()
             try:
                 handle = await self.router.open(req, req.model, allow_hosted=allow_hosted)
                 if reserved and not getattr(handle, "hosted", False):
@@ -384,9 +380,7 @@ class Pipeline:
             again = await self.cache.lookup_vector(namespace, text, vector)
             return again.entry
 
-        return await self.flight.join(
-            key, self.settings.singleflight_timeout_s, recheck
-        )
+        return await self.flight.join(key, self.settings.singleflight_timeout_s, recheck)
 
     async def _iter(self, opened: Opened) -> AsyncIterator[UpstreamEvent]:
         if opened.entry is not None:
@@ -398,9 +392,7 @@ class Pipeline:
             yield UpstreamEvent(
                 delta={},
                 finish_reason=opened.entry.finish_reason or "stop",
-                usage=Usage.make(
-                    opened.entry.prompt_tokens, opened.entry.completion_tokens
-                ),
+                usage=Usage.make(opened.entry.prompt_tokens, opened.entry.completion_tokens),
                 raw={"gateway": "cache_replay"},
             )
             return
@@ -421,9 +413,7 @@ class Pipeline:
             raise UpstreamError(f"stream failed: {exc}", kind="internal") from exc
 
     async def sse(self, opened: Opened) -> AsyncIterator[bytes]:
-        include_usage = bool(
-            opened.req.stream_options and opened.req.stream_options.include_usage
-        )
+        include_usage = bool(opened.req.stream_options and opened.req.stream_options.include_usage)
         content: list[str] = []
         usage: Usage | None = None
         finish_reason: str | None = None
@@ -468,9 +458,7 @@ class Pipeline:
                 "object": "chat.completion.chunk",
                 "created": opened.created,
                 "model": opened.req.model,
-                "choices": [
-                    {"index": 0, "delta": {}, "finish_reason": finish_reason or "stop"}
-                ],
+                "choices": [{"index": 0, "delta": {}, "finish_reason": finish_reason or "stop"}],
             }
             if not include_usage:
                 finish_chunk["gateway"] = opened.meta(
@@ -623,9 +611,7 @@ class Pipeline:
             ),
         )
 
-    def _usage(
-        self, opened: Opened, content: list[str], usage: Usage | None
-    ) -> Usage:
+    def _usage(self, opened: Opened, content: list[str], usage: Usage | None) -> Usage:
         completion = (
             usage.completion_tokens
             if usage and usage.completion_tokens
@@ -701,9 +687,7 @@ class Pipeline:
                     # Lookup was skipped by the budget (or semantic lookup is
                     # disabled): no vector yet. Compute it off the request path
                     # so the cache still warms, instead of never storing.
-                    stored = await self.writer.enqueue(
-                        **job, generation=opened.cache_generation
-                    )
+                    stored = await self.writer.enqueue(**job, generation=opened.cache_generation)
         finally:
             # A cache write must never strand single-flight waiters.
             if opened.ticket is not None and opened.ticket.leader:
@@ -716,9 +700,7 @@ class Pipeline:
         if opened.ttft_ms is not None:
             self.metrics.observe_ttft(cache_bucket, opened.backend, opened.ttft_ms / 1000)
             self.stats.record_ttft(cache_bucket, opened.ttft_ms / 1000)
-        self.metrics.observe_e2e(
-            cache_bucket, stream, time.perf_counter() - opened.t0
-        )
+        self.metrics.observe_e2e(cache_bucket, stream, time.perf_counter() - opened.t0)
         self.metrics.tokens.labels(direction="prompt").inc(usage.prompt_tokens)
         self.metrics.tokens.labels(direction="completion").inc(usage.completion_tokens)
         self._observe_cost(opened, usage)

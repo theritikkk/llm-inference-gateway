@@ -122,7 +122,9 @@ async def main() -> None:
     for group in GROUPS:
         own_idx = entry_groups.index(group.id)
         canon_idx = index_by_id[f"{group.id}-c"]
-        para_idx = [i for i, r in enumerate(records) if r["group"] == group.id and r["kind"] == "paraphrase"]
+        para_idx = [
+            i for i, r in enumerate(records) if r["group"] == group.id and r["kind"] == "paraphrase"
+        ]
         own_sims = [float(sims[i, own_idx]) for i in para_idx]
         other_sims = [
             (float(sims[i, j]), entry_groups[j])
@@ -132,9 +134,7 @@ async def main() -> None:
         ]
         nearest_other_sim, nearest_other_group = max(other_sims, key=lambda x: x[0])
         guard_rejects = sum(
-            1
-            for i in para_idx
-            if guard_reason(query_texts[i], entry_texts[own_idx])
+            1 for i in para_idx if guard_reason(query_texts[i], entry_texts[own_idx])
         )
         pair = hard_of.get(group.id)
         pairwise = None
@@ -298,14 +298,16 @@ async def main() -> None:
         marker = " **recommended**" if row["threshold"] == at_recommended else ""
         lines.append(
             f"| {row['threshold']:.2f}{marker} | {row['correct_hits']} | {row['wrong_hits']} | "
-            f"{row['misses']} | {row['guard_blocked_misses']} | {row['paraphrase_recall']*100:.1f}% | "
-            f"{(row['precision'] or 0)*100:.1f}% |"
+            f"{row['misses']} | {row['guard_blocked_misses']} | {row['paraphrase_recall'] * 100:.1f}% | "
+            f"{(row['precision'] or 0) * 100:.1f}% |"
         )
     lines.append("")
     lines.append("## Why the guards exist\n")
     hard = [g for g in group_rows if g["hard_negative_pair"]]
     if hard:
-        lines.append("| group | hard negative | max cross-sim | passed guard | own paraphrase p50 |")
+        lines.append(
+            "| group | hard negative | max cross-sim | passed guard | own paraphrase p50 |"
+        )
         lines.append("|---|---|---:|---:|---:|")
         for row in hard:
             pair = row["hard_negative_pair"]

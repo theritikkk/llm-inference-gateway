@@ -52,7 +52,11 @@ def kubectl(*args: str, check: bool = True) -> subprocess.CompletedProcess:
 
 def pods_for(app: str) -> list[str]:
     out = kubectl(
-        "get", "pods", "-l", f"app={app}", "-o",
+        "get",
+        "pods",
+        "-l",
+        f"app={app}",
+        "-o",
         "jsonpath={range .items[*]}{.metadata.name}{'\\n'}{end}",
     )
     return [line for line in out.stdout.splitlines() if line.strip()]
@@ -114,9 +118,7 @@ def delta(before: dict, after: dict) -> dict:
             for key in keys:
                 aggregate[key] += values[key]
         periods = aggregate["periods"]
-        aggregate["throttled_pct"] = (
-            aggregate["throttled"] / periods if periods > 0 else None
-        )
+        aggregate["throttled_pct"] = aggregate["throttled"] / periods if periods > 0 else None
         aggregate["throttled_ms"] = aggregate["throttled_usec"] / 1000
         aggregate["cpu_s"] = aggregate["usage_usec"] / 1_000_000
         result[app] = aggregate
@@ -150,15 +152,42 @@ def run_point(
     started = time.monotonic()
     try:
         kubectl(
-            "exec", bench_pod, "--", "env", "PYTHONPATH=/app", "python", "-m",
+            "exec",
+            bench_pod,
+            "--",
+            "env",
+            "PYTHONPATH=/app",
+            "python",
+            "-m",
             "bench.eks_load",
-            "--phase", "share", "--shares", str(share), "--arms", arm,
-            "--base-url", BASE, "--mock-admin", MOCK,
-            "--concurrency", str(concurrency), "--prewarm", str(concurrency),
-            "--total", str(total), "--api-key", api_key,
-            "--admin-token", admin_token,
-            "--expect-budget-ms", str(budget_ms), "--budget-probes", "8",
-            "--system-tag", tag, "--out", remote,
+            "--phase",
+            "share",
+            "--shares",
+            str(share),
+            "--arms",
+            arm,
+            "--base-url",
+            BASE,
+            "--mock-admin",
+            MOCK,
+            "--concurrency",
+            str(concurrency),
+            "--prewarm",
+            str(concurrency),
+            "--total",
+            str(total),
+            "--api-key",
+            api_key,
+            "--admin-token",
+            admin_token,
+            "--expect-budget-ms",
+            str(budget_ms),
+            "--budget-probes",
+            "8",
+            "--system-tag",
+            tag,
+            "--out",
+            remote,
         )
     except subprocess.CalledProcessError as exc:
         elapsed = time.monotonic() - started
@@ -194,10 +223,8 @@ def run_point(
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--concurrencies", type=int, nargs="+",
-                        default=[5, 10, 25, 50])
-    parser.add_argument("--arms", choices=["both", "bypass", "cache"],
-                        default="both")
+    parser.add_argument("--concurrencies", type=int, nargs="+", default=[5, 10, 25, 50])
+    parser.add_argument("--arms", choices=["both", "bypass", "cache"], default="both")
     parser.add_argument("--total", type=int, default=800)
     parser.add_argument("--share", type=float, default=0.2)
     parser.add_argument("--budget-ms", type=float, default=500.0)
@@ -208,9 +235,7 @@ def main() -> int:
     args = parser.parse_args()
 
     api_key = args.api_key or (ROOT / ".local" / "api.key").read_text().strip()
-    admin_token = (
-        args.admin_token or (ROOT / ".local" / "admin.token").read_text().strip()
-    )
+    admin_token = args.admin_token or (ROOT / ".local" / "admin.token").read_text().strip()
     bench_pods = pods_for("bench")
     if not bench_pods:
         print("no bench pod; run make aws-deploy first", file=sys.stderr)

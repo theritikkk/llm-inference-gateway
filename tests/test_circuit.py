@@ -80,7 +80,9 @@ def test_failed_probe_reopens():
 
 def test_backoff_grows():
     clock = FakeClock()
-    b = CircuitBreaker("x", failure_threshold=1, cooldown_s=10, max_cooldown_s=40, clock=clock, jitter=0.0)
+    b = CircuitBreaker(
+        "x", failure_threshold=1, cooldown_s=10, max_cooldown_s=40, clock=clock, jitter=0.0
+    )
     for i in range(4):
         # Force open via failure, wait, fail the probe.
         if b.state is CircuitState.OPEN:

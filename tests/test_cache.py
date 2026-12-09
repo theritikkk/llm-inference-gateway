@@ -1,4 +1,3 @@
-
 from gateway.cache import CacheWriter, MemoryStore, SemanticCache
 from gateway.metrics import GatewayMetrics
 from gateway.stats import Stats
@@ -117,8 +116,16 @@ async def test_alias_is_pointer_and_primary_wins():
     assert 0 < hit.similarity <= 1.0
 
     # Now store a PRIMARY with the alias query's own text. It must win.
-    await cache.store(ns, "alias query", "own answer", finish_reason="stop",
-                      prompt_tokens=1, completion_tokens=1, backend="b", model="m")
+    await cache.store(
+        ns,
+        "alias query",
+        "own answer",
+        finish_reason="stop",
+        prompt_tokens=1,
+        completion_tokens=1,
+        backend="b",
+        model="m",
+    )
     hit2 = await cache.lookup(ns, "alias query")
     assert hit2.reason == "exact"
     assert hit2.entry.response == "own answer"
@@ -129,8 +136,16 @@ async def test_store_alias_does_not_overwrite_primary():
     cache, store, _ = make_cache(vecs)
     ns = "ns"
     src = await _store(cache, ns, "a", "a answer")
-    await cache.store(ns, "b", "b answer", finish_reason="stop",
-                      prompt_tokens=1, completion_tokens=1, backend="x", model="m")
+    await cache.store(
+        ns,
+        "b",
+        "b answer",
+        finish_reason="stop",
+        prompt_tokens=1,
+        completion_tokens=1,
+        backend="x",
+        model="m",
+    )
     # Attempt to alias "b" (already primary) onto a's answer — must refuse.
     ok = await cache.store_alias(ns, "b", src, similarity=0.99)
     assert not ok
@@ -153,8 +168,16 @@ async def test_store_rejects_truncated():
     vecs = {"q": unit(0.0)}
     cache, store, _ = make_cache(vecs)
     ns = "ns"
-    ok = await cache.store(ns, "q", "partial", finish_reason="length",
-                           prompt_tokens=1, completion_tokens=5, backend="b", model="m")
+    ok = await cache.store(
+        ns,
+        "q",
+        "partial",
+        finish_reason="length",
+        prompt_tokens=1,
+        completion_tokens=5,
+        backend="b",
+        model="m",
+    )
     assert not ok
     assert (await cache.lookup(ns, "q")).result == "miss"
 
@@ -321,9 +344,7 @@ async def test_cancelled_lookup_is_not_embedded():
 
     embedder = RecordingEmbedder()
     dropped: list[int] = []
-    batcher = EmbeddingBatcher(
-        embedder, window_ms=100, max_batch=8, on_drop=dropped.append
-    )
+    batcher = EmbeddingBatcher(embedder, window_ms=100, max_batch=8, on_drop=dropped.append)
     try:
         abandoned = asyncio.create_task(batcher.embed("abandoned lookup"))
         live = asyncio.create_task(batcher.embed("live lookup"))
@@ -454,8 +475,14 @@ async def test_writer_drain_covers_other_writer_in_same_store():
 
 async def _store(cache, ns, text, response):
     ok = await cache.store(
-        ns, text, response, finish_reason="stop",
-        prompt_tokens=4, completion_tokens=8, backend="b", model="m",
+        ns,
+        text,
+        response,
+        finish_reason="stop",
+        prompt_tokens=4,
+        completion_tokens=8,
+        backend="b",
+        model="m",
     )
     assert ok
     # Return the stored entry via exact lookup.

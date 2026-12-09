@@ -50,7 +50,10 @@ async def run_http(url: str, concurrency: int, batch: int, reps: int) -> dict:
         started = time.perf_counter()
         for _ in range(reps):
             rs = await asyncio.gather(
-                *(one_http(client, url, [f"prompt {i} rep {_}"] * batch) for i in range(concurrency))
+                *(
+                    one_http(client, url, [f"prompt {i} rep {_}"] * batch)
+                    for i in range(concurrency)
+                )
             )
             lat.extend(r[0] for r in rs)
             queued.extend(r[1] for r in rs)

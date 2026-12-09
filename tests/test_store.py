@@ -87,9 +87,7 @@ async def test_generation_fence_rejects_stale_put_and_alias():
     stale = await s.generation("ns")
     await s.flush("ns")
     assert not await s.put("ns", entry("a"), unit(0.0), generation=stale)
-    assert not await s.put_alias(
-        "ns", "q", AliasPointer("a", 0.9), ttl_s=60, generation=stale
-    )
+    assert not await s.put_alias("ns", "q", AliasPointer("a", 0.9), ttl_s=60, generation=stale)
     assert await s.count("ns") == 0
     assert await s.alias_count("ns") == 0
     current = await s.generation("ns")
@@ -195,9 +193,7 @@ async def test_redis_generation_fence_is_atomic():
     stale = await store.generation(ns)
     await store.flush(ns)
     assert not await store.put(ns, entry("r2"), unit(0.0), generation=stale)
-    assert not await store.put_alias(
-        ns, "q2", AliasPointer("r2", 0.9), ttl_s=60, generation=stale
-    )
+    assert not await store.put_alias(ns, "q2", AliasPointer("r2", 0.9), ttl_s=60, generation=stale)
     assert await store.count(ns) == 0
     current = await store.generation(ns)
     assert await store.put(ns, entry("r3"), unit(0.0), generation=current)

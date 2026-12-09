@@ -66,8 +66,14 @@ async def embed_all(texts: list[str], provider) -> np.ndarray:
     return np.vstack(out).astype(np.float32)
 
 
-def evaluate(records: list[dict], S: np.ndarray, canon_idx: list[int], threshold: float,
-             use_guards: bool, normalized: list[str]) -> dict:
+def evaluate(
+    records: list[dict],
+    S: np.ndarray,
+    canon_idx: list[int],
+    threshold: float,
+    use_guards: bool,
+    normalized: list[str],
+) -> dict:
     """Top-1 over the canonical index, optionally with guards."""
     correct = wrong = missed = guarded = 0
     para_correct = para_wrong = para_total = 0
@@ -204,16 +210,25 @@ async def main() -> int:
     if args.holdout:
         payload["holdout"] = await run(
             "Holdout hard negatives (never used to tune guards)",
-            holdout_corpus.GROUPS, holdout_corpus.iter_requests, provider, lines,
+            holdout_corpus.GROUPS,
+            holdout_corpus.iter_requests,
+            provider,
+            lines,
         )
     else:
         payload["main"] = await run(
             "Tuning corpus (40 groups, guards were designed against these collisions)",
-            main_corpus.GROUPS, main_corpus.iter_requests, provider, lines,
+            main_corpus.GROUPS,
+            main_corpus.iter_requests,
+            provider,
+            lines,
         )
         payload["holdout"] = await run(
             "Holdout hard negatives (never used to tune guards)",
-            holdout_corpus.GROUPS, holdout_corpus.iter_requests, provider, lines,
+            holdout_corpus.GROUPS,
+            holdout_corpus.iter_requests,
+            provider,
+            lines,
         )
 
         def combined_requests():
@@ -221,7 +236,10 @@ async def main() -> int:
 
         payload["combined"] = await run(
             "Combined index (55 canonicals): holdout paraphrases face all distractors",
-            None, combined_requests, provider, lines,
+            None,
+            combined_requests,
+            provider,
+            lines,
         )
 
     lines += [
@@ -242,9 +260,11 @@ async def main() -> int:
     for key in ("main", "holdout", "combined"):
         if key in payload:
             d = payload[key]
-            print(f"{key}: AUROC {d['auroc']:.4f} | at 0.84 plain "
-                  f"{d['at_0.84']['plain']['precision']} / guards "
-                  f"{d['at_0.84']['guards']['precision']}")
+            print(
+                f"{key}: AUROC {d['auroc']:.4f} | at 0.84 plain "
+                f"{d['at_0.84']['plain']['precision']} / guards "
+                f"{d['at_0.84']['guards']['precision']}"
+            )
     print(f"wrote {args.out}")
     return 0
 

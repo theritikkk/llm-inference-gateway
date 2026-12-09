@@ -1,4 +1,3 @@
-
 import pytest
 
 from gateway.metrics import GatewayMetrics

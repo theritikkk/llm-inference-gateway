@@ -192,6 +192,7 @@ def create_app(
         app.state.limiter = limiter
         app.state.router = router
         app.state.pipeline = pipeline
+
         async def _attach_redis(client) -> None:
             """Promote in-process fallbacks to Redis once it becomes reachable."""
             app.state.redis = client
@@ -309,7 +310,13 @@ def create_app(
         content_length = request.headers.get("content-length")
         if content_length and int(content_length) > settings.max_request_bytes:
             return JSONResponse(
-                {"error": {"message": "request body too large", "type": "invalid_request_error", "code": "body_too_large"}},
+                {
+                    "error": {
+                        "message": "request body too large",
+                        "type": "invalid_request_error",
+                        "code": "body_too_large",
+                    }
+                },
                 status_code=413,
             )
         started = time.perf_counter()
@@ -323,7 +330,9 @@ def create_app(
                 request.app.state.metrics.inflight.dec()
         response.headers["x-request-id"] = request_id
         response.headers["x-gateway-version"] = "0.1.0"
-        response.headers["server-timing"] = f"gateway;dur={(time.perf_counter() - started) * 1000:.2f}"
+        response.headers["server-timing"] = (
+            f"gateway;dur={(time.perf_counter() - started) * 1000:.2f}"
+        )
         return response
 
     @app.post("/v1/chat/completions")
@@ -375,9 +384,7 @@ def create_app(
                 headers=headers,
             )
         response = await pipeline.collect(opened)
-        return JSONResponse(
-            response.model_dump(exclude_none=True), headers=opened.headers()
-        )
+        return JSONResponse(response.model_dump(exclude_none=True), headers=opened.headers())
 
     @app.get("/v1/models")
     async def list_models(request: Request, tenant: TenantContext = Depends(tenant_from_request)):
@@ -428,7 +435,10 @@ def create_app(
                 "redis": redis_ok,
                 "embedder": request.app.state.embedder.id,
                 "cache": "redis" if isinstance(request.app.state.store, RedisStore) else "memory",
-                "backends": {k: {"healthy": v["healthy"], "circuit": v["circuit"]["state"]} for k, v in backends.items()},
+                "backends": {
+                    k: {"healthy": v["healthy"], "circuit": v["circuit"]["state"]}
+                    for k, v in backends.items()
+                },
             },
             status_code=status,
         )
@@ -462,9 +472,7 @@ def create_app(
             "writer_pending": writer.pending,
             "cluster_writer_pending": sum(writers.values()),
             "writers": writers,
-            "stale_writes": snapshot.get("counters", {}).get(
-                "cache_stale_writes", 0
-            ),
+            "stale_writes": snapshot.get("counters", {}).get("cache_stale_writes", 0),
         }
         return snapshot
 
@@ -507,7 +515,10 @@ def create_app(
                 for b in settings.backends
                 if b.enabled
             ],
-            "ratelimit": {"enabled": settings.ratelimit_enabled, "fail_open": settings.ratelimit_fail_open},
+            "ratelimit": {
+                "enabled": settings.ratelimit_enabled,
+                "fail_open": settings.ratelimit_fail_open,
+            },
         }
 
     @app.post("/admin/cache/lookup")
@@ -595,9 +606,7 @@ def create_app(
             payload["cache_flush"] = flush_result
         return JSONResponse(
             payload,
-            status_code=200
-            if flush_result is None or flush_result["clean"]
-            else 503,
+            status_code=200 if flush_result is None or flush_result["clean"] else 503,
         )
 
     @app.get("/admin/backends")
@@ -676,9 +685,7 @@ def create_app(
         sid = request.cookies.get("gw_admin", "")
         if not authed and sid:
             authed = await request.app.state.sessions.valid(sid)
-        path = Path(__file__).parent / "web" / (
-            "dashboard.html" if authed else "login.html"
-        )
+        path = Path(__file__).parent / "web" / ("dashboard.html" if authed else "login.html")
         return HTMLResponse(path.read_text())
 
     @app.get("/")

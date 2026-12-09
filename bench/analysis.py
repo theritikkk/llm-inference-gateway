@@ -54,9 +54,7 @@ def prewarm_key_set(prompts) -> set[str]:
     return {prompt_key(prompt) for prompt in prompts}
 
 
-def classify_prompts(
-    items: list[tuple[str, float | None]], prewarm_keys: set[str]
-) -> list[str]:
+def classify_prompts(items: list[tuple[str, float | None]], prewarm_keys: set[str]) -> list[str]:
     """Classify ``(prompt, start_offset_ms)`` pairs in input order.
 
     Ties on start time fall back to input order, which is the scheduling order

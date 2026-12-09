@@ -95,7 +95,8 @@ def build_app(chaos: Chaos) -> FastAPI:
         h = int(hashlib.sha256(prompt.encode()).hexdigest()[:8], 16)
         topic = " ".join(prompt.split()[:8]).strip(" .,:;?!")
         words = (
-            f"On {topic or 'this question'}: " + " ".join(SENTENCES[(h + i) % len(SENTENCES)] for i in range(4))
+            f"On {topic or 'this question'}: "
+            + " ".join(SENTENCES[(h + i) % len(SENTENCES)] for i in range(4))
         ).split()
         return words[:count] if count else words
 
@@ -109,7 +110,10 @@ def build_app(chaos: Chaos) -> FastAPI:
 
     @app.get("/v1/models")
     async def models():
-        return {"object": "list", "data": [{"id": f"mock-{state['chaos'].name}", "object": "model"}]}
+        return {
+            "object": "list",
+            "data": [{"id": f"mock-{state['chaos'].name}", "object": "model"}],
+        }
 
     @app.get("/api/tags")
     async def tags():
@@ -139,8 +143,10 @@ def build_app(chaos: Chaos) -> FastAPI:
     async def stats():
         s: Stats = state["stats"]
         waits = sorted(s.queue_wait_ms)
+
         def pct(p):
             return waits[min(len(waits) - 1, math.ceil(p / 100 * len(waits)))] if waits else 0.0
+
         return {
             "started": s.started,
             "completed": s.completed,
@@ -152,7 +158,9 @@ def build_app(chaos: Chaos) -> FastAPI:
             "queue_p95_ms": pct(95),
         }
 
-    def chunk(completion_id: str, model: str, created: int, delta: dict, finish=None, usage_obj=None):
+    def chunk(
+        completion_id: str, model: str, created: int, delta: dict, finish=None, usage_obj=None
+    ):
         payload = {
             "id": completion_id,
             "object": "chat.completion.chunk",
@@ -180,7 +188,9 @@ def build_app(chaos: Chaos) -> FastAPI:
                 {"error": {"message": "injected 503", "type": "server_error"}}, status_code=503
             )
         prompt = " ".join(
-            str(m.get("content", "")) for m in body.get("messages", []) if isinstance(m.get("content"), str)
+            str(m.get("content", ""))
+            for m in body.get("messages", [])
+            if isinstance(m.get("content"), str)
         )
         model = body.get("model", f"mock-{c.name}")
         count = int(body.get("max_tokens") or c.token_count)
@@ -254,7 +264,9 @@ def build_app(chaos: Chaos) -> FastAPI:
             s.rejected += 1
             return JSONResponse({"error": "injected 503"}, status_code=503)
         prompt = " ".join(
-            str(m.get("content", "")) for m in body.get("messages", []) if isinstance(m.get("content"), str)
+            str(m.get("content", ""))
+            for m in body.get("messages", [])
+            if isinstance(m.get("content"), str)
         )
         model = body.get("model", f"mock-{c.name}")
         options = body.get("options") or {}
@@ -322,11 +334,21 @@ def main() -> None:
     parser.add_argument("--host", default=os.environ.get("MOCK_HOST", "127.0.0.1"))
     parser.add_argument("--port", type=int, default=int(os.environ.get("MOCK_PORT", "9101")))
     parser.add_argument("--name", default=os.environ.get("MOCK_NAME", "local"))
-    parser.add_argument("--ttft-ms", type=float, default=float(os.environ.get("MOCK_TTFT_MS", "120")))
-    parser.add_argument("--ttft-jitter-ms", type=float, default=float(os.environ.get("MOCK_TTFT_JITTER_MS", "40")))
-    parser.add_argument("--tokens-per-sec", type=float, default=float(os.environ.get("MOCK_TPS", "55")))
-    parser.add_argument("--max-concurrency", type=int, default=int(os.environ.get("MOCK_MAX_CONCURRENCY", "4")))
-    parser.add_argument("--token-count", type=int, default=int(os.environ.get("MOCK_TOKEN_COUNT", "48")))
+    parser.add_argument(
+        "--ttft-ms", type=float, default=float(os.environ.get("MOCK_TTFT_MS", "120"))
+    )
+    parser.add_argument(
+        "--ttft-jitter-ms", type=float, default=float(os.environ.get("MOCK_TTFT_JITTER_MS", "40"))
+    )
+    parser.add_argument(
+        "--tokens-per-sec", type=float, default=float(os.environ.get("MOCK_TPS", "55"))
+    )
+    parser.add_argument(
+        "--max-concurrency", type=int, default=int(os.environ.get("MOCK_MAX_CONCURRENCY", "4"))
+    )
+    parser.add_argument(
+        "--token-count", type=int, default=int(os.environ.get("MOCK_TOKEN_COUNT", "48"))
+    )
     parser.add_argument("--stall-after-tokens", type=int, default=None)
     parser.add_argument("--stall-seconds", type=float, default=30)
     args = parser.parse_args()

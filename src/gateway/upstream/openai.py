@@ -155,7 +155,9 @@ class OpenAIAdapter:
         if status == 429:
             return UpstreamError(f"upstream throttled: {body}", kind="throttled", status_code=429)
         if status >= 500:
-            return UpstreamError(f"upstream {status}: {body}", kind="upstream_5xx", status_code=status)
+            return UpstreamError(
+                f"upstream {status}: {body}", kind="upstream_5xx", status_code=status
+            )
         return UpstreamError(
             f"upstream {status}: {body}",
             kind="upstream_4xx",

@@ -6,10 +6,29 @@ import sys
 import time
 
 _STANDARD = {
-    "name", "msg", "args", "levelname", "levelno", "pathname", "filename", "module",
-    "exc_info", "exc_text", "stack_info", "lineno", "funcName", "created", "msecs",
-    "relativeCreated", "thread", "threadName", "processName", "process", "message",
-    "asctime", "taskName",
+    "name",
+    "msg",
+    "args",
+    "levelname",
+    "levelno",
+    "pathname",
+    "filename",
+    "module",
+    "exc_info",
+    "exc_text",
+    "stack_info",
+    "lineno",
+    "funcName",
+    "created",
+    "msecs",
+    "relativeCreated",
+    "thread",
+    "threadName",
+    "processName",
+    "process",
+    "message",
+    "asctime",
+    "taskName",
 }
 
 
@@ -37,9 +56,7 @@ class TextFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         base = f"{time.strftime('%H:%M:%S')} {record.levelname:<5} {record.name}: {record.getMessage()}"
         extras = {
-            k: v
-            for k, v in record.__dict__.items()
-            if k not in _STANDARD and not k.startswith("_")
+            k: v for k, v in record.__dict__.items() if k not in _STANDARD and not k.startswith("_")
         }
         if extras:
             base += " " + " ".join(f"{k}={v}" for k, v in extras.items())

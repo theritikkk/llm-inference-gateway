@@ -119,9 +119,7 @@ class StreamHandle:
         self._finalized = True
         self.runtime.breaker.on_success(self.permit)
         self.runtime.stats["success"] = self.runtime.stats.get("success", 0) + 1
-        self._router.metrics.upstream_requests.labels(
-            backend=self.backend, outcome="success"
-        ).inc()
+        self._router.metrics.upstream_requests.labels(backend=self.backend, outcome="success").inc()
 
     async def failure(self, kind: str, *, count_breaker: bool = True) -> None:
         if self._finalized:
@@ -133,9 +131,7 @@ class StreamHandle:
             self.runtime.breaker.release(self.permit)
         self.runtime.stats["errors"] = self.runtime.stats.get("errors", 0) + 1
         self._router.metrics.upstream_errors.labels(backend=self.backend, kind=kind).inc()
-        self._router.metrics.upstream_requests.labels(
-            backend=self.backend, outcome="error"
-        ).inc()
+        self._router.metrics.upstream_requests.labels(backend=self.backend, outcome="error").inc()
 
     async def aclose(self) -> None:
         try:
@@ -162,12 +158,8 @@ class Router:
         for cfg in settings.backends:
             if not cfg.enabled:
                 continue
-            adapter: Adapter = (
-                OllamaAdapter(cfg) if cfg.kind == "ollama" else OpenAIAdapter(cfg)
-            )
-            breaker = CircuitBreaker(
-                cfg.name, on_state=self._on_circuit_state
-            )
+            adapter: Adapter = OllamaAdapter(cfg) if cfg.kind == "ollama" else OpenAIAdapter(cfg)
+            breaker = CircuitBreaker(cfg.name, on_state=self._on_circuit_state)
             self.runtimes.append(
                 BackendRuntime(
                     cfg=cfg,
@@ -195,9 +187,7 @@ class Router:
             key=lambda rt: (
                 0 if rt.healthy else 1,
                 rt.cfg.priority,
-                (rt.admission.active / rt.cfg.max_concurrency)
-                if rt.cfg.max_concurrency
-                else 0.0,
+                (rt.admission.active / rt.cfg.max_concurrency) if rt.cfg.max_concurrency else 0.0,
             )
         )
         return out
@@ -314,10 +304,12 @@ class Router:
 
     async def start_health_loop(self, interval_s: float = 5.0) -> None:
         await self.check_health_once()
+
         async def loop() -> None:
             while True:
                 await asyncio.sleep(interval_s)
                 await self.check_health_once()
+
         self._health_task = asyncio.create_task(loop(), name="backend-health")
 
     def snapshot(self) -> dict:

@@ -191,13 +191,23 @@ def iter_requests() -> list[dict]:
     out: list[dict] = []
     for g in GROUPS:
         out.append(
-            {"id": f"{g.id}-c", "group": g.id, "topic": g.topic, "kind": "canonical",
-             "prompt": g.canonical}
+            {
+                "id": f"{g.id}-c",
+                "group": g.id,
+                "topic": g.topic,
+                "kind": "canonical",
+                "prompt": g.canonical,
+            }
         )
         for i, p in enumerate(g.paraphrases, start=1):
             out.append(
-                {"id": f"{g.id}-p{i}", "group": g.id, "topic": g.topic,
-                 "kind": "paraphrase", "prompt": p}
+                {
+                    "id": f"{g.id}-p{i}",
+                    "group": g.id,
+                    "topic": g.topic,
+                    "kind": "paraphrase",
+                    "prompt": p,
+                }
             )
     return out
 

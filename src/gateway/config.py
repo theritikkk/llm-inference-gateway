@@ -319,9 +319,7 @@ class Settings:
             cache_replay_chunk_chars=_env_int("GATEWAY_CACHE_REPLAY_CHUNK_CHARS", 32),
             cache_lookup_budget_ms=_env_float("GATEWAY_CACHE_LOOKUP_BUDGET_MS", 500.0),
             cache_alias_ttl_s=_env_int("GATEWAY_CACHE_ALIAS_TTL_S", 900),
-            cache_flush_drain_timeout_s=_env_float(
-                "GATEWAY_CACHE_FLUSH_DRAIN_TIMEOUT_S", 30.0
-            ),
+            cache_flush_drain_timeout_s=_env_float("GATEWAY_CACHE_FLUSH_DRAIN_TIMEOUT_S", 30.0),
             singleflight_enabled=_env_bool("GATEWAY_SINGLEFLIGHT", True),
             singleflight_timeout_s=_env_float("GATEWAY_SINGLEFLIGHT_TIMEOUT_S", 25.0),
             singleflight_window=_env_float("GATEWAY_SINGLEFLIGHT_WINDOW", 0.03),
@@ -355,7 +353,14 @@ class Settings:
             raise ConfigError("GATEWAY_CACHE_MODE must be semantic|exact")
         if not 0.0 < self.cache_threshold <= 1.0:
             raise ConfigError("GATEWAY_CACHE_THRESHOLD must be in (0, 1]")
-        if self.embedding_provider not in {"auto", "remote", "fastembed", "ollama", "openai", "hashing"}:
+        if self.embedding_provider not in {
+            "auto",
+            "remote",
+            "fastembed",
+            "ollama",
+            "openai",
+            "hashing",
+        }:
             raise ConfigError(
                 "GATEWAY_EMBEDDING_PROVIDER must be auto|remote|fastembed|ollama|openai|hashing"
             )

@@ -76,7 +76,9 @@ async def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--instances", type=int, default=2)
     parser.add_argument("--redis", default="redis://127.0.0.1:6390/0")
-    parser.add_argument("--out", type=Path, default=ROOT / "bench" / "results" / "multi_instance.json")
+    parser.add_argument(
+        "--out", type=Path, default=ROOT / "bench" / "results" / "multi_instance.json"
+    )
     parser.add_argument("--base-port", type=int, default=8180)
     parser.add_argument("--no-start", action="store_true", help="instances already running")
     args = parser.parse_args()
@@ -143,22 +145,30 @@ async def main() -> int:
         await asyncio.gather(*(reset(admin_client, u, "dev-admin-token", True) for u in urls))
         prompt = "How does a token bucket rate limiter work and what does burst size control?"
         r0 = await one_request(
-            new_session(1), urls[0], "sk-dev-acme",
+            new_session(1),
+            urls[0],
+            "sk-dev-acme",
             {"id": "x", "group": "g", "topic": "t", "kind": "canonical", "prompt": prompt},
-            model="local", max_tokens=8,
+            model="local",
+            max_tokens=8,
         )
         await asyncio.sleep(0.05)
         r1 = await one_request(
-            new_session(1), urls[1], "sk-dev-acme",
+            new_session(1),
+            urls[1],
+            "sk-dev-acme",
             {"id": "x", "group": "g", "topic": "t", "kind": "canonical", "prompt": prompt},
-            model="local", max_tokens=8,
+            model="local",
+            max_tokens=8,
         )
         results["cross_instance_cache"] = {
             "first_cache": r0.cache,
             "second_cache": r1.cache,
             "ok": r0.cache == "miss" and r1.cache == "hit",
         }
-        print(f"cross-instance cache: {r0.cache} then {r1.cache} ok={results['cross_instance_cache']['ok']}")
+        print(
+            f"cross-instance cache: {r0.cache} then {r1.cache} ok={results['cross_instance_cache']['ok']}"
+        )
 
         # --- 2. single-flight across instances ---
         await asyncio.gather(*(reset(admin_client, u, "dev-admin-token", True) for u in urls))
@@ -170,13 +180,19 @@ async def main() -> int:
         session = new_session(32)
         prompt2 = "Explain circuit breaker half-open probes and why they matter."
         record = {
-            "id": "sf", "group": "g", "topic": "t",
-            "kind": "canonical", "prompt": prompt2,
+            "id": "sf",
+            "group": "g",
+            "topic": "t",
+            "kind": "canonical",
+            "prompt": prompt2,
         }
+
         # 24 identical prompts round-robin across instances
         async def one(i: int):
             url = urls[i % len(urls)]
-            return await one_request(session, url, "sk-dev-acme", record, model="local", max_tokens=8)
+            return await one_request(
+                session, url, "sk-dev-acme", record, model="local", max_tokens=8
+            )
 
         batch = await asyncio.gather(*(one(i) for i in range(24)))
         await session.close()
@@ -202,7 +218,9 @@ async def main() -> int:
         await asyncio.gather(*(reset(admin_client, u, "dev-admin-token", True) for u in urls))
         lim_session = new_session(20)
         limit_record = {
-            "id": "rl", "group": "g", "topic": "t",
+            "id": "rl",
+            "group": "g",
+            "topic": "t",
             "kind": "canonical",
             "prompt": "rate limit probe unique token bucket",
         }
@@ -231,7 +249,9 @@ async def main() -> int:
         results["stats"] = {}
         for url in urls:
             try:
-                results["stats"][url] = await admin(admin_client, url, "/admin/stats", "dev-admin-token")
+                results["stats"][url] = await admin(
+                    admin_client, url, "/admin/stats", "dev-admin-token"
+                )
             except Exception as exc:
                 results["stats"][url] = {"error": str(exc)}
 

@@ -86,7 +86,9 @@ async def request_json(
     return response.json()
 
 
-async def reset_gateway(client: httpx.AsyncClient, base_url: str, token: str, *, flush: bool) -> dict:
+async def reset_gateway(
+    client: httpx.AsyncClient, base_url: str, token: str, *, flush: bool
+) -> dict:
     return await request_json(
         client,
         "POST",
@@ -102,9 +104,7 @@ async def gateway_stats(client: httpx.AsyncClient, base_url: str, token: str) ->
     )
 
 
-async def mock_control(
-    client: httpx.AsyncClient, url: str, chaos: dict, *, reset: bool
-) -> dict:
+async def mock_control(client: httpx.AsyncClient, url: str, chaos: dict, *, reset: bool) -> dict:
     if reset:
         await request_json(client, "POST", f"{url}/admin/reset")
     await request_json(client, "POST", f"{url}/admin/config", json_body=chaos)
@@ -126,9 +126,7 @@ def ttft_values(results: list[RequestResult], *, cache: str | None = None) -> li
     return out
 
 
-def svg_cdf(
-    series: list[tuple[str, list[float], str]], path: Path, *, subtitle: str
-) -> None:
+def svg_cdf(series: list[tuple[str, list[float], str]], path: Path, *, subtitle: str) -> None:
     width, height = 920, 420
     left, right, top, bottom = 76, 28, 58, 62
     plot_w = width - left - right
@@ -189,9 +187,7 @@ def svg_cdf(
     parts.append(
         f'<line x1="{left}" y1="{height - bottom}" x2="{width - right}" y2="{height - bottom}" class="axis"/>'
     )
-    parts.append(
-        f'<line x1="{left}" y1="{top}" x2="{left}" y2="{height - bottom}" class="axis"/>'
-    )
+    parts.append(f'<line x1="{left}" y1="{top}" x2="{left}" y2="{height - bottom}" class="axis"/>')
     parts.append(
         f'<text x="{left + plot_w / 2:.1f}" y="{height - 16}" text-anchor="middle" class="label">time to first token (ms, client side)</text>'
     )
@@ -231,6 +227,7 @@ def svg_cdf(
 
 def fmt_ms(value: float | None) -> str:
     return "—" if value is None else f"{value:.0f}"
+
 
 def fmt_pct(value: float | None) -> str:
     return "—" if value is None else f"{value * 100:.1f}%"
@@ -354,9 +351,7 @@ def markdown_report(payload: dict, path: Path) -> None:
     )
     lines.append("")
     lines.append("## Upstream calls\n")
-    lines.append(
-        "| workload | mock upstream calls | saved vs cache off | gateway-reported calls |"
-    )
+    lines.append("| workload | mock upstream calls | saved vs cache off | gateway-reported calls |")
     lines.append("|---|---:|---:|---:|")
     for key, label in labels:
         run = runs[key]["summary"]
@@ -396,7 +391,9 @@ def markdown_report(payload: dict, path: Path) -> None:
             )
     lines.append("")
     lines.append("## Throughput and tokens\n")
-    lines.append("| workload | wall time | req/s | completion tokens | stream tok/s (p50, misses) |")
+    lines.append(
+        "| workload | wall time | req/s | completion tokens | stream tok/s (p50, misses) |"
+    )
     lines.append("|---|---:|---:|---:|---:|")
     for key, label in labels:
         run = runs[key]["summary"]
@@ -440,7 +437,9 @@ async def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-url", default="http://127.0.0.1:8080")
     parser.add_argument("--api-key", default=os.environ.get("BENCH_API_KEY", "sk-dev-acme"))
-    parser.add_argument("--admin-token", default=os.environ.get("GATEWAY_ADMIN_TOKEN", "dev-admin-token"))
+    parser.add_argument(
+        "--admin-token", default=os.environ.get("GATEWAY_ADMIN_TOKEN", "dev-admin-token")
+    )
     parser.add_argument("--mock-local", default="http://127.0.0.1:9101")
     parser.add_argument("--mock-hosted", default="http://127.0.0.1:9102")
     parser.add_argument("--concurrency", type=int, default=50)
@@ -469,7 +468,9 @@ async def main() -> int:
     async with httpx.AsyncClient() as client:
         try:
             gateway_config = await request_json(
-                client, "GET", f"{args.base_url}/admin/config",
+                client,
+                "GET",
+                f"{args.base_url}/admin/config",
                 headers={"x-admin-token": args.admin_token},
             )
         except Exception as exc:  # noqa: BLE001
@@ -725,11 +726,7 @@ async def main() -> int:
             with path.open() as fh:
                 for line in fh:
                     row = json.loads(line)
-                    if (
-                        row["status"] == 200
-                        and row["error"] is None
-                        and row["ttft_ms"] is not None
-                    ):
+                    if row["status"] == 200 and row["error"] is None and row["ttft_ms"] is not None:
                         values.append(float(row["ttft_ms"]))
             if values:
                 chart_series.append((label, values, colors[key]))

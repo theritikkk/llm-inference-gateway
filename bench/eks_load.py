@@ -141,9 +141,7 @@ async def wait_for_writers(client, args, timeout_s: float = 60.0):
         if pending == 0:
             return
         if asyncio.get_running_loop().time() - started > timeout_s:
-            raise RuntimeError(
-                f"writers did not drain after warm-up: {pending} pending ({store})"
-            )
+            raise RuntimeError(f"writers did not drain after warm-up: {pending} pending ({store})")
         await asyncio.sleep(0.1)
 
 
@@ -166,8 +164,7 @@ async def wait_for_cache_entries(client, args, expected: int, timeout_s: float =
         last = store
         await asyncio.sleep(0.25)
     raise RuntimeError(
-        f"pre-warm did not reach {expected} entries before the arm "
-        f"(last cache_store={last})"
+        f"pre-warm did not reach {expected} entries before the arm (last cache_store={last})"
     )
 
 
@@ -315,11 +312,21 @@ async def prewarm(session, args, topics, n: int) -> None:
 
 
 async def measure(
-    args, client, session, topics, *,
-    name: str, workload: list[dict], bypass: bool, flush: bool,
-    warm_with: list[dict] | None = None, chaos_cfg: dict | None = None,
-    out_dir: Path, system_tag: str | None = None,
-    cache_mode: str = "semantic", preexisting: set[str] | None = None,
+    args,
+    client,
+    session,
+    topics,
+    *,
+    name: str,
+    workload: list[dict],
+    bypass: bool,
+    flush: bool,
+    warm_with: list[dict] | None = None,
+    chaos_cfg: dict | None = None,
+    out_dir: Path,
+    system_tag: str | None = None,
+    cache_mode: str = "semantic",
+    preexisting: set[str] | None = None,
 ) -> dict:
     await prewarm(session, args, topics, args.prewarm)
     flush_meta = await flush_and_assert(client, args) if flush else None
@@ -338,11 +345,19 @@ async def measure(
         # the vector in the background, so semantic lookups can match these
         # entries immediately afterwards.
         await run_batch(
-            warm_with, base_url=args.base_url, api_key=args.api_key,
-            concurrency=8, model=args.model, max_tokens=args.max_tokens,
-            bypass_cache=False, seed=args.seed + 5, topics=topics,
-            session=session, retry_connect=args.retry_connect,
-            system_tag=system_tag, cache_mode="exact",
+            warm_with,
+            base_url=args.base_url,
+            api_key=args.api_key,
+            concurrency=8,
+            model=args.model,
+            max_tokens=args.max_tokens,
+            bypass_cache=False,
+            seed=args.seed + 5,
+            topics=topics,
+            session=session,
+            retry_connect=args.retry_connect,
+            system_tag=system_tag,
+            cache_mode="exact",
         )
         expected = len(prewarm_key_set(warm_preexisting))
         await wait_for_cache_entries(client, args, expected)
@@ -394,9 +409,7 @@ async def measure(
     totals = [r.total_ms for r in results if r.ok]
     summary["mean_e2e_ms"] = round(statistics.mean(totals), 1) if totals else None
     counters = gw.get("counters") or {}
-    summary["lookup_budget_exceeded"] = sum(
-        1 for r in results if r.cache_reason == "lookup_budget"
-    )
+    summary["lookup_budget_exceeded"] = sum(1 for r in results if r.cache_reason == "lookup_budget")
     summary["lookup_budget_counter"] = counters.get("cache_lookup_budget_exceeded", 0)
     summary["aliases"] = counters.get("cache_aliases", 0)
     summary["alias_deletes"] = counters.get("cache_alias_deletes", 0)
@@ -456,22 +469,46 @@ async def phase_suite(args, records, topics, client, session, out_dir: Path) -> 
             tag = tag_for(args.system_tag, f"suite-{arm}-r{rep}")
             if arm == "cache_off":
                 s = await measure(
-                    args, client, session, topics, name=f"suite_cache_off_r{rep}",
-                    workload=records, bypass=True, flush=True, out_dir=out_dir,
-                    system_tag=tag, preexisting=set(),
+                    args,
+                    client,
+                    session,
+                    topics,
+                    name=f"suite_cache_off_r{rep}",
+                    workload=records,
+                    bypass=True,
+                    flush=True,
+                    out_dir=out_dir,
+                    system_tag=tag,
+                    preexisting=set(),
                 )
             elif arm == "cold":
                 s = await measure(
-                    args, client, session, topics, name=f"suite_cold_r{rep}",
-                    workload=records, bypass=False, flush=True, out_dir=out_dir,
-                    system_tag=tag, preexisting=set(),
+                    args,
+                    client,
+                    session,
+                    topics,
+                    name=f"suite_cold_r{rep}",
+                    workload=records,
+                    bypass=False,
+                    flush=True,
+                    out_dir=out_dir,
+                    system_tag=tag,
+                    preexisting=set(),
                 )
             elif arm == "warm":
                 # 40 canonicals pre-warmed, then the same 160 prompts.
                 s = await measure(
-                    args, client, session, topics, name=f"suite_warm_r{rep}",
-                    workload=records, bypass=False, flush=True,
-                    warm_with=canon, out_dir=out_dir, system_tag=tag,
+                    args,
+                    client,
+                    session,
+                    topics,
+                    name=f"suite_warm_r{rep}",
+                    workload=records,
+                    bypass=False,
+                    flush=True,
+                    warm_with=canon,
+                    out_dir=out_dir,
+                    system_tag=tag,
                     preexisting={r["prompt"] for r in canon},
                 )
             else:
@@ -479,9 +516,17 @@ async def phase_suite(args, records, topics, client, session, out_dir: Path) -> 
                 # uncounted), then the same 160 are measured. Self-contained,
                 # so a shuffled arm order cannot change the result.
                 s = await measure(
-                    args, client, session, topics, name=f"suite_repeat_r{rep}",
-                    workload=records, bypass=False, flush=True,
-                    warm_with=records, out_dir=out_dir, system_tag=tag,
+                    args,
+                    client,
+                    session,
+                    topics,
+                    name=f"suite_repeat_r{rep}",
+                    workload=records,
+                    bypass=False,
+                    flush=True,
+                    warm_with=records,
+                    out_dir=out_dir,
+                    system_tag=tag,
                     preexisting={r["prompt"] for r in records},
                 )
             collected[arm].append(s)
@@ -511,24 +556,47 @@ async def phase_share(args, records, topics, client, session, out_dir: Path) -> 
         # it inherits cannot change its hit path.
         if args.arms in ("both", "bypass", "all"):
             out[key]["bypass"] = await measure(
-                args, client, session, topics, name=f"share{key}_bypass",
-                workload=workload, bypass=True, flush=True, out_dir=out_dir,
+                args,
+                client,
+                session,
+                topics,
+                name=f"share{key}_bypass",
+                workload=workload,
+                bypass=True,
+                flush=True,
+                out_dir=out_dir,
                 system_tag=tag_for(args.system_tag, f"share{key}-bypass"),
                 preexisting=canon_prompts,
             )
         if args.arms in ("both", "cache", "all"):
             out[key]["cache"] = await measure(
-                args, client, session, topics, name=f"share{key}_cache",
-                workload=workload, bypass=False, flush=True,
-                warm_with=canon, out_dir=out_dir, cache_mode="semantic",
+                args,
+                client,
+                session,
+                topics,
+                name=f"share{key}_cache",
+                workload=workload,
+                bypass=False,
+                flush=True,
+                warm_with=canon,
+                out_dir=out_dir,
+                cache_mode="semantic",
                 system_tag=tag_for(args.system_tag, f"share{key}-cache"),
                 preexisting=canon_prompts,
             )
         if args.arms in ("both", "exact", "all"):
             out[key]["exact"] = await measure(
-                args, client, session, topics, name=f"share{key}_exact",
-                workload=workload, bypass=False, flush=True,
-                warm_with=canon, out_dir=out_dir, cache_mode="exact",
+                args,
+                client,
+                session,
+                topics,
+                name=f"share{key}_exact",
+                workload=workload,
+                bypass=False,
+                flush=True,
+                warm_with=canon,
+                out_dir=out_dir,
+                cache_mode="exact",
                 system_tag=tag_for(args.system_tag, f"share{key}-exact"),
                 preexisting=canon_prompts,
             )
@@ -544,15 +612,31 @@ async def phase_latency(args, records, topics, client, session, out_dir: Path) -
         print(f"\n--- upstream ttft {ttft} ms ---", flush=True)
         cfg = chaos(ttft)
         off = await measure(
-            args, client, session, topics, name=f"lat{ttft}_bypass",
-            workload=workload, bypass=True, flush=True, chaos_cfg=cfg,
-            out_dir=out_dir, system_tag=tag_for(args.system_tag, f"lat{int(ttft)}-bypass"),
+            args,
+            client,
+            session,
+            topics,
+            name=f"lat{ttft}_bypass",
+            workload=workload,
+            bypass=True,
+            flush=True,
+            chaos_cfg=cfg,
+            out_dir=out_dir,
+            system_tag=tag_for(args.system_tag, f"lat{int(ttft)}-bypass"),
             preexisting=canon_prompts,
         )
         on = await measure(
-            args, client, session, topics, name=f"lat{ttft}_cache",
-            workload=workload, bypass=False, flush=True, chaos_cfg=cfg,
-            warm_with=canon, out_dir=out_dir,
+            args,
+            client,
+            session,
+            topics,
+            name=f"lat{ttft}_cache",
+            workload=workload,
+            bypass=False,
+            flush=True,
+            chaos_cfg=cfg,
+            warm_with=canon,
+            out_dir=out_dir,
             system_tag=tag_for(args.system_tag, f"lat{int(ttft)}-cache"),
             preexisting=canon_prompts,
         )
@@ -731,8 +815,7 @@ def write_report(payload: dict, path: Path) -> None:
 
 async def main() -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("--phase", choices=["suite", "share", "latency", "all", "merge"],
-                   default="all")
+    p.add_argument("--phase", choices=["suite", "share", "latency", "all", "merge"], default="all")
     p.add_argument("--base-url", default="")
     p.add_argument("--mock-admin", default="")
     p.add_argument("--api-key", default="sk-dev-acme")
@@ -748,15 +831,29 @@ async def main() -> int:
     p.add_argument("--shares", type=float, nargs="+", default=[0.2, 0.5, 0.8])
     p.add_argument("--latencies", type=float, nargs="+", default=[200, 800, 2000])
     p.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    p.add_argument("--arms", choices=["both", "bypass", "cache", "exact", "all"],
-                   default="all",
-                   help="share phase only: bypass, exact-only, semantic, or all three (default: all)")
-    p.add_argument("--system-tag", default="",
-                   help="prefix for a per-arm cache namespace (adds a system message)")
-    p.add_argument("--expect-budget-ms", type=float, default=None,
-                   help="abort unless every gateway replica reports this budget")
-    p.add_argument("--budget-probes", type=int, default=6,
-                   help="admin/config samples used to detect mixed replicas")
+    p.add_argument(
+        "--arms",
+        choices=["both", "bypass", "cache", "exact", "all"],
+        default="all",
+        help="share phase only: bypass, exact-only, semantic, or all three (default: all)",
+    )
+    p.add_argument(
+        "--system-tag",
+        default="",
+        help="prefix for a per-arm cache namespace (adds a system message)",
+    )
+    p.add_argument(
+        "--expect-budget-ms",
+        type=float,
+        default=None,
+        help="abort unless every gateway replica reports this budget",
+    )
+    p.add_argument(
+        "--budget-probes",
+        type=int,
+        default=6,
+        help="admin/config samples used to detect mixed replicas",
+    )
     p.add_argument("--budget-ms", type=float, default=500.0)
     p.add_argument("--embed-batch-max", type=int, default=16)
     p.add_argument("--embed-batch-window-ms", type=float, default=8.0)
@@ -788,7 +885,9 @@ async def main() -> int:
         # several times: a mixed budget makes every row incomparable.
         for _ in range(max(1, args.budget_probes)):
             cfg = await request_json(
-                client, "GET", f"{args.base_url}/admin/config",
+                client,
+                "GET",
+                f"{args.base_url}/admin/config",
                 headers={"x-admin-token": args.admin_token},
             )
             effective = cfg.get("cache", {}) or {}
@@ -817,8 +916,7 @@ async def main() -> int:
         return 3
     if args.expect_budget_ms is not None and abs(live_budget - args.expect_budget_ms) > 1e-6:
         print(
-            f"ERROR: live lookup budget is {live_budget} ms, expected "
-            f"{args.expect_budget_ms} ms",
+            f"ERROR: live lookup budget is {live_budget} ms, expected {args.expect_budget_ms} ms",
             file=sys.stderr,
         )
         return 3
