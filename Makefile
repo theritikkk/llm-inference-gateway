@@ -1,4 +1,4 @@
-.PHONY: help install lock test lint stack stack-down bench sweep demo smoke clean redis mocks gateway embedder embed-bench multi calibrate real-bench k8s-apply aws-up aws-deploy aws-down
+.PHONY: help install lock test lint stack stack-down bench sweep demo smoke paper-cache-safety clean redis mocks gateway embedder embed-bench multi calibrate real-bench k8s-apply aws-up aws-deploy aws-down
 
 help:
 	@echo "make install     - uv sync --extra embeddings --extra dev --extra paper (locked)"
@@ -14,6 +14,7 @@ help:
 	@echo "make sweep       - threshold sweep"
 	@echo "make demo        - 90-second curl walkthrough"
 	@echo "make smoke       - assert the end-to-end contract against a running stack"
+	@echo "make paper-cache-safety - PAWS/QQP false-hit rates per embedder and threshold"
 	@echo "make embedder    - embedding service on 8100"
 	@echo "make embed-bench - independent embedding latency/throughput"
 	@echo "make multi       - 2-instance coordination test"
@@ -86,6 +87,9 @@ demo:
 
 smoke:
 	bash scripts/smoke.sh
+
+paper-cache-safety:
+	bash scripts/paper_cache_safety.sh
 
 clean:
 	rm -rf .pytest_cache .ruff_cache **/__pycache__
