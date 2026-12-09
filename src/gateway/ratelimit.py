@@ -276,6 +276,10 @@ class RateLimiter:
         else:
             self.backend = MemoryLimiter(settings.ratelimit_key_prefix)
 
+    def attach_redis(self, redis_client: Redis) -> None:
+        """Switch from the per-process fallback to the shared Redis limiter."""
+        self.backend = RedisLimiter(redis_client, self.settings.ratelimit_key_prefix)
+
     async def check(self, tenant: TenantContext, prompt_tokens: int) -> Decision:
         if not self.settings.ratelimit_enabled:
             return Decision(True, limit=tenant.request_burst, remaining=tenant.request_burst)

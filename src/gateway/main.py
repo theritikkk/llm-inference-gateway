@@ -51,6 +51,27 @@ except Exception:  # pragma: no cover
 log = logging.getLogger("gateway")
 
 
+async def _try_connect_redis(url: str):
+    """Return a connected client, or None if Redis is not reachable."""
+    candidate = Redis.from_url(
+        url,
+        encoding="utf-8",
+        decode_responses=False,
+        socket_connect_timeout=1.0,
+        socket_timeout=1.0,
+    )
+    try:
+        if await asyncio.wait_for(candidate.ping(), timeout=2.0):
+            return candidate
+    except Exception as exc:
+        log.debug("redis ping failed: %s", exc)
+    try:
+        await candidate.aclose()
+    except Exception:
+        pass
+    return None
+
+
 class CacheLookupBody(BaseModel):
     prompt: str
     model: str = "*"
@@ -88,23 +109,13 @@ def create_app(
                 log.warning("redis ping failed: %s", exc)
                 redis_client = None
         elif settings.redis_url and Redis is not None:
-            candidate = Redis.from_url(
-                settings.redis_url,
-                encoding="utf-8",
-                decode_responses=False,
-                socket_connect_timeout=1.0,
-                socket_timeout=1.0,
-            )
-            try:
-                redis_ok = bool(await asyncio.wait_for(candidate.ping(), timeout=2.0))
-                redis_client = candidate
-            except Exception as exc:
-                log.warning("redis unavailable (%s); falling back to in-process store", exc)
-                try:
-                    await candidate.aclose()
-                except Exception:
-                    pass
-                redis_client = None
+            redis_client = await _try_connect_redis(settings.redis_url)
+            redis_ok = redis_client is not None
+            if redis_client is None:
+                log.warning(
+                    "redis unavailable; falling back to in-process store and "
+                    "retrying in the background"
+                )
 
         if store_override is not None:
             store = store_override
@@ -181,6 +192,52 @@ def create_app(
         app.state.limiter = limiter
         app.state.router = router
         app.state.pipeline = pipeline
+        async def _attach_redis(client) -> None:
+            """Promote in-process fallbacks to Redis once it becomes reachable."""
+            app.state.redis = client
+            app.state.redis_ok = True
+            if store_override is None and isinstance(app.state.store, MemoryStore):
+                new_store = RedisStore(
+                    settings.redis_cache_url or settings.redis_url,
+                    max_entries=settings.cache_max_entries,
+                    ttl_s=settings.cache_ttl_s,
+                )
+                old_store = app.state.store
+                cache.backend = new_store
+                app.state.store = new_store
+                try:
+                    await old_store.close()
+                except Exception:
+                    pass
+            if settings.singleflight_enabled:
+                new_flight = RedisFlight(client, enabled=True)
+                pipeline.flight = new_flight
+                app.state.flight = new_flight
+            limiter.attach_redis(client)
+            app.state.sessions.redis = client
+
+        async def _redis_reconnect() -> None:
+            delay = settings.redis_reconnect_initial_s
+            while True:
+                await asyncio.sleep(delay)
+                client = await _try_connect_redis(settings.redis_url)
+                if client is None:
+                    delay = min(delay * 2, settings.redis_reconnect_max_s)
+                    continue
+                await _attach_redis(client)
+                log.info("redis reachable again; switched cache, flight and limiter to redis")
+                return
+
+        reconnect_task: asyncio.Task | None = None
+        if (
+            redis_client is None
+            and redis_override is None
+            and settings.redis_url
+            and Redis is not None
+            and settings.redis_reconnect_initial_s > 0
+        ):
+            reconnect_task = asyncio.create_task(_redis_reconnect(), name="redis-reconnect")
+
         log.info(
             "gateway ready",
             extra={
@@ -195,6 +252,9 @@ def create_app(
             yield
         finally:
             depth_task.cancel()
+            if reconnect_task is not None:
+                reconnect_task.cancel()
+            redis_client = app.state.redis
             await writer.close()
             await router.close()
             await batcher.close()
@@ -358,6 +418,10 @@ def create_app(
         any_healthy = any(b["healthy"] for b in backends.values())
         any_closed = any(b["circuit"]["state"] != "open" for b in backends.values())
         status = 200 if (any_closed or any_healthy) else 503
+        if settings.redis_required_for_ready and settings.redis_url and not redis_ok:
+            # Keep this replica out of the Service until Redis is attached, so
+            # it never serves with per-pod rate limits and cache.
+            status = 503
         return JSONResponse(
             {
                 "status": "ready" if status == 200 else "degraded",

@@ -267,6 +267,11 @@ request goes upstream; correctness is preserved. Rate limiter: fails open by
 default (`GATEWAY_RATELIMIT_FAIL_OPEN=1`) so a Redis outage does not become a
 new outage domain; set it to `0` to fail closed. Single-flight falls back to
 the in-process `MemoryFlight`. The gateway stays up.
+If Redis is down when the gateway *starts*, it serves from the in-process
+store, flight and limiter and retries Redis in the background (1 s doubling to
+30 s); once Redis answers, all three switch over. Set
+`GATEWAY_REDIS_REQUIRED_FOR_READY=1` (the k8s manifests do) to keep `/readyz`
+failing until then, so a replica never takes traffic with per-pod limits.
 
 **Semantic cache returns a wrong answer?**
 Real risk, especially on hard negatives (p95/p99, 429/503, enable/disable,

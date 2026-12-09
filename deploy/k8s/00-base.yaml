@@ -41,6 +41,9 @@ data:
   GATEWAY_LOG_FORMAT: "json"
   GATEWAY_LOG_LEVEL: "INFO"
   GATEWAY_RATELIMIT_FAIL_OPEN: "1"
+  # Keep a replica out of the Service until it has attached to Redis, so it
+  # never serves with per-pod rate limits after starting before Redis.
+  GATEWAY_REDIS_REQUIRED_FOR_READY: "1"
 ---
 apiVersion: v1
 kind: Secret

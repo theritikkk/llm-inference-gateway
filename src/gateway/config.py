@@ -161,6 +161,12 @@ class Settings:
     # rate-limit counters and flight locks are not. Sharing one Redis under an
     # LRU policy can drop limiter state, so production should split them.
     redis_cache_url: str = ""
+    # If Redis is down at startup, keep retrying with capped exponential
+    # backoff and promote the in-process fallbacks once it answers. 0 disables.
+    redis_reconnect_initial_s: float = 1.0
+    redis_reconnect_max_s: float = 30.0
+    # When set, /readyz fails while a configured Redis is not attached.
+    redis_required_for_ready: bool = False
     cache_enabled: bool = True
     # "semantic" uses exact/alias then embedding search. "exact" is the
     # control arm: exact and alias only, no embedding lookup.
@@ -288,6 +294,9 @@ class Settings:
             tenants=tenants,
             admin_token=_env("GATEWAY_ADMIN_TOKEN", "dev-admin-token") or "dev-admin-token",
             allow_anonymous=_env_bool("GATEWAY_ALLOW_ANONYMOUS", False),
+            redis_reconnect_initial_s=_env_float("GATEWAY_REDIS_RECONNECT_INITIAL_S", 1.0),
+            redis_reconnect_max_s=_env_float("GATEWAY_REDIS_RECONNECT_MAX_S", 30.0),
+            redis_required_for_ready=_env_bool("GATEWAY_REDIS_REQUIRED_FOR_READY", False),
             trusted_proxies=[
                 p.strip()
                 for p in (_env("GATEWAY_TRUSTED_PROXIES", "") or "").split(",")
