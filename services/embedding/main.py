@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hmac
 import logging
 import os
 import time
@@ -48,6 +49,10 @@ QUEUE_MAX = int(os.environ.get("EMBEDDING_QUEUE_MAX", "256"))
 BATCH_MAX = int(os.environ.get("EMBEDDING_BATCH_MAX", "8"))
 WINDOW_MS = float(os.environ.get("EMBEDDING_WINDOW_MS", "4"))
 TIMEOUT_S = float(os.environ.get("EMBEDDING_INFER_TIMEOUT_S", "10"))
+
+
+class Overloaded(Exception):
+    """The queue is full or the service is shutting down: retry later (429)."""
 
 
 class EmbedBody(BaseModel):
@@ -126,7 +131,7 @@ class Engine:
 
     async def embed(self, texts: list[str]) -> tuple[list[np.ndarray], dict[str, Any]]:
         if self._closing:
-            raise RuntimeError("embedding service shutting down")
+            raise Overloaded("embedding service shutting down")
         loop = asyncio.get_running_loop()
         items = [_Item(t, loop.create_future()) for t in texts]
         try:
@@ -136,7 +141,7 @@ class Engine:
             for item in items:
                 if not item.future.done():
                     item.future.cancel()
-            raise RuntimeError("queue full") from None
+            raise Overloaded("queue full") from None
         results = await asyncio.gather(*(i.future for i in items))
         queued_ms = (time.perf_counter() - items[0].queued_at) * 1000
         return list(results), {
@@ -260,7 +265,8 @@ app = FastAPI(title="Embedding Service", lifespan=lifespan, docs_url=None, redoc
 def _authed(request: Request) -> bool:
     if not TOKEN:
         return True
-    return request.headers.get("authorization", "") == f"Bearer {TOKEN}"
+    # Constant-time, like the gateway's own token checks.
+    return hmac.compare_digest(request.headers.get("authorization", ""), f"Bearer {TOKEN}")
 
 
 @app.get("/health")
@@ -300,7 +306,9 @@ async def embed(body: EmbedBody, request: Request):
     started = time.perf_counter()
     try:
         vecs, meta = await engine.embed(body.texts)
-    except RuntimeError as exc:
+    except Overloaded as exc:
+        # Only real backpressure is a 429. A model failure used to land here
+        # too (it was a RuntimeError), telling callers to retry a broken model.
         REQUESTS.labels(outcome="overload").inc()
         return JSONResponse({"error": str(exc)}, status_code=429)
     except Exception as exc:

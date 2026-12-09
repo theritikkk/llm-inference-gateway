@@ -33,9 +33,14 @@ class SessionStore:
     async def create(self) -> str:
         sid = secrets.token_urlsafe(32)
         if self.redis is not None:
-            await self.redis.setex(self._key(sid), self.ttl_s, "admin")
-        else:
-            self._memory[sid] = time.time() + self.ttl_s
+            try:
+                await self.redis.setex(self._key(sid), self.ttl_s, "admin")
+                return sid
+            except Exception:
+                # Redis outage must not turn admin login into a 500; this
+                # session is then valid on this replica only.
+                pass
+        self._memory[sid] = time.time() + self.ttl_s
         return sid
 
     async def valid(self, sid: str) -> bool:

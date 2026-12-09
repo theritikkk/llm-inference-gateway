@@ -360,7 +360,8 @@ async def build_embedding_provider(settings: Settings) -> EmbeddingProvider:
             log.warning("remote embeddings unavailable (%s); trying in-process", exc)
             if choice == "remote":
                 raise
-    if choice in ("auto", "fastembed"):
+    if choice == "fastembed":
+        # Explicit choice: fail loudly. "auto" falls through to the chain below.
         return await _try_fastembed(settings.embedding_model)
     if choice == "ollama":
         return await _try_ollama(settings.embedding_base_url, settings.embedding_model)
