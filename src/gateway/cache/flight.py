@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
@@ -30,6 +31,17 @@ class FlightTicket:
     timed_out: bool = False
     entry: object | None = None  # CacheEntry when a waiter observed a populate
     key: str = ""
+    token: str = ""  # Redis lock value; release only deletes a lock we still own
+
+
+# Compare-and-delete: a leader whose lock TTL expired must not delete the lock
+# that a new leader has since taken.
+_RELEASE_IF_OWNER = """
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  return redis.call('DEL', KEYS[1])
+end
+return 0
+"""
 
 
 class MemoryFlight:
@@ -101,10 +113,10 @@ class RedisFlight:
             return FlightTicket(leader=True, key=key)
         started = time.perf_counter()
         full_key = self._key(key)
-        token = str(time.time_ns())
+        token = uuid.uuid4().hex
         got = await self.client.set(full_key, token, nx=True, px=int((timeout_s + 10) * 1000))
         if got:
-            return FlightTicket(leader=True, key=full_key)
+            return FlightTicket(leader=True, key=full_key, token=token)
 
         deadline = started + timeout_s
         while time.perf_counter() < deadline:
@@ -119,10 +131,13 @@ class RedisFlight:
                 )
             # Leader vanished without a cache entry (crash/timeout).
             if not await self.client.exists(full_key):
-                token = str(time.time_ns())
+                token = uuid.uuid4().hex
                 if await self.client.set(full_key, token, nx=True, px=int(timeout_s * 1000)):
                     return FlightTicket(
-                        leader=True, waited_s=time.perf_counter() - started, key=full_key
+                        leader=True,
+                        waited_s=time.perf_counter() - started,
+                        key=full_key,
+                        token=token,
                     )
         return FlightTicket(
             leader=True, timed_out=True, waited_s=time.perf_counter() - started, key=full_key
@@ -133,7 +148,10 @@ class RedisFlight:
             return
         # Only delete if we still own the lock; a TTL-expired lock may have
         # been taken over by another leader.
+        if not ticket.token:
+            # Timed-out waiters proceed as leader without holding the lock.
+            return
         try:
-            await self.client.delete(ticket.key)
+            await self.client.eval(_RELEASE_IF_OWNER, 1, ticket.key, ticket.token)
         except Exception:
             pass
