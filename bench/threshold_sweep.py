@@ -16,6 +16,7 @@ Outputs:
 from __future__ import annotations
 
 import json
+import os
 import statistics
 from pathlib import Path
 
@@ -26,7 +27,8 @@ from gateway.cache.embedding import FastEmbedProvider
 from gateway.cache.text import guard_reason, normalize
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "bench" / "results"
+# SWEEP_OUT lets a regression run write elsewhere without touching committed results.
+OUT = Path(os.environ.get("SWEEP_OUT", ROOT / "bench" / "results"))
 THRESHOLDS = [round(0.80 + i * 0.01, 2) for i in range(19)]  # 0.80 .. 0.98
 
 
@@ -97,7 +99,7 @@ def simulate(
 
 
 async def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)  # noqa: ASYNC240 (once, before any I/O)
     records = iter_requests()
     entry_records = [r for r in records if r["kind"] == "canonical"]
     query_texts = [cache_text(r["prompt"]) for r in records]
