@@ -12,7 +12,7 @@ EMBEDDERS="${EMBEDDERS:-fastembed:BAAI/bge-small-en-v1.5 fastembed:BAAI/bge-base
 for dataset in paws qqp; do
   for embedder in $EMBEDDERS; do
     if [[ $embedder == ollama:* ]] &&
-      ! curl -fsS http://127.0.0.1:11434/api/tags | grep -q "\"${embedder#ollama:}"; then
+      ! grep -q "\"${embedder#ollama:}" < <(curl -fsS http://127.0.0.1:11434/api/tags); then
       echo "skip $embedder: not pulled in Ollama"
       continue
     fi

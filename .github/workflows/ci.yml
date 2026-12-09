@@ -59,6 +59,15 @@ jobs:
         run: shellcheck -S warning scripts/*.sh
       - name: docker compose config
         run: docker compose -f docker-compose.yml config -q
+      - name: hadolint
+        run: |
+          for f in Dockerfile services/embedding/Dockerfile Dockerfile.mock Dockerfile.bench; do
+            echo "$f"; docker run --rm -i hadolint/hadolint:v2.12.0 < "$f"
+          done
+      - name: actionlint
+        run: |
+          bash <(curl -sSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) 1.7.7
+          ./actionlint -color
       - name: kubeconform (rendered kustomization)
         run: |
           curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
@@ -91,7 +100,7 @@ jobs:
           uv run python -m bench.mock_upstream --port 9101 --name local > mock-local.log 2>&1 &
           uv run python -m bench.mock_upstream --port 9102 --name hosted > mock-hosted.log 2>&1 &
           uv run uvicorn gateway.asgi:app --app-dir src --port 8080 > gateway.log 2>&1 &
-          for i in $(seq 1 120); do
+          for _ in $(seq 1 120); do
             curl -fsS localhost:8080/readyz >/dev/null 2>&1 && exit 0
             sleep 1
           done
@@ -100,7 +109,7 @@ jobs:
       - name: Smoke test
         run: bash scripts/smoke.sh
       - name: Embedder is the real model
-        run: curl -fsS localhost:8080/readyz | grep -q '"embedder":"fastembed:'
+        run: grep -q '"embedder":"fastembed:' <<<"$(curl -fsS localhost:8080/readyz)"
       - name: Logs on failure
         if: failure()
         run: tail -n 100 gateway.log mock-local.log mock-hosted.log
@@ -129,7 +138,7 @@ jobs:
         run: |
           docker run -d --name gw -p 8080:8080 \
             -e GATEWAY_REDIS_URL= -e GATEWAY_EMBEDDING_PROVIDER=hashing llm-gateway:ci
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             curl -fsS localhost:8080/healthz && exit 0
             sleep 1
           done

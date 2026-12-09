@@ -22,5 +22,5 @@ USER 10001
 
 EXPOSE 8100
 HEALTHCHECK --interval=10s --timeout=3s --start-period=60s --retries=3 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/readyz', timeout=2)"
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/readyz', timeout=2)"]
 CMD ["python", "main.py", "--host", "0.0.0.0", "--port", "8100"]

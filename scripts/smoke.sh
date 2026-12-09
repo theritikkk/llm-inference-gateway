@@ -27,7 +27,7 @@ body() {
 
 ready=$(curl -sS "$BASE/readyz")
 echo "readyz: $ready"
-echo "$ready" | grep -q '"status":"ready"' || fail "gateway not ready"
+grep -q '"status":"ready"' <<<"$ready" || fail "gateway not ready"
 
 c=$(chat "$(body 0 "$PROMPT")"); [ "$(status)" = 200 ] || fail "first request status $(status)"
 [ "$c" = miss ] || fail "first request should miss, got '$c'"
@@ -51,6 +51,9 @@ code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/v1/chat/completions" \
   -H 'content-type: application/json' -d "$(body 0 "$PROMPT")")
 [ "$code" = 401 ] || fail "missing API key should be 401, got $code"
 
-curl -sS "$BASE/metrics" | grep -q '^gateway_' || fail "no gateway_ metrics exported"
+# Not `curl | grep -q`: grep exits at the first match, curl then dies of SIGPIPE
+# and pipefail turns a pass into a failure.
+metrics=$(curl -sS "$BASE/metrics")
+grep -q '^gateway_' <<<"$metrics" || fail "no gateway_ metrics exported"
 
 echo "smoke: OK"

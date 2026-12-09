@@ -28,7 +28,7 @@ nodes:
     labels: { dedicated: aux }
 YAML
 
-kind get clusters | grep -qx "$CLUSTER" || kind create cluster --name "$CLUSTER" --config .local/paper/kind.yaml --wait 120s
+grep -qx "$CLUSTER" < <(kind get clusters) || kind create cluster --name "$CLUSTER" --config .local/paper/kind.yaml --wait 120s
 [ "${KEEP:-0}" = 1 ] || trap 'kind delete cluster --name "$CLUSTER"' EXIT
 
 for spec in "llm-gateway:Dockerfile" "llm-embedding:services/embedding/Dockerfile" "llm-mock:Dockerfile.mock" "llm-bench:Dockerfile.bench"; do

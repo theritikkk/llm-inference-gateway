@@ -26,7 +26,7 @@ GATEWAY_CACHE_MARGIN=0.0 GATEWAY_EMBED_BATCH_MAX=6 GATEWAY_EMBED_BATCH_WINDOW_MS
 GATEWAY_LOG_LEVEL=WARNING GATEWAY_LOG_FORMAT=json \
   "$PY" -m uvicorn gateway.asgi:app --app-dir src --port "$PORT" --log-level warning >"$OUT/gateway.log" 2>&1 &
 GW=$!
-pids+=($GW)
+pids+=("$GW")
 for _ in $(seq 1 120); do curl -fsS "http://127.0.0.1:$PORT/readyz" >/dev/null 2>&1 && break; sleep 1; done
 
 "$PY" -c "from bench.paper import meta; from pathlib import Path; meta.write(Path('$OUT'), meta.collect(phase='regression', seed=7, redis_url='redis://127.0.0.1:6390/0', config={'compare_to': 'bench/results (committed)'}))"
@@ -44,6 +44,6 @@ echo "==> multi"
 echo "==> embedder + embed-bench"
 "$PY" services/embedding/main.py --port 8100 >"$OUT/embedding.log" 2>&1 &
 EMB=$!
-pids+=($EMB)
+pids+=("$EMB")
 for _ in $(seq 1 120); do curl -fsS http://127.0.0.1:8100/readyz >/dev/null 2>&1 && break; sleep 1; done
 "$PY" bench/embed_bench.py --url http://127.0.0.1:8100 --out "$OUT/embed_bench.json"
