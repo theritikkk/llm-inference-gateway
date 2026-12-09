@@ -631,12 +631,19 @@ def create_app(
                 headers={"retry-after": str(retry)},
             )
 
-        body = {}
+        # JSON only. The old form fallback needed python-multipart, which is
+        # not a dependency, so any non-JSON body crashed into a 500.
         try:
             body = await request.json()
         except Exception:
-            form = await request.form()
-            body = dict(form)
+            body = None
+        if not isinstance(body, dict):
+            raise GatewayError(
+                400,
+                'login body must be a JSON object: {"token": "..."}',
+                code="invalid_request",
+                param="body",
+            )
         token = str(body.get("token", ""))
         if not token or not hmac.compare_digest(token, settings.admin_token):
             throttle.record(ip)

@@ -48,3 +48,23 @@ async def test_alias_delete_requires_admin_and_keeps_the_primary(app_client):
     again = await client.post("/admin/cache/alias/delete", json=body, headers=headers)
     assert again.json()["deleted"] is False
     assert (await cache.lookup(ns, normalize("canonical question"))).reason == "exact"
+
+
+async def test_login_rejects_non_json_bodies_with_400(app_client):
+    """Regression: a form or garbage body used to crash into a 500."""
+    app, client = app_client
+    for kwargs in (
+        {
+            "content": b"token=test-admin",
+            "headers": {"content-type": "application/x-www-form-urlencoded"},
+        },
+        {"content": b"not json"},
+        {"content": b""},
+        {"json": ["test-admin"]},
+        {"json": "test-admin"},
+    ):
+        r = await client.post("/admin/login", **kwargs)
+        assert r.status_code == 400, kwargs
+        assert r.json()["error"]["code"] == "invalid_request"
+    assert (await client.post("/admin/login", json={"token": "wrong"})).status_code == 403
+    assert (await client.post("/admin/login", json={"token": "test-admin"})).status_code == 200
