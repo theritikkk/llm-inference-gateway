@@ -100,11 +100,7 @@ calibrate:
 	PYTHONPATH=src:. .venv/bin/python bench/evaluate_cache.py
 
 k8s-apply:
-	kubectl apply -f deploy/k8s/00-base.yaml
-	kubectl apply -f deploy/k8s/01-redis.yaml
-	kubectl apply -f deploy/k8s/04-mock.yaml
-	kubectl apply -f deploy/k8s/02-embedding.yaml
-	kubectl apply -f deploy/k8s/03-gateway.yaml
+	kubectl apply -k deploy/k8s
 
 aws-up:
 	bash scripts/eks_up.sh

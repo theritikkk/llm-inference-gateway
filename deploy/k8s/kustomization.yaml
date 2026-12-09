@@ -1,0 +1,18 @@
+# Whole stack in apply order: kubectl apply -k deploy/k8s
+# Image names carry a REPLACE_WITH_AWS_ACCOUNT_ID placeholder; scripts/deploy_eks.sh
+# renders this with `kubectl kustomize` and substitutes the real account.
+# The Secret in 00-base.yaml holds placeholders only; scripts/set_secrets.sh
+# applies the real values afterwards.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - 00-base.yaml
+  - 01-redis.yaml
+  - 08-redis-cache.yaml
+  - 04-mock.yaml
+  - 06-mock-admin.yaml
+  - 02-embedding.yaml
+  - 03-gateway.yaml
+  - 05-gateway-lb.yaml
+  - 07-bench.yaml
+  - 09-alerts.yaml

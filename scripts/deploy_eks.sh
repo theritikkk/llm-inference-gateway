@@ -35,16 +35,10 @@ docker buildx build --platform linux/arm64 \
   -f Dockerfile.bench \
   -t "$REG/llm-bench:latest" --push .
 
-echo "==> kubectl apply"
-kubectl apply -f deploy/k8s/00-base.yaml
-kubectl apply -f deploy/k8s/01-redis.yaml
-kubectl apply -f deploy/k8s/08-redis-cache.yaml
-sed "s/REPLACE_WITH_AWS_ACCOUNT_ID/${ACCOUNT}/g" deploy/k8s/04-mock.yaml | kubectl apply -f -
-kubectl apply -f deploy/k8s/06-mock-admin.yaml
-sed "s/REPLACE_WITH_AWS_ACCOUNT_ID/${ACCOUNT}/g" deploy/k8s/02-embedding.yaml | kubectl apply -f -
-sed "s/REPLACE_WITH_AWS_ACCOUNT_ID/${ACCOUNT}/g" deploy/k8s/03-gateway.yaml | kubectl apply -f -
-kubectl apply -f deploy/k8s/05-gateway-lb.yaml
-sed "s/REPLACE_WITH_AWS_ACCOUNT_ID/${ACCOUNT}/g" deploy/k8s/07-bench.yaml | kubectl apply -f -
+echo "==> kubectl apply -k deploy/k8s"
+kubectl kustomize deploy/k8s \
+  | sed "s/REPLACE_WITH_AWS_ACCOUNT_ID/${ACCOUNT}/g" \
+  | kubectl apply -f -
 
 if [ -f .local/admin.token ] && [ -f .local/api.key ]; then
   bash scripts/set_secrets.sh
