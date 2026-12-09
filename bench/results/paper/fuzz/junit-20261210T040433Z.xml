@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites errors="0" failures="0" skipped="0" tests="16" time="8.377837">
+  <testsuite name="schemathesis" hostname="Ritiks-MacBook-Air.local" errors="0" failures="0" skipped="0" tests="16" time="8.377837">
+    <testcase name="POST /admin/cache/alias/delete" time="1.069063" />
+    <testcase name="POST /admin/cache/flush" time="0.529300" />
+    <testcase name="POST /admin/cache/lookup" time="0.723413" />
+    <testcase name="POST /admin/login" time="0.558204" />
+    <testcase name="POST /admin/logout" time="0.329050" />
+    <testcase name="POST /admin/reset" time="0.748654" />
+    <testcase name="POST /v1/chat/completions" time="3.537674" />
+    <testcase name="GET /" time="0.143012" />
+    <testcase name="GET /admin/backends" time="0.065778" />
+    <testcase name="GET /admin/config" time="0.064395" />
+    <testcase name="GET /admin/stats" time="0.060717" />
+    <testcase name="GET /dashboard" time="0.047854" />
+    <testcase name="GET /healthz" time="0.187882" />
+    <testcase name="GET /metrics" time="0.086334" />
+    <testcase name="GET /readyz" time="0.178464" />
+    <testcase name="GET /v1/models" time="0.048044" />
+  </testsuite>
+</testsuites>

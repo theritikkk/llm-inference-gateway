@@ -1,0 +1,26 @@
+{
+  "phase": "fuzz",
+  "timestamp": "2026-12-09T22:34:31+00:00",
+  "seed": 20261210,
+  "git": {
+    "commit": "de6ed656ff4dcd65ec843ee8287227817fa87d2c",
+    "branch": "chore/review-fixes",
+    "dirty": true
+  },
+  "uv_lock_sha256": "228f4e4e4acce06a81e46bce96bc1d13525456c04a94efd27cfb9b79fe0f78a8",
+  "hardware": {
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 8,
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.11.11",
+    "cpu": "Apple M3",
+    "memory_bytes": 17179869184
+  },
+  "redis_version": null,
+  "ollama_models": {},
+  "config": {
+    "max_examples": 200,
+    "mode": "all"
+  }
+}
