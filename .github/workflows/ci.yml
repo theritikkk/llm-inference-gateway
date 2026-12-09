@@ -105,6 +105,20 @@ jobs:
         if: failure()
         run: tail -n 100 gateway.log mock-local.log mock-hosted.log
 
+  security:
+    name: bandit and pip-audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --extra dev --extra embeddings
+      - name: bandit (medium and high severity)
+        run: uvx bandit -q -r src services -ll
+      - name: pip-audit (the synced environment)
+        run: uvx pip-audit --path .venv/lib/python3.12/site-packages
+
   docker:
     runs-on: ubuntu-latest
     steps:
