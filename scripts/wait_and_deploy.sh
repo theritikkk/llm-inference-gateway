@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # Wait for two Ready nodes, then apply the stack and print the NLB.
 set -euo pipefail
-REGION=ap-south-1
 NS=llm-gateway
 
 echo "waiting for 2 Ready nodes in llm-gw-test ..."
-for i in $(seq 1 60); do
+for _ in $(seq 1 60); do
   READY=$(kubectl get nodes --no-headers 2>/dev/null | grep -c ' Ready' || true)
   N=$(kubectl get nodes --no-headers 2>/dev/null | wc -l | tr -d ' ')
   echo "$(date +%H:%M:%S) nodes=$N ready=$READY"

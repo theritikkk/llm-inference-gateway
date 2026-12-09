@@ -50,6 +50,61 @@ jobs:
       - name: pytest
         run: uv run pytest -q --cov=gateway --cov-report=term-missing:skip-covered
 
+  static:
+    name: scripts, compose and k8s manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck -S warning scripts/*.sh
+      - name: docker compose config
+        run: docker compose -f docker-compose.yml config -q
+      - name: kubeconform (rendered kustomization)
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
+          kubectl kustomize deploy/k8s | ./kubeconform -strict -summary -ignore-missing-schemas
+
+  e2e:
+    name: end-to-end smoke (real FastEmbed, Redis, mock upstreams)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install redis-server
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq redis-server
+          redis-server --port 6390 --save '' --appendonly no --daemonize yes
+      # The unit tests never load the real embedding model; this job does.
+      - run: uv sync --frozen --extra dev --extra embeddings
+      - name: Start mock upstreams and gateway
+        env:
+          PYTHONPATH: src:.
+          GATEWAY_BACKENDS_FILE: config/bench.json
+          GATEWAY_REDIS_URL: redis://127.0.0.1:6390/0
+          GATEWAY_EMBEDDING_PROVIDER: fastembed
+          GATEWAY_ADMIN_TOKEN: ci-admin
+          GATEWAY_API_KEYS: '[{"api_key":"sk-dev-acme","tenant":"acme","rpm":6000,"tpm":2000000}]'
+        run: |
+          uv run python -m bench.mock_upstream --port 9101 --name local > mock-local.log 2>&1 &
+          uv run python -m bench.mock_upstream --port 9102 --name hosted > mock-hosted.log 2>&1 &
+          uv run uvicorn gateway.asgi:app --app-dir src --port 8080 > gateway.log 2>&1 &
+          for i in $(seq 1 120); do
+            curl -fsS localhost:8080/readyz >/dev/null 2>&1 && exit 0
+            sleep 1
+          done
+          cat gateway.log
+          exit 1
+      - name: Smoke test
+        run: bash scripts/smoke.sh
+      - name: Embedder is the real model
+        run: curl -fsS localhost:8080/readyz | grep -q '"embedder":"fastembed:'
+      - name: Logs on failure
+        if: failure()
+        run: tail -n 100 gateway.log mock-local.log mock-hosted.log
+
   docker:
     runs-on: ubuntu-latest
     steps:

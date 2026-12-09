@@ -19,3 +19,4 @@ bench/results/archive/
 
 # OCR cache for the evolution timeline; rebuilt by bench/screenshot_timeline.py.
 bench/results/screenshot_ocr/
+.coverage
