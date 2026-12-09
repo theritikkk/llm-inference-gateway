@@ -350,6 +350,7 @@ async def build_embedding_provider(settings: Settings) -> EmbeddingProvider:
     choice = settings.embedding_provider
     if choice == "hashing":
         return HashingEmbedder(settings.embedding_dim)
+    provider: EmbeddingProvider
     if choice == "remote" or (choice == "auto" and settings.embedding_url):
         try:
             provider = await _try_remote(settings)

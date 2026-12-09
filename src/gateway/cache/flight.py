@@ -21,7 +21,7 @@ from dataclasses import dataclass
 try:
     from redis.asyncio import Redis
 except Exception:  # pragma: no cover
-    Redis = None  # type: ignore[assignment]
+    Redis = None  # type: ignore[assignment,misc]
 
 
 @dataclass(slots=True)

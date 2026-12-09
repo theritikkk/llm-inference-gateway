@@ -42,6 +42,7 @@ def tenant_from_request(request: Request) -> TenantContext:
     if not key:
         key = request.headers.get("x-api-key", "").strip()
 
+    cfg: TenantConfig | None
     if not key:
         if settings.allow_anonymous:
             cfg = ANONYMOUS
@@ -61,6 +62,7 @@ def tenant_from_request(request: Request) -> TenantContext:
                 code="invalid_api_key",
                 type="authentication_error",
             )
+    assert cfg is not None
 
     return TenantContext(
         tenant=cfg.tenant,

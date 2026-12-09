@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator
 from dataclasses import dataclass, field
 
 from .circuit import CircuitBreaker, CircuitState
@@ -90,7 +90,7 @@ class StreamHandle:
         self,
         runtime: BackendRuntime,
         permit: str | None,
-        gen: AsyncIterator[UpstreamEvent],
+        gen: AsyncGenerator[UpstreamEvent, None],
         first: UpstreamEvent,
         router: Router,
         queue_wait_s: float = 0.0,
@@ -287,7 +287,7 @@ class Router:
         return StreamHandle(rt, permit, gen, first, self, queue_wait_s)
 
     @staticmethod
-    async def _first_meaningful(gen: AsyncIterator[UpstreamEvent]) -> UpstreamEvent:
+    async def _first_meaningful(gen: AsyncGenerator[UpstreamEvent, None]) -> UpstreamEvent:
         while True:
             event = await gen.__anext__()
             if event.meaningful:

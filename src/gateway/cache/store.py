@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
+from typing import cast
 
 import numpy as np
 
@@ -9,7 +10,7 @@ try:  # optional at import time; Redis is required only for the Redis backend
     from redis.asyncio import Redis
     from redis.exceptions import RedisError
 except Exception:  # pragma: no cover
-    Redis = None  # type: ignore[assignment]
+    Redis = None  # type: ignore[assignment,misc]
 
     class RedisError(Exception):  # type: ignore[no-redef]
         pass
@@ -228,6 +229,10 @@ class MemoryStore:
         return None
 
 
+def _as_bytes(value: bytes | str) -> bytes:
+    return value if isinstance(value, bytes) else value.encode()
+
+
 class RedisStore:
     """Bounded brute-force vector index on vanilla Redis.
 
@@ -345,7 +350,8 @@ return v
         self, ns: str, query_vec: np.ndarray, limit: int
     ) -> list[tuple[str, float]]:
         idx_key, vec_key, _ = self._keys(ns)
-        ids = await self.client.zrevrange(idx_key, 0, limit - 1)
+        # Without withscores, zrevrange returns member names only.
+        ids = cast(list[bytes], await self.client.zrevrange(idx_key, 0, limit - 1))
         if not ids:
             return []
         blobs = await self.client.hmget(vec_key, ids)
@@ -353,10 +359,10 @@ return v
         for raw_id, blob in zip(ids, blobs, strict=False):
             if blob is None:
                 continue
-            vec = np.frombuffer(blob, dtype=np.float32)
+            vec = np.frombuffer(_as_bytes(blob), dtype=np.float32)
             if vec.shape[0] != query_vec.shape[0]:
                 continue
-            entry_id = raw_id.decode() if isinstance(raw_id, bytes) else raw_id
+            entry_id = raw_id.decode() if isinstance(raw_id, bytes) else str(raw_id)
             scored.append((entry_id, cosine(query_vec, vec)))
         scored.sort(key=lambda x: x[1], reverse=True)
         return scored[:limit]
@@ -372,7 +378,7 @@ return v
             if not blob:
                 continue
             try:
-                entry = CacheEntry.from_json(blob)
+                entry = CacheEntry.from_json(_as_bytes(blob))
             except Exception:
                 continue
             if entry.expires_at > now:

@@ -14,6 +14,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel
 from starlette.responses import RedirectResponse, StreamingResponse
 
+from . import __version__
 from .auth import (
     TenantContext,
     client_ip,
@@ -46,7 +47,7 @@ from .stats import Stats
 try:
     from redis.asyncio import Redis
 except Exception:  # pragma: no cover
-    Redis = None  # type: ignore[assignment]
+    Redis = None  # type: ignore[assignment,misc]
 
 log = logging.getLogger("gateway")
 
@@ -174,7 +175,7 @@ def create_app(
         )
 
         metrics.set_build_info(
-            version="0.1.0",
+            version=__version__,
             embedder=provider.id,
             cache_scope=settings.cache_scope,
             cache_threshold=str(settings.cache_threshold),
@@ -271,7 +272,7 @@ def create_app(
 
     app = FastAPI(
         title="LLM Inference Gateway",
-        version="0.1.0",
+        version=__version__,
         description="OpenAI-compatible streaming gateway with semantic caching and per-tenant limits.",
         docs_url="/docs",
         redoc_url=None,
@@ -329,7 +330,7 @@ def create_app(
             if hasattr(request.app.state, "metrics"):
                 request.app.state.metrics.inflight.dec()
         response.headers["x-request-id"] = request_id
-        response.headers["x-gateway-version"] = "0.1.0"
+        response.headers["x-gateway-version"] = __version__
         response.headers["server-timing"] = (
             f"gateway;dur={(time.perf_counter() - started) * 1000:.2f}"
         )
@@ -416,7 +417,7 @@ def create_app(
 
     @app.get("/healthz")
     async def healthz():
-        return {"status": "ok", "version": "0.1.0"}
+        return {"status": "ok", "version": __version__}
 
     @app.get("/readyz")
     async def readyz(request: Request):
@@ -479,7 +480,7 @@ def create_app(
     @app.get("/admin/config")
     async def admin_config(request: Request, _: None = Depends(require_admin)):
         return {
-            "version": "0.1.0",
+            "version": __version__,
             "embedder": request.app.state.embedder.id,
             "embedding_dim": request.app.state.embedder.dim,
             "cache": {

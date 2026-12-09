@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from typing import Any
 
 import httpx
@@ -65,7 +65,7 @@ class OllamaAdapter:
 
     async def stream_chat(
         self, req: ChatCompletionRequest, upstream_model: str
-    ) -> AsyncIterator[UpstreamEvent]:
+    ) -> AsyncGenerator[UpstreamEvent, None]:
         payload = self._payload(req, upstream_model)
         try:
             async with self.client.stream("POST", "/api/chat", json=payload) as resp:

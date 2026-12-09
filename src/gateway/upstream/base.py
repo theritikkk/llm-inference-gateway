@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -29,7 +29,7 @@ class Adapter(Protocol):
 
     def stream_chat(
         self, req: ChatCompletionRequest, upstream_model: str
-    ) -> AsyncIterator[UpstreamEvent]: ...
+    ) -> AsyncGenerator[UpstreamEvent, None]: ...
 
     async def health(self) -> bool: ...
 

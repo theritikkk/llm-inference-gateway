@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from typing import Any
 
 import httpx
@@ -70,7 +70,7 @@ class OpenAIAdapter:
 
     async def stream_chat(
         self, req: ChatCompletionRequest, upstream_model: str
-    ) -> AsyncIterator[UpstreamEvent]:
+    ) -> AsyncGenerator[UpstreamEvent, None]:
         include_usage = True
         resp: httpx.Response | None = None
         cm = None

@@ -44,8 +44,8 @@ def env_for(port: int, redis_url: str, tenants_json: str) -> dict[str, str]:
     }
 
 
-async def wait_ready(client: httpx.AsyncClient, url: str, timeout: float = 20.0) -> None:
-    deadline = time.perf_counter() + timeout
+async def wait_ready(client: httpx.AsyncClient, url: str, timeout_s: float = 20.0) -> None:
+    deadline = time.perf_counter() + timeout_s
     while time.perf_counter() < deadline:
         try:
             r = await client.get(f"{url}/readyz", timeout=2)

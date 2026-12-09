@@ -667,7 +667,7 @@ class Pipeline:
                 and content
                 and finish_reason in {"stop", None}
             ):
-                job = dict(
+                job: dict[str, Any] = dict(
                     namespace=opened.namespace,
                     text=opened.prompt_text,
                     response=content,

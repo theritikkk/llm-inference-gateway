@@ -14,9 +14,10 @@ from dataclasses import dataclass, field
 from threading import Lock
 
 
-def percentile(samples: list[float], p: float) -> float | None:
+def percentile(samples: list[float], p: float) -> float:
+    """Nearest-rank percentile. Callers must pass a non-empty list."""
     if not samples:
-        return None
+        raise ValueError("percentile of an empty sample")
     ordered = sorted(samples)
     # Nearest-rank: robust for small n and matches what we report.
     rank = max(1, math.ceil(p / 100.0 * len(ordered)))
@@ -66,7 +67,7 @@ class Stats:
         self.ttft_all: list[float] = []
         self.recent: deque[RequestRecord] = deque(maxlen=recent_limit)
         self.backend_counters: Counter[str] = Counter()
-        self.flight = Counter()
+        self.flight: Counter[str] = Counter()
         self.cost_usd = 0.0
 
     def incr(self, name: str, value: int = 1) -> None:

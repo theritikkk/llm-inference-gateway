@@ -22,7 +22,7 @@ try:
     from redis.asyncio import Redis
     from redis.exceptions import RedisError
 except Exception:  # pragma: no cover
-    Redis = None  # type: ignore[assignment]
+    Redis = None  # type: ignore[assignment,misc]
 
     class RedisError(Exception):  # type: ignore[no-redef]
         pass
