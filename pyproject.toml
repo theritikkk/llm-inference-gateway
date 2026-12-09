@@ -17,7 +17,16 @@ dependencies = [
 
 [project.optional-dependencies]
 embeddings = ["fastembed>=0.4"]
-dev = ["pytest>=8", "pytest-asyncio>=0.24", "anyio>=4", "aiohttp>=3.10", "uvloop>=0.20; sys_platform != 'win32'"]
+bench = ["aiohttp>=3.10", "uvloop>=0.20; sys_platform != 'win32'"]
+dev = [
+  "llm-inference-gateway[bench]",
+  "pytest>=8",
+  "pytest-asyncio>=0.24",
+  "pytest-cov>=5",
+  "anyio>=4",
+  "ruff>=0.8",
+  "mypy>=1.13",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]

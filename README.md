@@ -60,9 +60,8 @@ Scale-out (embedding service, multi-instance, calibration, k8s):
 docker run -d --name gw-redis -p 127.0.0.1:6379:6379 redis:7-alpine
 # or: make redis  (uses 6390 so it does not fight an existing Redis)
 
-# 2. Python
-python -m venv .venv && source .venv/bin/activate
-pip install -e '.[embeddings,dev]'
+# 2. Python (locked deps via uv; `pip install -e '.[embeddings,dev]'` also works)
+uv sync --extra embeddings --extra dev && source .venv/bin/activate
 
 # 3. Backends — either real Ollama or the chaos mock
 ollama pull qwen2.5:0.5b

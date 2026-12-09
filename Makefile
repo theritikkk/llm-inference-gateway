@@ -1,7 +1,8 @@
-.PHONY: help install test lint stack stack-down bench sweep demo clean redis mocks gateway embedder embed-bench multi calibrate k8s-apply aws-up aws-deploy aws-down
+.PHONY: help install lock test lint stack stack-down bench sweep demo clean redis mocks gateway embedder embed-bench multi calibrate k8s-apply aws-up aws-deploy aws-down
 
 help:
-	@echo "make install     - pip install -e '.[embeddings,dev]'"
+	@echo "make install     - uv sync --extra embeddings --extra dev (locked)"
+	@echo "make lock        - refresh uv.lock after editing pyproject.toml"
 	@echo "make test        - pytest"
 	@echo "make lint        - ruff check"
 	@echo "make redis       - start redis on 6390 (if not running)"
@@ -19,7 +20,10 @@ help:
 	@echo "make k8s-apply   - kubectl apply -k deploy/k8s"
 
 install:
-	pip install -e '.[embeddings,dev]'
+	uv sync --frozen --extra embeddings --extra dev
+
+lock:
+	uv lock
 
 test:
 	PYTHONPATH=src:. pytest -q
