@@ -161,7 +161,7 @@ class Settings:
     # "semantic" uses exact/alias then embedding search. "exact" is the
     # control arm: exact and alias only, no embedding lookup.
     cache_mode: str = "semantic"
-    cache_threshold: float = 0.92
+    cache_threshold: float = 0.84
     cache_ambiguity_margin: float = 0.0
     cache_ttl_s: int = 3600
     cache_max_entries: int = 2000
@@ -175,7 +175,7 @@ class Settings:
     # Hard budget for cache lookup (embedding + vector search). If the embedder
     # is slower than this, skip the lookup and go upstream: a slow cache must
     # not make a cold start worse than no cache at all.
-    cache_lookup_budget_ms: float = 100.0
+    cache_lookup_budget_ms: float = 500.0
     # Aliases are pointers to a semantic hit. A wrong hit that becomes an alias
     # turns a one-time error into a permanent one, so they expire sooner than
     # the entries they point at and can be deleted explicitly.
@@ -288,7 +288,7 @@ class Settings:
             redis_cache_url=_env("GATEWAY_REDIS_CACHE_URL", "") or "",
             cache_enabled=_env_bool("GATEWAY_CACHE_ENABLED", True),
             cache_mode=_env("GATEWAY_CACHE_MODE", "semantic") or "semantic",
-            cache_threshold=_env_float("GATEWAY_CACHE_THRESHOLD", 0.92),
+            cache_threshold=_env_float("GATEWAY_CACHE_THRESHOLD", 0.84),
             cache_ambiguity_margin=_env_float("GATEWAY_CACHE_MARGIN", 0.0),
             cache_ttl_s=_env_int("GATEWAY_CACHE_TTL_S", 3600),
             cache_max_entries=_env_int("GATEWAY_CACHE_MAX_ENTRIES", 2000),
@@ -299,7 +299,7 @@ class Settings:
             cache_min_chars=_env_int("GATEWAY_CACHE_MIN_CHARS", 8),
             cache_max_chars=_env_int("GATEWAY_CACHE_MAX_CHARS", 32_000),
             cache_replay_chunk_chars=_env_int("GATEWAY_CACHE_REPLAY_CHUNK_CHARS", 32),
-            cache_lookup_budget_ms=_env_float("GATEWAY_CACHE_LOOKUP_BUDGET_MS", 100.0),
+            cache_lookup_budget_ms=_env_float("GATEWAY_CACHE_LOOKUP_BUDGET_MS", 500.0),
             cache_alias_ttl_s=_env_int("GATEWAY_CACHE_ALIAS_TTL_S", 900),
             cache_flush_drain_timeout_s=_env_float(
                 "GATEWAY_CACHE_FLUSH_DRAIN_TIMEOUT_S", 30.0

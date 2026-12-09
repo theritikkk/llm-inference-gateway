@@ -128,7 +128,7 @@ What this establishes:
   wrong answer.
 - The pre-fix repeat-share numbers (`43–54%` unseen-paraphrase hit) mixed first
   occurrences with later repeats and lacked a fenced flush; they are withdrawn
-  and quarantined under `bench/results/eks/invalid_run_2026-11-22/`.
+  and kept out of the repository (gitignored `bench/results/archive/`).
 
 ---
 
@@ -155,7 +155,7 @@ upstream first token.
 The budget bounds **only the embedding step**. Exact and alias lookups are never
 bounded, and a skipped lookup is stored from a bounded background queue. Each
 point ran at 20% repeat share (800 requests, 25 concurrent) after patching the
-`gateway-config` ConfigMap, rolling out `deploy/gateway`, and verifying `/admin/config`
+`gateway-config` ConfigMap, rolling out the gateway Deployment (`kubectl rollout restart deployment/gateway`), and verifying `/admin/config`
 before rollout, after rollout, and after the run (`entries_after_flush = 0`,
 `entries_at_start = 40`, `writers_at_start = 0`):
 
@@ -181,8 +181,8 @@ The 500 ms point is also an independent replicate of the 20% semantic arm in
 section 3: it scored `86.9%` with `40` skips versus `82.8%` with `83` skips in
 the one-pass share sweep. That spread is real burst sensitivity, so single-pass
 rows are quoted to roughly ±4 points. The pre-fix 250/500/1000 ms artifacts that
-all recorded a live budget of 500 ms are quarantined under
-`bench/results/eks/invalid_budget_2026-11-22/` and excluded.
+all recorded a live budget of 500 ms are excluded and kept out of the
+repository (gitignored `bench/results/archive/`).
 
 ---
 

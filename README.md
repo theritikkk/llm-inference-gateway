@@ -214,8 +214,9 @@ and [`docs/RESULTS.md`](docs/RESULTS.md).
   end-to-end **7.5% → 28.3% → 40.8%**, wall **13.38 → 8.97 → 8.76 s**.
 - The laptop table above and calibration numbers live independently and do not
   depend on the EKS flush path. The earlier 2026-11-22 repeat-share (`43–54%`)
-  and 500 ms-stale budget artifacts are withdrawn and quarantined under
-  `bench/results/eks/invalid_*`.
+  and 500 ms-stale budget artifacts are withdrawn. They are kept out of the
+  repository (under the gitignored `bench/results/archive/`) and are not used
+  for any number here.
 
 Read the rows honestly:
 
