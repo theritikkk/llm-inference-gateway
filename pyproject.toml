@@ -18,6 +18,8 @@ dependencies = [
 [project.optional-dependencies]
 embeddings = ["fastembed>=0.4"]
 bench = ["aiohttp>=3.10", "uvloop>=0.20; sys_platform != 'win32'"]
+# Research-grade evaluation (bench/paper): statistics and public datasets.
+paper = ["scipy>=1.13", "datasets>=3.0"]
 dev = [
   "llm-inference-gateway[bench]",
   "pytest>=8",

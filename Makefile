@@ -1,7 +1,7 @@
 .PHONY: help install lock test lint stack stack-down bench sweep demo smoke clean redis mocks gateway embedder embed-bench multi calibrate real-bench k8s-apply aws-up aws-deploy aws-down
 
 help:
-	@echo "make install     - uv sync --extra embeddings --extra dev (locked)"
+	@echo "make install     - uv sync --extra embeddings --extra dev --extra paper (locked)"
 	@echo "make lock        - refresh uv.lock after editing pyproject.toml"
 	@echo "make test        - pytest"
 	@echo "make lint        - ruff check"
@@ -22,7 +22,7 @@ help:
 	@echo "make real-bench  - benchmark against local Ollama (OLLAMA_MODEL=gemma3:4b)"
 
 install:
-	uv sync --frozen --extra embeddings --extra dev
+	uv sync --frozen --extra embeddings --extra dev --extra paper
 
 lock:
 	uv lock
