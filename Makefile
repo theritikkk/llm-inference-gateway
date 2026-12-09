@@ -1,4 +1,4 @@
-.PHONY: help install lock test lint stack stack-down bench sweep demo clean redis mocks gateway embedder embed-bench multi calibrate k8s-apply aws-up aws-deploy aws-down
+.PHONY: help install lock test lint stack stack-down bench sweep demo clean redis mocks gateway embedder embed-bench multi calibrate real-bench k8s-apply aws-up aws-deploy aws-down
 
 help:
 	@echo "make install     - uv sync --extra embeddings --extra dev (locked)"
@@ -18,6 +18,7 @@ help:
 	@echo "make multi       - 2-instance coordination test"
 	@echo "make calibrate   - AUROC / reliability / recommended threshold"
 	@echo "make k8s-apply   - kubectl apply -k deploy/k8s"
+	@echo "make real-bench  - benchmark against local Ollama (OLLAMA_MODEL=gemma3:4b)"
 
 install:
 	uv sync --frozen --extra embeddings --extra dev
@@ -98,6 +99,9 @@ multi:
 
 calibrate:
 	PYTHONPATH=src:. .venv/bin/python bench/evaluate_cache.py
+
+real-bench:
+	bash scripts/real_bench.sh
 
 k8s-apply:
 	kubectl apply -k deploy/k8s
