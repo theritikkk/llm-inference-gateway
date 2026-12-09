@@ -1,4 +1,4 @@
-.PHONY: help install lock test lint stack stack-down bench sweep demo smoke paper-cache-safety paper-fuzz paper-mutation paper-zipf clean redis mocks gateway embedder embed-bench multi calibrate real-bench k8s-apply aws-up aws-deploy aws-down
+.PHONY: help install lock test lint stack stack-down bench sweep demo smoke paper-cache-safety paper-fuzz paper-mutation paper-zipf paper-faults clean redis mocks gateway embedder embed-bench multi calibrate real-bench k8s-apply aws-up aws-deploy aws-down
 
 help:
 	@echo "make install     - uv sync --extra embeddings --extra dev --extra paper (locked)"
@@ -18,6 +18,7 @@ help:
 	@echo "make paper-fuzz  - schemathesis fuzzing of the API (in-process fakes)"
 	@echo "make paper-mutation - mutmut on the cache and router"
 	@echo "make paper-zipf  - k6 Zipf traffic vs skew (mock calibrated to gemma3:4b)"
+	@echo "make paper-faults - toxiproxy fault injection vs the failure contract"
 	@echo "make embedder    - embedding service on 8100"
 	@echo "make embed-bench - independent embedding latency/throughput"
 	@echo "make multi       - 2-instance coordination test"
@@ -102,6 +103,9 @@ paper-mutation:
 
 paper-zipf:
 	bash scripts/paper_zipf.sh
+
+paper-faults:
+	bash scripts/paper_faults.sh
 
 clean:
 	rm -rf .pytest_cache .ruff_cache **/__pycache__
