@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hmac
+import ipaddress
 from dataclasses import dataclass
 
 from fastapi import Request
@@ -98,3 +99,44 @@ async def require_admin(request: Request) -> None:
         return
 
     raise GatewayError(403, "admin token required", code="forbidden", type="permission_error")
+
+
+def _in_networks(host: str, networks: list[str]) -> bool:
+    try:
+        addr = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    for net in networks:
+        try:
+            if addr in ipaddress.ip_network(net, strict=False):
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def client_ip(request: Request, trusted_proxies: list[str]) -> str:
+    """The caller's IP, honouring X-Forwarded-For only from trusted proxies.
+
+    Without a trusted proxy the header is attacker-controlled, so it is
+    ignored. Behind trusted proxies the chain is walked right to left and the
+    first hop that is not itself a trusted proxy is the client; the leftmost
+    entry is never taken on faith.
+    """
+    peer = request.client.host if request.client else "unknown"
+    if not trusted_proxies or not _in_networks(peer, trusted_proxies):
+        return peer
+    chain = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
+    for hop in reversed(chain):
+        if not _in_networks(hop, trusted_proxies):
+            return hop
+    return chain[0] if chain else peer
+
+
+def request_is_https(request: Request, trusted_proxies: list[str]) -> bool:
+    if request.url.scheme == "https":
+        return True
+    peer = request.client.host if request.client else ""
+    return _in_networks(peer, trusted_proxies) and (
+        request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower() == "https"
+    )

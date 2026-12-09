@@ -78,9 +78,14 @@ class LoginThrottle:
             q.popleft()
 
     def allowed(self, ip: str) -> bool:
-        now = time.time()
-        q = self._attempts.setdefault(ip, deque())
-        self._trim(q, now)
+        q = self._attempts.get(ip)
+        if q is None:
+            return True
+        self._trim(q, time.time())
+        if not q:
+            # Drop idle IPs so the map cannot grow without bound.
+            del self._attempts[ip]
+            return True
         return len(q) < self.limit
 
     def record(self, ip: str) -> None:

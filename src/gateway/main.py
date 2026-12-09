@@ -14,7 +14,13 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel
 from starlette.responses import RedirectResponse, StreamingResponse
 
-from .auth import TenantContext, require_admin, tenant_from_request
+from .auth import (
+    TenantContext,
+    client_ip,
+    request_is_https,
+    require_admin,
+    tenant_from_request,
+)
 from .cache import (
     CacheWriter,
     EmbeddingBatcher,
@@ -541,9 +547,7 @@ def create_app(
         The cookie never contains the admin token. Attempts are throttled per
         client IP, and the cookie is Secure when the request arrived over HTTPS.
         """
-        ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
-            request.client.host if request.client else "unknown"
-        )
+        ip = client_ip(request, settings.trusted_proxies)
         throttle: LoginThrottle = request.app.state.login_throttle
         if not throttle.allowed(ip):
             retry = throttle.retry_after(ip)
@@ -566,9 +570,7 @@ def create_app(
 
         sid = await request.app.state.sessions.create()
         response = JSONResponse({"ok": True})
-        secure = request.url.scheme == "https" or request.headers.get(
-            "x-forwarded-proto", ""
-        ) == "https"
+        secure = request_is_https(request, settings.trusted_proxies)
         response.set_cookie(
             "gw_admin",
             sid,

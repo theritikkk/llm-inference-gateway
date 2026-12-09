@@ -151,6 +151,10 @@ class Settings:
 
     admin_token: str = "dev-admin-token"
     allow_anonymous: bool = False
+    # Proxies (IPs or CIDRs) whose X-Forwarded-For / X-Forwarded-Proto headers
+    # are trusted. Empty means the headers are ignored and the socket peer is
+    # the client, so a caller cannot pick its own IP for the login throttle.
+    trusted_proxies: list[str] = field(default_factory=list)
 
     redis_url: str = "redis://127.0.0.1:6379/0"
     # Optional separate instance for cache entries. Cache keys are evictable;
@@ -284,6 +288,11 @@ class Settings:
             tenants=tenants,
             admin_token=_env("GATEWAY_ADMIN_TOKEN", "dev-admin-token") or "dev-admin-token",
             allow_anonymous=_env_bool("GATEWAY_ALLOW_ANONYMOUS", False),
+            trusted_proxies=[
+                p.strip()
+                for p in (_env("GATEWAY_TRUSTED_PROXIES", "") or "").split(",")
+                if p.strip()
+            ],
             redis_url=_env("GATEWAY_REDIS_URL", "redis://127.0.0.1:6379/0") or "",
             redis_cache_url=_env("GATEWAY_REDIS_CACHE_URL", "") or "",
             cache_enabled=_env_bool("GATEWAY_CACHE_ENABLED", True),

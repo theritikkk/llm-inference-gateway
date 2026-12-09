@@ -106,6 +106,9 @@ representative frames are cropped and annotated in
 - **The dashboard cookie is a random session id**, not the admin token.
   `POST /admin/login` is throttled per client IP (5 attempts/minute) and sets
   an HttpOnly, SameSite=Strict cookie (Secure when served over HTTPS).
+  `X-Forwarded-For` is ignored unless the socket peer is listed in
+  `GATEWAY_TRUSTED_PROXIES`, so a caller cannot rotate that header to dodge
+  the throttle.
   `POST /admin/logout` revokes the session.
 - **Do not expose `/dashboard` publicly.** It is an internal tool. The EKS test
   restricts its NodePort to a single source IP; do the same or use
