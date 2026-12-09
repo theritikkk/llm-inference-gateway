@@ -1,5 +1,8 @@
 # LLM Inference Gateway
 
+[![CI](https://github.com/theritikkk/llm-inference-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/theritikkk/llm-inference-gateway/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 An OpenAI-compatible streaming gateway in front of two model backends, with a
 measured semantic cache, per-tenant token buckets, circuit breaking, and
 Prometheus metrics. Built to be read, not just demoed: the failure contract,
@@ -401,7 +404,7 @@ bench/
   mock_upstream.py   OpenAI SSE + Ollama NDJSON + chaos
   eks_load.py        EKS suite/share/latency phases, writes JSONL artifacts
   eks_report.py      EKS report built from artifacts only
-tests/               121 tests, no Redis/Ollama required
+tests/               162 tests; Redis-backed ones run when Redis is on 6390 (CI provides it)
 services/embedding/  standalone embedder (own queue, metrics, Dockerfile)
 docs/                RESULTS, DESIGN, BENCHMARK, SCALE, RESUME
 scripts/demo.sh      90-second curl walkthrough

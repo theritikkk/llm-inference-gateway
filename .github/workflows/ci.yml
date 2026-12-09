@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --extra dev
+      - name: ruff check
+        run: uv run ruff check src tests bench services
+      - name: ruff format
+        run: uv run ruff format --check src tests bench services
+      - name: mypy
+        run: uv run mypy
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install redis-server
+        # The Redis store and single-flight tests expect Redis on 6390; the
+        # reconnect test starts its own redis-server on a free port.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq redis-server
+          redis-server --port 6390 --save '' --appendonly no --daemonize yes
+      - run: uv sync --frozen --extra dev
+      - name: pytest
+        run: uv run pytest -q --cov=gateway --cov-report=term-missing:skip-covered
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build gateway image
+        run: docker build -t llm-gateway:ci .
+      - name: Smoke test gateway image
+        run: |
+          docker run -d --name gw -p 8080:8080 \
+            -e GATEWAY_REDIS_URL= -e GATEWAY_EMBEDDING_PROVIDER=hashing llm-gateway:ci
+          for i in $(seq 1 30); do
+            curl -fsS localhost:8080/healthz && exit 0
+            sleep 1
+          done
+          docker logs gw
+          exit 1
+      - name: Build embedding, mock and bench images
+        run: |
+          docker build -f services/embedding/Dockerfile -t llm-embedding:ci .
+          docker build -f Dockerfile.mock -t llm-mock:ci .
+          docker build -f Dockerfile.bench -t llm-bench:ci .
