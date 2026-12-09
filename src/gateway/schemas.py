@@ -69,8 +69,10 @@ class ChatCompletionRequest(BaseModel):
     def _validate(self) -> ChatCompletionRequest:
         if not self.messages:
             raise ValueError("messages must not be empty")
-        if self.n < 1:
-            raise ValueError("n must be >= 1")
+        if self.n != 1:
+            # The pipeline streams, caches and accounts a single choice. Fail
+            # loudly instead of silently returning one choice for n > 1.
+            raise ValueError("only n=1 is supported")
         return self
 
     @property

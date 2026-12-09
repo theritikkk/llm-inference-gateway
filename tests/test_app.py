@@ -300,3 +300,14 @@ async def test_bypass_header_sets_reason_header(app_client):
     assert r.headers["x-gateway-cache"] == "bypass"
     # bypass_header is the reason code the pipeline sets for x-gateway-cache-bypass:1
     assert r.headers.get("x-gateway-cache-reason") == "bypass_header"
+
+
+async def test_n_greater_than_one_is_rejected(app_client):
+    app, client = app_client
+    r = await client.post(
+        "/v1/chat/completions",
+        headers={"authorization": "Bearer sk-test"},
+        json={"model": "local", "n": 3, "messages": [{"role": "user", "content": "hi"}]},
+    )
+    assert r.status_code == 400
+    assert "n=1" in r.json()["error"]["message"]
