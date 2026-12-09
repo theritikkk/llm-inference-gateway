@@ -15,7 +15,13 @@ import unicodedata
 _WS = re.compile(r"\s+")
 _PUNCT = re.compile(r"[^\w\s%+.\-]")
 _NUM = re.compile(r"\d+(?:[.,]\d+)*%?")
-_NEGATIONS = re.compile(r"\b(not|never|no|without|except|cannot|can't|don't|doesn't|isn't|won't)\b")
+# Prompts are normalized before the guards run, and normalize() turns "doesn't"
+# into "doesn t", so contractions are matched with the apostrophe optional.
+_NEGATIONS = re.compile(
+    r"\b(?:not|never|no|nor|without|except|cannot)\b"
+    r"|\b(?:can|don|doesn|didn|isn|aren|wasn|weren|won|wouldn|shouldn|couldn|"
+    r"hasn|haven|hadn|mustn|needn)\s?'?\s?t\b"
+)
 _ANTONYMS = (
     ("enable", "disable"),
     ("increase", "decrease"),
@@ -84,9 +90,11 @@ def guard_reason(query: str, candidate: str) -> str | None:
         return "negation_mismatch"
     for a, b in _ANTONYMS:
         a_re, b_re = re.compile(rf"\b{a}\b"), re.compile(rf"\b{b}\b")
-        if (a_re.search(query) and b_re.search(candidate)) or (
-            b_re.search(query) and a_re.search(candidate)
-        ):
+        q = (bool(a_re.search(query)), bool(b_re.search(query)))
+        c = (bool(a_re.search(candidate)), bool(b_re.search(candidate)))
+        # Reject only when the two sides use the pair differently. A prompt
+        # that mentions both ("enable or disable X") must still match itself.
+        if q != c and ((q[0] and c[1]) or (q[1] and c[0])):
             return "antonym_mismatch"
     return None
 
