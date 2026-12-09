@@ -45,5 +45,7 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+      # The gateway runs with GATEWAY_EMBEDDING_PROVIDER=remote, which fails
+      # startup if the embedding service is still loading its model.
       embedding:
-        condition: service_started
+        condition: service_healthy
