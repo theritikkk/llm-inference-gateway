@@ -51,7 +51,7 @@ export const options = {
     zipf: {
       executor: 'constant-arrival-rate',
       rate: parseInt(__ENV.RATE || '4', 10),
-      timeUnit: '1s',
+      timeUnit: __ENV.TIME_UNIT || '1s',
       duration: __ENV.DURATION || '5m',
       preAllocatedVUs: parseInt(__ENV.VUS || '64', 10),
       maxVUs: parseInt(__ENV.MAX_VUS || '512', 10),
