@@ -84,6 +84,11 @@ class MemoryFlight:
     async def release(self, ticket: FlightTicket) -> None:
         if not self.enabled or not ticket.leader:
             return
+        if ticket.timed_out:
+            # A waiter that gave up proceeds as leader without the lock. The
+            # lock still belongs to the original leader: releasing it here
+            # would let the next waiter in while that leader is still running.
+            return
         lock = self._locks.get(ticket.key)
         if lock and lock.locked():
             lock.release()
