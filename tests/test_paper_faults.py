@@ -59,6 +59,9 @@ def test_ok_and_recovery_time():
     reqs = [r(t_start=10 + i, t_end=11 + i, status=502 if i < 3 else 200) for i in range(10)]
     assert recovery_time(reqs, cleared_at=10, k=5) == 4.0  # first good request ends at 14
     assert recovery_time(reqs[:4], cleared_at=10, k=5) is None
+    # Cache hits (pooled prompts) do not count as recovery.
+    cached = [r(t_start=10 + i, t_end=10.1 + i, pooled=True) for i in range(10)]
+    assert recovery_time(cached + reqs, cleared_at=10, k=5) == 4.0
 
 
 def test_summarize_counts_violations_and_cached_truncations():

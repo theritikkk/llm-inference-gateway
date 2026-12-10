@@ -173,8 +173,15 @@ def ok(r: Req) -> bool:
 
 
 def recovery_time(reqs: list[Req], cleared_at: float, k: int = 5) -> float | None:
-    """Seconds from clearing the fault until the first of k consecutive successes."""
-    after = sorted((r for r in reqs if r.t_start >= cleared_at), key=lambda r: r.t_end)
+    """Seconds from clearing the fault until the first of k consecutive successes.
+
+    Only requests that need an upstream count: pooled prompts can be served
+    from the cache while every backend is still down, which would make
+    recovery look instant.
+    """
+    after = sorted(
+        (r for r in reqs if r.t_start >= cleared_at and not r.pooled), key=lambda r: r.t_end
+    )
     run = 0
     for i, r in enumerate(after):
         run = run + 1 if ok(r) else 0
