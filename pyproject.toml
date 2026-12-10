@@ -60,5 +60,5 @@ warn_unused_ignores = true
 # where a silent logic change serves a wrong answer or a wrong backend.
 source_paths = ["src/gateway/cache/", "src/gateway/router.py"]
 pytest_add_cli_args_test_selection = ["tests/"]
-also_copy = ["src/", "bench/", "config/", "tests/"]
+also_copy = ["src/", "bench/", "config/", "tests/", "services/"]
 pytest_add_cli_args = ["-q", "-p", "no:cacheprovider", "-x"]

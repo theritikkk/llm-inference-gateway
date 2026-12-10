@@ -47,7 +47,7 @@ for s in ${SKEWS:-0.8 1.0 1.2}; do
   mkdir -p "$dir"
   before=$(upstream_total)
   echo "==> s=$s rate=${RATE:-2}/s duration=${DURATION:-5m}"
-  k6 run --quiet -e BASE="http://127.0.0.1:$PORT" -e PROMPTS="$PROMPTS" -e S="$s" \
+  k6 run --quiet -e BASE="http://127.0.0.1:$PORT" -e PROMPTS="$(cd "$(dirname "$PROMPTS")" && pwd)/$(basename "$PROMPTS")" -e S="$s" \
     -e RATE="${RATE:-2}" -e DURATION="${DURATION:-5m}" -e SEED="$SEED" -e RUN_TAG="zipf-$SEED-s$s" \
     -e SUMMARY="$dir/k6_summary.json" --out json="$dir/k6_points.jsonl" bench/paper/k6/zipf.js \
     >"$dir/k6_stdout.txt" 2>&1 || true

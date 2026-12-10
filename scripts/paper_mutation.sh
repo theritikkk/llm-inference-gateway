@@ -13,3 +13,6 @@ PYTHONPATH=src:. .venv/bin/mutmut run --max-children "${JOBS:-6}" 2>&1 | tail -n
 echo "wall_s=$(( $(date +%s)-s ))" >>"$OUT/run_tail.txt"
 .venv/bin/mutmut results --all true >"$OUT/results_all.txt" 2>&1 || true
 PYTHONPATH=src:. .venv/bin/python -m bench.paper.mutation_report "$OUT"
+# A failing baseline (mutmut's clean run) leaves every mutant "not checked":
+# that is a harness failure, not a score.
+PYTHONPATH=src:. .venv/bin/python -c "import json,sys; s=json.load(open('$OUT/summary.json'))['mutation_score']; sys.exit(0 if s is not None else 'no mutation score: baseline test run failed, see $OUT/run_tail.txt')"
