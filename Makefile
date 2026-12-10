@@ -1,4 +1,4 @@
-.PHONY: help install lock test lint stack stack-down bench sweep demo smoke paper-cache-safety paper-fuzz paper-mutation paper-zipf paper-faults paper-kind paper-models paper-verify paper-gptcache paper-lmsys clean redis mocks gateway embedder embed-bench multi calibrate real-bench k8s-apply aws-up aws-deploy aws-down
+.PHONY: help install lock test lint stack stack-down bench sweep demo smoke paper-cache-safety paper-fuzz paper-mutation paper-zipf paper-faults paper-kind paper-models paper-verify paper-gptcache paper-lmsys paper-judge clean redis mocks gateway embedder embed-bench multi calibrate real-bench k8s-apply aws-up aws-deploy aws-down
 
 help:
 	@echo "make install     - uv sync --extra embeddings --extra dev --extra paper (locked)"
@@ -123,6 +123,9 @@ paper-gptcache:
 
 paper-lmsys:
 	bash scripts/paper_lmsys.sh
+
+paper-judge:
+	bash scripts/paper_judge.sh
 
 clean:
 	rm -rf .pytest_cache .ruff_cache **/__pycache__
