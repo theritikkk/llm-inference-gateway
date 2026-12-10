@@ -215,6 +215,47 @@ would raise burst throughput. The service is already separate so it can scale
 independently; the test used two service nodes, and the auxiliary node keeps
 generator and Redis load off them.
 
+## 6b. Real model (gemma3:4b)
+
+The same 160-prompt corpus (40 topic groups, canonical + 3 paraphrases),
+served by a real model instead of the mock: Ollama `gemma3:4b` on an Apple M3
+(Metal, `OLLAMA_NUM_PARALLEL=4`), gateway with Redis on the laptop, 4 concurrent
+clients, `max_tokens` 256, temperature 0, threshold 0.84, bge-small embedder.
+Raw rows: `bench/results/real_model/`. Reproduce with
+`GATEWAY_REDIS_URL=redis://127.0.0.1:6390/0 MAX_TOKENS=256 CONCURRENCY=4 OLLAMA_CONCURRENCY=4 OUT=bench/results/real_model bash scripts/real_bench.sh`.
+
+| phase | hit rate | TTFT p50 | TTFT p95 | e2e p50 | e2e p95 | wall | upstream calls | wrong hits | errors |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| cache_off | 0.0% | 1603 ms | 2763 ms | 19946 ms | 59301 ms | 966.2 s | 160 | 0 | 0 |
+| cold | 25.0% | 1474 ms | 2658 ms | 13167 ms | 51024 ms | 648.9 s | 120 | 5 | 0 |
+| repeat | 96.9% | 8 ms | 23 ms | 12 ms | 33 ms | 69.4 s | 5 | 5 | 0 |
+
+- Repeat traffic: 13.9× less wall time, 160 → 5 upstream calls, hit TTFT p50 8 ms.
+  The 5 remaining calls are the 10 answers that hit `max_tokens` (`finish_reason: length`)
+  in the cold pass, minus those served from a paraphrase that had completed.
+- Cold: 26 of 91 paraphrases were served the right answer from an earlier prompt
+  of the same group.
+
+**Why an earlier 64-token run capped repeat hits at 48.8%.** A first run
+(in-memory store, `max_tokens` 64; `bench/results/real_model/in_memory_64tok/`)
+reached only 48.8% on repeat traffic. At 64 tokens, 103 of 160 answers were cut
+off at the limit. The gateway never caches a truncated answer (by design: a
+cut-off answer replayed to the next user is a wrong answer), so those prompts
+miss every time. At 256 tokens only 10 of 160 were truncated, and the repeat hit
+rate rose to 96.9%. The limit was the token budget, not the cache.
+
+**Wrong-group hits.** A wrong hit is attributed by matching the replayed text to
+the group that produced it, not guessed from similarity. In the 64-token run:
+g09 (`g09-c`, `g09-p2`) was served g11's answers and g14 (`g14-c`, `g14-p3`)
+g13's, at similarities 0.85–0.93 against a 0.84 threshold. In the Redis run:
+`g13-p2` ← g14 (0.903), `g02-c` ← g01 (0.887), `g25-p1` ← g19 (0.867),
+`g23-p1` ← g21 (0.855), `g40-p1` ← g21 (0.843); the same 5 pairs repeat on
+replay, so 5 of 155 repeat hits (3.2%) were wrong. Neighbouring topics
+(g13/g14, g09/g11) sit above the threshold in bge-small space; the numeric,
+negation and antonym guards do not cover them. A higher threshold or a larger
+embedder trades recall for these (see `bench/results/sweep.md`; the PAWS/QQP
+sweep in `docs/PAPER_EVAL.md` measures it on held-out data).
+
 ---
 
 ## 7. Reproduce
