@@ -99,6 +99,18 @@ class CircuitBreaker:
         self._reopen_at = self._clock() + cooldown
         self._set_state(CircuitState.OPEN)
 
+    def on_health_ok(self) -> None:
+        """An active health check passed: let a probe through now.
+
+        Without this, a breaker that backed off while the backend was down
+        (cooldown doubling up to max_cooldown_s) kept rejecting traffic for up
+        to two minutes after the backend had recovered. The failure count is
+        kept: if the probe fails, the next cooldown is still the longer one.
+        """
+        if self._state is CircuitState.OPEN:
+            self._reopen_at = self._clock()
+            self._maybe_half_open()
+
     def snapshot(self) -> dict:
         self._maybe_half_open()
         return {

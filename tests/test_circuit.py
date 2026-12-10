@@ -92,3 +92,24 @@ def test_backoff_grows():
     # open_count should have grown; cooldown capped at 40.
     snap = b.snapshot()
     assert snap["opens"] >= 3
+
+
+def test_health_ok_lets_a_probe_through_an_open_breaker():
+    now = [0.0]
+    b = CircuitBreaker("x", failure_threshold=1, cooldown_s=60, jitter=0, clock=lambda: now[0])
+    b.on_failure(b.acquire())
+    assert b.acquire() is None  # open, 60 s cooldown
+    b.on_health_ok()
+    permit = b.acquire()
+    assert permit == "probe"
+    b.on_failure(permit)  # probe fails: back off further, the count is kept
+    now[0] = 100.0
+    assert b.acquire() is None  # second cooldown is 120 s
+    b.on_health_ok()
+    assert b.acquire() == "probe"
+
+
+def test_health_ok_is_a_no_op_when_closed():
+    b = CircuitBreaker("x", jitter=0)
+    b.on_health_ok()
+    assert b.acquire() == "normal"

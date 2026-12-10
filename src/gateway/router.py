@@ -298,6 +298,8 @@ class Router:
             ok = await rt.adapter.health()
             rt.healthy = ok
             rt.last_health_check = time.time()
+            if ok:
+                rt.breaker.on_health_ok()
             self.metrics.backend_healthy.labels(backend=rt.cfg.name).set(1 if ok else 0)
 
         await asyncio.gather(*(check(rt) for rt in self.runtimes), return_exceptions=True)
