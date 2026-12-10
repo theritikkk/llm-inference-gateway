@@ -20,7 +20,7 @@ if ! curl -fsS "$OLLAMA_URL/api/tags" >/dev/null; then
   echo "Ollama is not reachable at $OLLAMA_URL (run: ollama serve)" >&2
   exit 1
 fi
-if ! curl -fsS "$OLLAMA_URL/api/tags" | grep -q "\"$MODEL\""; then
+if ! grep -q "\"$MODEL\"" < <(curl -fsS "$OLLAMA_URL/api/tags"); then
   echo "model $MODEL is not pulled (run: ollama pull $MODEL)" >&2
   exit 1
 fi
