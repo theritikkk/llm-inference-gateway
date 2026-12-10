@@ -1,0 +1,360 @@
+{
+  "instances": [
+    "http://127.0.0.1:8180",
+    "http://127.0.0.1:8181"
+  ],
+  "redis": "redis://127.0.0.1:6390/0",
+  "cross_instance_cache": {
+    "first_cache": "miss",
+    "second_cache": "hit",
+    "ok": true
+  },
+  "cross_instance_singleflight": {
+    "requests": 24,
+    "hits": 23,
+    "misses": 1,
+    "upstream_started": 1,
+    "ok": true
+  },
+  "global_rate_limit": {
+    "sent": 20,
+    "allowed": 8,
+    "rejected_429": 12,
+    "burst": 8,
+    "ok": true
+  },
+  "stats": {
+    "http://127.0.0.1:8180": {
+      "uptime_s": 0.2,
+      "counters": {
+        "requests": 7,
+        "cache_hits": 7,
+        "prompt_tokens": 63,
+        "completion_tokens": 28
+      },
+      "backends": {
+        "cache": 7
+      },
+      "cost_usd": 0.0,
+      "tokens_per_sec": 122.6,
+      "cache": {
+        "hits": 7,
+        "misses": 0,
+        "errors": 0,
+        "bypass": 0,
+        "stores": 0,
+        "lookups": 7,
+        "hit_rate": 1.0
+      },
+      "ttft_ms": {
+        "hit": {
+          "p50": 217.7,
+          "p95": 218.1,
+          "p99": 218.1,
+          "n": 7
+        }
+      },
+      "ttft_all_ms": {
+        "p50": 217.7,
+        "p95": 218.1,
+        "n": 7
+      },
+      "singleflight": {
+        "coalesced": 7
+      },
+      "recent": [
+        {
+          "request_id": "bench-rl-1796868266802995000",
+          "tenant": "multi",
+          "model": "local",
+          "cache": "hit",
+          "backend": "cache",
+          "ttft_ms": 217.95,
+          "total_ms": 219.69,
+          "prompt_tokens": 9,
+          "completion_tokens": 4,
+          "status": 200,
+          "error": null,
+          "similarity": null,
+          "ts": 1796868267.025
+        },
+        {
+          "request_id": "bench-rl-1796868266802001000",
+          "tenant": "multi",
+          "model": "local",
+          "cache": "hit",
+          "backend": "cache",
+          "ttft_ms": 218.14,
+          "total_ms": 220.05,
+          "prompt_tokens": 9,
+          "completion_tokens": 4,
+          "status": 200,
+          "error": null,
+          "similarity": null,
+          "ts": 1796868267.025
+        },
+        {
+          "request_id": "bench-rl-1796868266802362000",
+          "tenant": "multi",
+          "model": "local",
+          "cache": "hit",
+          "backend": "cache",
+          "ttft_ms": 217.85,
+          "total_ms": 219.94,
+          "prompt_tokens": 9,
+          "completion_tokens": 4,
+          "status": 200,
+          "error": null,
+          "similarity": null,
+          "ts": 1796868267.025
+        },
+        {
+          "request_id": "bench-rl-1796868266802827000",
+          "tenant": "multi",
+          "model": "local",
+          "cache": "hit",
+          "backend": "cache",
+          "ttft_ms": 217.37,
+          "total_ms": 219.64,
+          "prompt_tokens": 9,
+          "completion_tokens": 4,
+          "status": 200,
+          "error": null,
+          "similarity": null,
+          "ts": 1796868267.025
+        },
+        {
+          "request_id": "bench-rl-1796868266801665000",
+          "tenant": "multi",
+          "model": "local",
+          "cache": "hit",
+          "backend": "cache",
+          "ttft_ms": 217.7,
+          "total_ms": 220.03,
+          "prompt_tokens": 9,
+          "completion_tokens": 4,
+          "status": 200,
+          "error": null,
+          "similarity": null,
+          "ts": 1796868267.025
+        },
+        {
+          "request_id": "bench-rl-1796868266803148000",
+          "tenant": "multi",
+          "model": "local",
+          "cache": "hit",
+          "backend": "cache",
+          "ttft_ms": 216.78,
+          "total_ms": 219.31,
+          "prompt_tokens": 9,
+          "completion_tokens": 4,
+          "status": 200,
+          "error": null,
+          "similarity": null,
+          "ts": 1796868267.025
+        },
+        {
+          "request_id": "bench-rl-1796868266802539000",
+          "tenant": "multi",
+          "model": "local",
+          "cache": "hit",
+          "backend": "cache",
+          "ttft_ms": 192.03,
+          "total_ms": 192.76,
+          "prompt_tokens": 9,
+          "completion_tokens": 4,
+          "status": 200,
+          "error": null,
+          "similarity": null,
+          "ts": 1796868266.998
+        }
+      ],
+      "backends_runtime": {
+        "local-sim": {
+          "kind": "ollama",
+          "models": {
+            "local": "mock-local",
+            "*": "mock-local"
+          },
+          "healthy": true,
+          "circuit": {
+            "name": "local-sim",
+            "state": "closed",
+            "consecutive_failures": 0,
+            "opens": 0,
+            "reopen_in_s": 0.0
+          },
+          "inflight": 0,
+          "max_concurrency": 64,
+          "stats": {
+            "success": 2
+          }
+        },
+        "hosted-sim": {
+          "kind": "openai",
+          "models": {
+            "local": "mock-hosted",
+            "hosted": "mock-hosted",
+            "*": "mock-hosted"
+          },
+          "healthy": true,
+          "circuit": {
+            "name": "hosted-sim",
+            "state": "closed",
+            "consecutive_failures": 0,
+            "opens": 0,
+            "reopen_in_s": 0.0
+          },
+          "inflight": 0,
+          "max_concurrency": 64,
+          "stats": {}
+        }
+      },
+      "embedder": "fastembed:BAAI/bge-small-en-v1.5:384:v1",
+      "redis": true,
+      "embedding_queue_depth": 0,
+      "cache_config": {
+        "enabled": true,
+        "mode": "semantic",
+        "scope": "tenant",
+        "threshold": 0.84,
+        "ambiguity_margin": 0.0,
+        "singleflight": true,
+        "max_temperature": 0.3,
+        "single_turn_only": true
+      },
+      "cache_store": {
+        "entries": 1,
+        "aliases": 0,
+        "generation": 15,
+        "writer_queue_depth": 0,
+        "writer_pending": 0,
+        "cluster_writer_pending": 0,
+        "writers": {},
+        "stale_writes": 0
+      }
+    },
+    "http://127.0.0.1:8181": {
+      "uptime_s": 0.2,
+      "counters": {
+        "cache_stores": 1,
+        "requests": 1,
+        "cache_misses": 1,
+        "prompt_tokens": 9,
+        "completion_tokens": 4
+      },
+      "backends": {
+        "local-sim": 1
+      },
+      "cost_usd": 0.0,
+      "tokens_per_sec": 17.2,
+      "cache": {
+        "hits": 0,
+        "misses": 1,
+        "errors": 0,
+        "bypass": 0,
+        "stores": 1,
+        "lookups": 1,
+        "hit_rate": 0.0
+      },
+      "ttft_ms": {
+        "miss": {
+          "p50": 123.6,
+          "p95": 123.6,
+          "p99": 123.6,
+          "n": 1
+        }
+      },
+      "ttft_all_ms": {
+        "p50": 123.6,
+        "p95": 123.6,
+        "n": 1
+      },
+      "singleflight": {
+        "leader": 1
+      },
+      "recent": [
+        {
+          "request_id": "bench-rl-1796868266801890000",
+          "tenant": "multi",
+          "model": "local",
+          "cache": "miss",
+          "backend": "local-sim",
+          "ttft_ms": 123.63,
+          "total_ms": 191.94,
+          "prompt_tokens": 9,
+          "completion_tokens": 4,
+          "status": 200,
+          "error": null,
+          "similarity": null,
+          "ts": 1796868266.997
+        }
+      ],
+      "backends_runtime": {
+        "local-sim": {
+          "kind": "ollama",
+          "models": {
+            "local": "mock-local",
+            "*": "mock-local"
+          },
+          "healthy": true,
+          "circuit": {
+            "name": "local-sim",
+            "state": "closed",
+            "consecutive_failures": 0,
+            "opens": 0,
+            "reopen_in_s": 0.0
+          },
+          "inflight": 0,
+          "max_concurrency": 64,
+          "stats": {
+            "success": 1
+          }
+        },
+        "hosted-sim": {
+          "kind": "openai",
+          "models": {
+            "local": "mock-hosted",
+            "hosted": "mock-hosted",
+            "*": "mock-hosted"
+          },
+          "healthy": true,
+          "circuit": {
+            "name": "hosted-sim",
+            "state": "closed",
+            "consecutive_failures": 0,
+            "opens": 0,
+            "reopen_in_s": 0.0
+          },
+          "inflight": 0,
+          "max_concurrency": 64,
+          "stats": {}
+        }
+      },
+      "embedder": "fastembed:BAAI/bge-small-en-v1.5:384:v1",
+      "redis": true,
+      "embedding_queue_depth": 0,
+      "cache_config": {
+        "enabled": true,
+        "mode": "semantic",
+        "scope": "tenant",
+        "threshold": 0.84,
+        "ambiguity_margin": 0.0,
+        "singleflight": true,
+        "max_temperature": 0.3,
+        "single_turn_only": true
+      },
+      "cache_store": {
+        "entries": 1,
+        "aliases": 0,
+        "generation": 15,
+        "writer_queue_depth": 0,
+        "writer_pending": 0,
+        "cluster_writer_pending": 0,
+        "writers": {},
+        "stale_writes": 0
+      }
+    }
+  },
+  "all_ok": true
+}

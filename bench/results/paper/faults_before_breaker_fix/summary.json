@@ -1,0 +1,467 @@
+{
+  "violations_total": {
+    "C4_503_with_backend_available": 1694
+  },
+  "scenarios": {
+    "baseline": {
+      "requests": 460,
+      "fault": {
+        "requests": 231,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9836423311284778,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 231
+        },
+        "error_events": 0,
+        "hits": 111
+      },
+      "recover": {
+        "requests": 229,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9835018263493515,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 229
+        },
+        "error_events": 0,
+        "hits": 110
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 0.10049987499951385,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "redis_down": {
+      "requests": 352,
+      "fault": {
+        "requests": 121,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9692293020525218,
+          1.0
+        ],
+        "status": {
+          "200": 121
+        },
+        "error_events": 0,
+        "hits": 1
+      },
+      "recover": {
+        "requests": 231,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9836423311284778,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 231
+        },
+        "error_events": 0,
+        "hits": 111
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 0.03359570799875655,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "redis_latency_200ms": {
+      "requests": 298,
+      "fault": {
+        "requests": 87,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9577124930558795,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 87
+        },
+        "error_events": 0,
+        "hits": 46
+      },
+      "recover": {
+        "requests": 211,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9821195646232311,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 211
+        },
+        "error_events": 0,
+        "hits": 94
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 0.08892558300067321,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "redis_latency_1s": {
+      "requests": 302,
+      "fault": {
+        "requests": 41,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9143324298155681,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 41
+        },
+        "error_events": 0,
+        "hits": 1
+      },
+      "recover": {
+        "requests": 261,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9854952512427636,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 261
+        },
+        "error_events": 0,
+        "hits": 145
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 0.7930369999994582,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "redis_latency_5s": {
+      "requests": 256,
+      "fault": {
+        "requests": 43,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9179901967742088,
+          1.0
+        ],
+        "status": {
+          "200": 43
+        },
+        "error_events": 0,
+        "hits": 3
+      },
+      "recover": {
+        "requests": 213,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9822844817518471,
+          1.0
+        ],
+        "status": {
+          "200": 213
+        },
+        "error_events": 0,
+        "hits": 97
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 0.7917788750019099,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "redis_reset": {
+      "requests": 339,
+      "fault": {
+        "requests": 121,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9692293020525218,
+          1.0
+        ],
+        "status": {
+          "200": 121
+        },
+        "error_events": 0,
+        "hits": 0
+      },
+      "recover": {
+        "requests": 218,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9826837650585456,
+          1.0
+        ],
+        "status": {
+          "200": 218
+        },
+        "error_events": 0,
+        "hits": 99
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 0.2285355839994736,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "embedder_slow_1s": {
+      "requests": 502,
+      "fault": {
+        "requests": 249,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9848068475849985,
+          1.0
+        ],
+        "status": {
+          "200": 249
+        },
+        "error_events": 0,
+        "hits": 130
+      },
+      "recover": {
+        "requests": 253,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9850434628492905,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 253
+        },
+        "error_events": 0,
+        "hits": 135
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 0.09954662499876576,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "upstream_5xx_burst": {
+      "requests": 469,
+      "fault": {
+        "requests": 226,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9832864843427096,
+          1.0
+        ],
+        "status": {
+          "200": 226
+        },
+        "error_events": 0,
+        "hits": 105
+      },
+      "recover": {
+        "requests": 243,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9844375461113904,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 243
+        },
+        "error_events": 0,
+        "hits": 125
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 0.9910847920000379,
+      "notes": "local 5xx; hosted healthy",
+      "truncation_checks": []
+    },
+    "upstream_stall_midstream": {
+      "requests": 468,
+      "fault": {
+        "requests": 247,
+        "availability": 0.9959514170040485,
+        "availability_ci": [
+          0.9774275786171014,
+          0.9992849678329265
+        ],
+        "status": {
+          "200": 247
+        },
+        "error_events": 1,
+        "hits": 126
+      },
+      "recover": {
+        "requests": 221,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9829148109924085,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 221
+        },
+        "error_events": 0,
+        "hits": 101
+      },
+      "violations": {},
+      "truncation_rechecks": 1,
+      "recovery_s": 0.10395729200172354,
+      "notes": "",
+      "truncation_checks": [
+        {
+          "prompt": "In one paragraph, explain copy-on-write. (case 60789fc477)",
+          "truncated_len": 44,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        }
+      ]
+    },
+    "upstream_truncate_midstream": {
+      "requests": 431,
+      "fault": {
+        "requests": 218,
+        "availability": 0.9954128440366973,
+        "availability_ci": [
+          0.9744785227973658,
+          0.9991897948753212
+        ],
+        "status": {
+          "200": 218
+        },
+        "error_events": 1,
+        "hits": 97
+      },
+      "recover": {
+        "requests": 213,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9822844817518471,
+          1.0
+        ],
+        "status": {
+          "200": 213
+        },
+        "error_events": 0,
+        "hits": 93
+      },
+      "violations": {},
+      "truncation_rechecks": 1,
+      "recovery_s": 0.2386674170011247,
+      "notes": "",
+      "truncation_checks": [
+        {
+          "prompt": "In one paragraph, explain circuit breakers. (case 8a1650dcff)",
+          "truncated_len": 37,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        }
+      ]
+    },
+    "upstream_conn_reset": {
+      "requests": 462,
+      "fault": {
+        "requests": 251,
+        "availability": 1.0,
+        "availability_ci": [
+          0.984926083697406,
+          1.0
+        ],
+        "status": {
+          "200": 251
+        },
+        "error_events": 0,
+        "hits": 130
+      },
+      "recover": {
+        "requests": 211,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9821195646232311,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 211
+        },
+        "error_events": 0,
+        "hits": 92
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 0.020876916001725476,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "upstream_net_truncate": {
+      "requests": 465,
+      "fault": {
+        "requests": 215,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9824463845132672,
+          1.0
+        ],
+        "status": {
+          "200": 215
+        },
+        "error_events": 0,
+        "hits": 93
+      },
+      "recover": {
+        "requests": 250,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9848667005045553,
+          0.9999999999999998
+        ],
+        "status": {
+          "200": 250
+        },
+        "error_events": 0,
+        "hits": 125
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 0.08771712499947171,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "all_backends_down": {
+      "requests": 6658,
+      "fault": {
+        "requests": 3386,
+        "availability": 0.4991139988186651,
+        "availability_ci": [
+          0.48228331297716814,
+          0.5159466927405365
+        ],
+        "status": {
+          "200": 1690,
+          "503": 1696
+        },
+        "error_events": 0,
+        "hits": 1690
+      },
+      "recover": {
+        "requests": 3272,
+        "availability": 0.48227383863080686,
+        "availability_ci": [
+          0.4651832909388608,
+          0.4994059599579882
+        ],
+        "status": {
+          "200": 1578,
+          "503": 1694
+        },
+        "error_events": 0,
+        "hits": 1578
+      },
+      "violations": {
+        "C4_503_with_backend_available": 1694
+      },
+      "truncation_rechecks": 0,
+      "recovery_s": 0.22177400000146008,
+      "notes": "",
+      "truncation_checks": []
+    }
+  }
+}

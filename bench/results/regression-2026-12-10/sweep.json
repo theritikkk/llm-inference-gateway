@@ -1,0 +1,1160 @@
+{
+  "corpus": {
+    "groups": 40,
+    "prompts": 160,
+    "canonical_entries": 40,
+    "embedder": "fastembed:BAAI/bge-small-en-v1.5:384:v1"
+  },
+  "recommended_threshold": 0.91,
+  "recommended": {
+    "threshold": 0.91,
+    "correct_hits": 47,
+    "wrong_hits": 0,
+    "misses": 113,
+    "guard_blocked_misses": 0,
+    "hit_rate": 0.2938,
+    "paraphrase_recall": 0.0583,
+    "false_positive_rate": 0.0,
+    "precision": 1.0,
+    "upstream_calls_saved": 47,
+    "wrong_examples": []
+  },
+  "thresholds": [
+    {
+      "threshold": 0.8,
+      "correct_hits": 116,
+      "wrong_hits": 2,
+      "misses": 42,
+      "guard_blocked_misses": 1,
+      "hit_rate": 0.725,
+      "paraphrase_recall": 0.6333,
+      "false_positive_rate": 0.0125,
+      "precision": 0.9831,
+      "upstream_calls_saved": 116,
+      "wrong_examples": [
+        {
+          "query": "g13-p2",
+          "query_group": "g13",
+          "matched_group": "g14",
+          "similarity": 0.9025,
+          "query_prompt": "Why is a semantic cache different from an exact-match response cache?"
+        },
+        {
+          "query": "g40-p1",
+          "query_group": "g40",
+          "matched_group": "g21",
+          "similarity": 0.8355,
+          "query_prompt": "Explain how keyword search and embeddings complement each other."
+        }
+      ]
+    },
+    {
+      "threshold": 0.81,
+      "correct_hits": 112,
+      "wrong_hits": 2,
+      "misses": 46,
+      "guard_blocked_misses": 1,
+      "hit_rate": 0.7,
+      "paraphrase_recall": 0.6,
+      "false_positive_rate": 0.0125,
+      "precision": 0.9825,
+      "upstream_calls_saved": 112,
+      "wrong_examples": [
+        {
+          "query": "g13-p2",
+          "query_group": "g13",
+          "matched_group": "g14",
+          "similarity": 0.9025,
+          "query_prompt": "Why is a semantic cache different from an exact-match response cache?"
+        },
+        {
+          "query": "g40-p1",
+          "query_group": "g40",
+          "matched_group": "g21",
+          "similarity": 0.8355,
+          "query_prompt": "Explain how keyword search and embeddings complement each other."
+        }
+      ]
+    },
+    {
+      "threshold": 0.82,
+      "correct_hits": 97,
+      "wrong_hits": 2,
+      "misses": 61,
+      "guard_blocked_misses": 1,
+      "hit_rate": 0.6062,
+      "paraphrase_recall": 0.475,
+      "false_positive_rate": 0.0125,
+      "precision": 0.9798,
+      "upstream_calls_saved": 97,
+      "wrong_examples": [
+        {
+          "query": "g13-p2",
+          "query_group": "g13",
+          "matched_group": "g14",
+          "similarity": 0.9025,
+          "query_prompt": "Why is a semantic cache different from an exact-match response cache?"
+        },
+        {
+          "query": "g40-p1",
+          "query_group": "g40",
+          "matched_group": "g21",
+          "similarity": 0.8355,
+          "query_prompt": "Explain how keyword search and embeddings complement each other."
+        }
+      ]
+    },
+    {
+      "threshold": 0.83,
+      "correct_hits": 88,
+      "wrong_hits": 2,
+      "misses": 70,
+      "guard_blocked_misses": 1,
+      "hit_rate": 0.55,
+      "paraphrase_recall": 0.4,
+      "false_positive_rate": 0.0125,
+      "precision": 0.9778,
+      "upstream_calls_saved": 88,
+      "wrong_examples": [
+        {
+          "query": "g13-p2",
+          "query_group": "g13",
+          "matched_group": "g14",
+          "similarity": 0.9025,
+          "query_prompt": "Why is a semantic cache different from an exact-match response cache?"
+        },
+        {
+          "query": "g40-p1",
+          "query_group": "g40",
+          "matched_group": "g21",
+          "similarity": 0.8355,
+          "query_prompt": "Explain how keyword search and embeddings complement each other."
+        }
+      ]
+    },
+    {
+      "threshold": 0.84,
+      "correct_hits": 84,
+      "wrong_hits": 1,
+      "misses": 75,
+      "guard_blocked_misses": 0,
+      "hit_rate": 0.525,
+      "paraphrase_recall": 0.3667,
+      "false_positive_rate": 0.0063,
+      "precision": 0.9882,
+      "upstream_calls_saved": 84,
+      "wrong_examples": [
+        {
+          "query": "g13-p2",
+          "query_group": "g13",
+          "matched_group": "g14",
+          "similarity": 0.9025,
+          "query_prompt": "Why is a semantic cache different from an exact-match response cache?"
+        }
+      ]
+    },
+    {
+      "threshold": 0.85,
+      "correct_hits": 75,
+      "wrong_hits": 1,
+      "misses": 84,
+      "guard_blocked_misses": 0,
+      "hit_rate": 0.4688,
+      "paraphrase_recall": 0.2917,
+      "false_positive_rate": 0.0063,
+      "precision": 0.9868,
+      "upstream_calls_saved": 75,
+      "wrong_examples": [
+        {
+          "query": "g13-p2",
+          "query_group": "g13",
+          "matched_group": "g14",
+          "similarity": 0.9025,
+          "query_prompt": "Why is a semantic cache different from an exact-match response cache?"
+        }
+      ]
+    },
+    {
+      "threshold": 0.86,
+      "correct_hits": 67,
+      "wrong_hits": 1,
+      "misses": 92,
+      "guard_blocked_misses": 0,
+      "hit_rate": 0.4188,
+      "paraphrase_recall": 0.225,
+      "false_positive_rate": 0.0063,
+      "precision": 0.9853,
+      "upstream_calls_saved": 67,
+      "wrong_examples": [
+        {
+          "query": "g13-p2",
+          "query_group": "g13",
+          "matched_group": "g14",
+          "similarity": 0.9025,
+          "query_prompt": "Why is a semantic cache different from an exact-match response cache?"
+        }
+      ]
+    },
+    {
+      "threshold": 0.87,
+      "correct_hits": 62,
+      "wrong_hits": 1,
+      "misses": 97,
+      "guard_blocked_misses": 0,
+      "hit_rate": 0.3875,
+      "paraphrase_recall": 0.1833,
+      "false_positive_rate": 0.0063,
+      "precision": 0.9841,
+      "upstream_calls_saved": 62,
+      "wrong_examples": [
+        {
+          "query": "g13-p2",
+          "query_group": "g13",
+          "matched_group": "g14",
+          "similarity": 0.9025,
+          "query_prompt": "Why is a semantic cache different from an exact-match response cache?"
+        }
+      ]
+    },
+    {
+      "threshold": 0.88,
+      "correct_hits": 53,
+      "wrong_hits": 1,
+      "misses": 106,
+      "guard_blocked_misses": 0,
+      "hit_rate": 0.3312,
+      "paraphrase_recall": 0.1083,
+      "false_positive_rate": 0.0063,
+      "precision": 0.9815,
+      "upstream_calls_saved": 53,
+      "wrong_examples": [
+        {
+          "query": "g13-p2",
+          "query_group": "g13",
+          "matched_group": "g14",
+          "similarity": 0.9025,
+          "query_prompt": "Why is a semantic cache different from an exact-match response cache?"
+        }
+      ]
+    },
+    {
+      "threshold": 0.89,
+      "correct_hits": 52,
+      "wrong_hits": 1,
+      "misses": 107,
+      "guard_blocked_misses": 0,
+      "hit_rate": 0.325,
+      "paraphrase_recall": 0.1,
+      "false_positive_rate": 0.0063,
+      "precision": 0.9811,
+      "upstream_calls_saved": 52,
+      "wrong_examples": [
+        {
+          "query": "g13-p2",
+          "query_group": "g13",
+          "matched_group": "g14",
+          "similarity": 0.9025,
+          "query_prompt": "Why is a semantic cache different from an exact-match response cache?"
+        }
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "correct_hits": 50,
+      "wrong_hits": 1,
+      "misses": 109,
+      "guard_blocked_misses": 0,
+      "hit_rate": 0.3125,
+      "paraphrase_recall": 0.0833,
+      "false_positive_rate": 0.0063,
+      "precision": 0.9804,
+      "upstream_calls_saved": 50,
+      "wrong_examples": [
+        {
+          "query": "g13-p2",
+          "query_group": "g13",
+          "matched_group": "g14",
+          "similarity": 0.9025,
+          "query_prompt": "Why is a semantic cache different from an exact-match response cache?"
+        }
+      ]
+    },
+    {
+      "threshold": 0.91,
+      "correct_hits": 47,
+      "wrong_hits": 0,
+      "misses": 113,
+      "guard_blocked_misses": 0,
+      "hit_rate": 0.2938,
+      "paraphrase_recall": 0.0583,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "upstream_calls_saved": 47,
+      "wrong_examples": []
+    },
+    {
+      "threshold": 0.92,
+      "correct_hits": 46,
+      "wrong_hits": 0,
+      "misses": 114,
+      "guard_blocked_misses": 0,
+      "hit_rate": 0.2875,
+      "paraphrase_recall": 0.05,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "upstream_calls_saved": 46,
+      "wrong_examples": []
+    },
+    {
+      "threshold": 0.93,
+      "correct_hits": 43,
+      "wrong_hits": 0,
+      "misses": 117,
+      "guard_blocked_misses": 0,
+      "hit_rate": 0.2687,
+      "paraphrase_recall": 0.025,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "upstream_calls_saved": 43,
+      "wrong_examples": []
+    },
+    {
+      "threshold": 0.94,
+      "correct_hits": 43,
+      "wrong_hits": 0,
+      "misses": 117,
+      "guard_blocked_misses": 0,
+      "hit_rate": 0.2687,
+      "paraphrase_recall": 0.025,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "upstream_calls_saved": 43,
+      "wrong_examples": []
+    },
+    {
+      "threshold": 0.95,
+      "correct_hits": 42,
+      "wrong_hits": 0,
+      "misses": 118,
+      "guard_blocked_misses": 0,
+      "hit_rate": 0.2625,
+      "paraphrase_recall": 0.0167,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "upstream_calls_saved": 42,
+      "wrong_examples": []
+    },
+    {
+      "threshold": 0.96,
+      "correct_hits": 41,
+      "wrong_hits": 0,
+      "misses": 119,
+      "guard_blocked_misses": 0,
+      "hit_rate": 0.2562,
+      "paraphrase_recall": 0.0083,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "upstream_calls_saved": 41,
+      "wrong_examples": []
+    },
+    {
+      "threshold": 0.97,
+      "correct_hits": 41,
+      "wrong_hits": 0,
+      "misses": 119,
+      "guard_blocked_misses": 0,
+      "hit_rate": 0.2562,
+      "paraphrase_recall": 0.0083,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "upstream_calls_saved": 41,
+      "wrong_examples": []
+    },
+    {
+      "threshold": 0.98,
+      "correct_hits": 40,
+      "wrong_hits": 0,
+      "misses": 120,
+      "guard_blocked_misses": 0,
+      "hit_rate": 0.25,
+      "paraphrase_recall": 0.0,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "upstream_calls_saved": 40,
+      "wrong_examples": []
+    }
+  ],
+  "groups": [
+    {
+      "group": "g01",
+      "topic": "token bucket rate limiting",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.8555,
+        "p50": 0.8768,
+        "max": 0.9073
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g02",
+        "max_similarity": 0.8365
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g02",
+      "topic": "leaky bucket rate limiting",
+      "hard_negative_of": "g01",
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7794,
+        "p50": 0.8404,
+        "max": 0.8504
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g01",
+        "max_similarity": 0.8351
+      },
+      "hard_negative_pair": {
+        "other": "g01",
+        "max_similarity": 0.8351,
+        "min_similarity": 0.7725,
+        "passed_guard": 3,
+        "queries": 3
+      }
+    },
+    {
+      "group": "g03",
+      "topic": "p95 latency",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7067,
+        "p50": 0.7499,
+        "max": 0.8546
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g04",
+        "max_similarity": 0.8301
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g04",
+      "topic": "p99 latency",
+      "hard_negative_of": "g03",
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7398,
+        "p50": 0.793,
+        "max": 0.8431
+      },
+      "own_guard_rejects": 2,
+      "nearest_other": {
+        "group": "g03",
+        "max_similarity": 0.8311
+      },
+      "hard_negative_pair": {
+        "other": "g03",
+        "max_similarity": 0.8311,
+        "min_similarity": 0.691,
+        "passed_guard": 0,
+        "queries": 3
+      }
+    },
+    {
+      "group": "g05",
+      "topic": "HTTP 429",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.8658,
+        "p50": 0.8782,
+        "max": 0.8938
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g14",
+        "max_similarity": 0.7354
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g06",
+      "topic": "HTTP 503",
+      "hard_negative_of": "g05",
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7954,
+        "p50": 0.8583,
+        "max": 0.8776
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g05",
+        "max_similarity": 0.753
+      },
+      "hard_negative_pair": {
+        "other": "g05",
+        "max_similarity": 0.753,
+        "min_similarity": 0.7368,
+        "passed_guard": 0,
+        "queries": 3
+      }
+    },
+    {
+      "group": "g07",
+      "topic": "database index",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7884,
+        "p50": 0.8203,
+        "max": 0.8223
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g08",
+        "max_similarity": 0.7908
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g08",
+      "topic": "covering index",
+      "hard_negative_of": "g07",
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.8112,
+        "p50": 0.8416,
+        "max": 0.8428
+      },
+      "own_guard_rejects": 1,
+      "nearest_other": {
+        "group": "g07",
+        "max_similarity": 0.763
+      },
+      "hard_negative_pair": {
+        "other": "g07",
+        "max_similarity": 0.763,
+        "min_similarity": 0.7177,
+        "passed_guard": 2,
+        "queries": 3
+      }
+    },
+    {
+      "group": "g09",
+      "topic": "Redis persistence: RDB vs AOF",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.8735,
+        "p50": 0.8737,
+        "max": 0.9253
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g11",
+        "max_similarity": 0.8334
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g10",
+      "topic": "Redis replication",
+      "hard_negative_of": "g09",
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.8719,
+        "p50": 0.8828,
+        "max": 0.9285
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g11",
+        "max_similarity": 0.8031
+      },
+      "hard_negative_pair": {
+        "other": "g09",
+        "max_similarity": 0.8014,
+        "min_similarity": 0.7422,
+        "passed_guard": 3,
+        "queries": 3
+      }
+    },
+    {
+      "group": "g11",
+      "topic": "enable Redis persistence",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.9225,
+        "p50": 0.9487,
+        "max": 0.972
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g12",
+        "max_similarity": 0.8742
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g12",
+      "topic": "disable Redis persistence",
+      "hard_negative_of": "g11",
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.8889,
+        "p50": 0.9174,
+        "max": 0.9572
+      },
+      "own_guard_rejects": 1,
+      "nearest_other": {
+        "group": "g11",
+        "max_similarity": 0.894
+      },
+      "hard_negative_pair": {
+        "other": "g11",
+        "max_similarity": 0.894,
+        "min_similarity": 0.8624,
+        "passed_guard": 0,
+        "queries": 3
+      }
+    },
+    {
+      "group": "g13",
+      "topic": "semantic cache",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.8414,
+        "p50": 0.8439,
+        "max": 0.8708
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g14",
+        "max_similarity": 0.9025
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g14",
+      "topic": "exact-match response cache",
+      "hard_negative_of": "g13",
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.8162,
+        "p50": 0.8338,
+        "max": 0.848
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g13",
+        "max_similarity": 0.806
+      },
+      "hard_negative_pair": {
+        "other": "g13",
+        "max_similarity": 0.806,
+        "min_similarity": 0.7391,
+        "passed_guard": 3,
+        "queries": 3
+      }
+    },
+    {
+      "group": "g15",
+      "topic": "circuit breaker",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7228,
+        "p50": 0.7699,
+        "max": 0.827
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g20",
+        "max_similarity": 0.712
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g16",
+      "topic": "retries with backoff",
+      "hard_negative_of": "g15",
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7105,
+        "p50": 0.736,
+        "max": 0.8376
+      },
+      "own_guard_rejects": 1,
+      "nearest_other": {
+        "group": "g15",
+        "max_similarity": 0.7463
+      },
+      "hard_negative_pair": {
+        "other": "g15",
+        "max_similarity": 0.7463,
+        "min_similarity": 0.6158,
+        "passed_guard": 2,
+        "queries": 3
+      }
+    },
+    {
+      "group": "g17",
+      "topic": "server-sent events",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7364,
+        "p50": 0.7491,
+        "max": 0.7656
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g14",
+        "max_similarity": 0.7558
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g18",
+      "topic": "WebSocket streaming",
+      "hard_negative_of": "g17",
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.814,
+        "p50": 0.8156,
+        "max": 0.8254
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g29",
+        "max_similarity": 0.7306
+      },
+      "hard_negative_pair": {
+        "other": "g17",
+        "max_similarity": 0.7021,
+        "min_similarity": 0.6582,
+        "passed_guard": 3,
+        "queries": 3
+      }
+    },
+    {
+      "group": "g19",
+      "topic": "load balancing",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7078,
+        "p50": 0.8103,
+        "max": 0.82
+      },
+      "own_guard_rejects": 1,
+      "nearest_other": {
+        "group": "g02",
+        "max_similarity": 0.7559
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g20",
+      "topic": "per-tenant rate limiting",
+      "hard_negative_of": "g19",
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.8515,
+        "p50": 0.8567,
+        "max": 0.9048
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g01",
+        "max_similarity": 0.7815
+      },
+      "hard_negative_pair": {
+        "other": "g19",
+        "max_similarity": 0.7122,
+        "min_similarity": 0.694,
+        "passed_guard": 3,
+        "queries": 3
+      }
+    },
+    {
+      "group": "g21",
+      "topic": "text embeddings",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.8122,
+        "p50": 0.8445,
+        "max": 0.8604
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g13",
+        "max_similarity": 0.8341
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g22",
+      "topic": "fine-tuning",
+      "hard_negative_of": "g21",
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7263,
+        "p50": 0.7884,
+        "max": 0.7932
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g13",
+        "max_similarity": 0.7259
+      },
+      "hard_negative_pair": {
+        "other": "g21",
+        "max_similarity": 0.6883,
+        "min_similarity": 0.5147,
+        "passed_guard": 3,
+        "queries": 3
+      }
+    },
+    {
+      "group": "g23",
+      "topic": "vector database",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7564,
+        "p50": 0.8003,
+        "max": 0.8281
+      },
+      "own_guard_rejects": 2,
+      "nearest_other": {
+        "group": "g21",
+        "max_similarity": 0.7782
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g24",
+      "topic": "cosine similarity",
+      "hard_negative_of": "g23",
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.811,
+        "p50": 0.8532,
+        "max": 0.8611
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g40",
+        "max_similarity": 0.7114
+      },
+      "hard_negative_pair": {
+        "other": "g23",
+        "max_similarity": 0.6271,
+        "min_similarity": 0.5552,
+        "passed_guard": 0,
+        "queries": 3
+      }
+    },
+    {
+      "group": "g25",
+      "topic": "connection pooling",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.797,
+        "p50": 0.8097,
+        "max": 0.8436
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g03",
+        "max_similarity": 0.7684
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g26",
+      "topic": "backpressure",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.6622,
+        "p50": 0.7776,
+        "max": 0.8187
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g02",
+        "max_similarity": 0.7827
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g27",
+      "topic": "idempotency keys",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.8007,
+        "p50": 0.8664,
+        "max": 0.8714
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g37",
+        "max_similarity": 0.7043
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g28",
+      "topic": "observability",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7186,
+        "p50": 0.8192,
+        "max": 0.8294
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g29",
+        "max_similarity": 0.7702
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g29",
+      "topic": "distributed tracing",
+      "hard_negative_of": "g28",
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7887,
+        "p50": 0.8261,
+        "max": 0.8988
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g19",
+        "max_similarity": 0.7435
+      },
+      "hard_negative_pair": {
+        "other": "g28",
+        "max_similarity": 0.7166,
+        "min_similarity": 0.705,
+        "passed_guard": 3,
+        "queries": 3
+      }
+    },
+    {
+      "group": "g30",
+      "topic": "structured logging",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7545,
+        "p50": 0.7655,
+        "max": 0.8257
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g17",
+        "max_similarity": 0.7413
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g31",
+      "topic": "Kubernetes HPA",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.5411,
+        "p50": 0.595,
+        "max": 0.8773
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g03",
+        "max_similarity": 0.7357
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g32",
+      "topic": "readiness and liveness probes",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.6427,
+        "p50": 0.7938,
+        "max": 0.8332
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g31",
+        "max_similarity": 0.7488
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g33",
+      "topic": "canary deployment",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7682,
+        "p50": 0.8107,
+        "max": 0.83
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g19",
+        "max_similarity": 0.7256
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g34",
+      "topic": "blue-green deployment",
+      "hard_negative_of": "g33",
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7212,
+        "p50": 0.8165,
+        "max": 0.8569
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g02",
+        "max_similarity": 0.7089
+      },
+      "hard_negative_pair": {
+        "other": "g33",
+        "max_similarity": 0.7012,
+        "min_similarity": 0.6567,
+        "passed_guard": 3,
+        "queries": 3
+      }
+    },
+    {
+      "group": "g35",
+      "topic": "JWT authentication",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7081,
+        "p50": 0.8374,
+        "max": 0.8698
+      },
+      "own_guard_rejects": 2,
+      "nearest_other": {
+        "group": "g36",
+        "max_similarity": 0.7308
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g36",
+      "topic": "session cookies",
+      "hard_negative_of": "g35",
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.8003,
+        "p50": 0.8131,
+        "max": 0.8134
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g35",
+        "max_similarity": 0.7945
+      },
+      "hard_negative_pair": {
+        "other": "g35",
+        "max_similarity": 0.7945,
+        "min_similarity": 0.7298,
+        "passed_guard": 0,
+        "queries": 3
+      }
+    },
+    {
+      "group": "g37",
+      "topic": "prompt injection",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.8113,
+        "p50": 0.8172,
+        "max": 0.8411
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g20",
+        "max_similarity": 0.7154
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g38",
+      "topic": "RAG chunking",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7249,
+        "p50": 0.8015,
+        "max": 0.825
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g40",
+        "max_similarity": 0.7648
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g39",
+      "topic": "reranking",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.784,
+        "p50": 0.8163,
+        "max": 0.8396
+      },
+      "own_guard_rejects": 0,
+      "nearest_other": {
+        "group": "g21",
+        "max_similarity": 0.7866
+      },
+      "hard_negative_pair": null
+    },
+    {
+      "group": "g40",
+      "topic": "hybrid search",
+      "hard_negative_of": null,
+      "canonical_self_similarity": 1.0,
+      "paraphrase_similarity": {
+        "min": 0.7399,
+        "p50": 0.8471,
+        "max": 0.9002
+      },
+      "own_guard_rejects": 1,
+      "nearest_other": {
+        "group": "g21",
+        "max_similarity": 0.8355
+      },
+      "hard_negative_pair": null
+    }
+  ],
+  "collision_pairs_at_recommended": []
+}

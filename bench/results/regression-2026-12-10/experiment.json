@@ -1,0 +1,6030 @@
+{
+  "meta": {
+    "timestamp": "2026-12-10T02:03:28+00:00",
+    "machine": "Darwin arm64 / Python 3.11.11",
+    "base_url": "http://127.0.0.1:8088",
+    "concurrency": 50,
+    "max_tokens": 48,
+    "seed": 7,
+    "model": "local",
+    "gateway": {
+      "embedder": "fastembed:BAAI/bge-small-en-v1.5:384:v1",
+      "threshold": 0.84,
+      "margin": 0.0,
+      "singleflight": true,
+      "singleflight_window": 0.03,
+      "cache_scope": "tenant",
+      "cache_max_entries": 2000
+    },
+    "corpus": {
+      "groups": 40,
+      "prompts": 160,
+      "source": "bench/data/corpus.jsonl"
+    },
+    "mock": {
+      "local": {
+        "ttft_ms": 110.0,
+        "ttft_jitter_ms": 25.0,
+        "tokens_per_sec": 70.0,
+        "max_concurrency": 64,
+        "token_count": 48,
+        "http_error_rate": 0.0,
+        "stall_after_tokens": null,
+        "truncate_after_tokens": null,
+        "down": false
+      },
+      "hosted": {
+        "ttft_ms": 180.0,
+        "ttft_jitter_ms": 30.0,
+        "tokens_per_sec": 90.0,
+        "max_concurrency": 64,
+        "token_count": 48,
+        "http_error_rate": 0.0,
+        "stall_after_tokens": null,
+        "truncate_after_tokens": null,
+        "down": false
+      }
+    },
+    "reps": 3
+  },
+  "runs": {
+    "cache_off": {
+      "summary": {
+        "cache_counts": {
+          "bypass": 160
+        },
+        "cache_reason_counts": {
+          "bypass_header": 160
+        },
+        "class_counts": {
+          "first_sight_paraphrase": 160,
+          "prewarmed_exact": 0,
+          "repeat_paraphrase": 0
+        },
+        "classes": {
+          "first_sight_paraphrase": {
+            "attempted_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "budget_skips": 0,
+            "correct_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "ok": 160,
+            "precision": null,
+            "reasons": {
+              "bypass_header": 160
+            },
+            "requests": 160,
+            "semantic_attempts": 0,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 0,
+            "semantic_recall": null,
+            "unattributed_hits": 0,
+            "wrong_hits": 0
+          },
+          "prewarmed_exact": {
+            "attempted_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "budget_skips": 0,
+            "correct_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "ok": 0,
+            "precision": null,
+            "reasons": {},
+            "requests": 0,
+            "semantic_attempts": 0,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 0,
+            "semantic_recall": null,
+            "unattributed_hits": 0,
+            "wrong_hits": 0
+          },
+          "repeat_paraphrase": {
+            "attempted_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "budget_skips": 0,
+            "correct_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "ok": 0,
+            "precision": null,
+            "reasons": {},
+            "requests": 0,
+            "semantic_attempts": 0,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 0,
+            "semantic_recall": null,
+            "unattributed_hits": 0,
+            "wrong_hits": 0
+          }
+        },
+        "connect_retries": 0,
+        "correct_hits": 0,
+        "distinct_wrong_pairs": 0,
+        "errors": 0,
+        "errors_detail": [],
+        "first_sight": {
+          "correct_hits": 0,
+          "distinct_wrong_pairs": 0,
+          "hit_rate": 0.0,
+          "hits": 0,
+          "ok": 120,
+          "precision": null,
+          "requests": 120,
+          "unattributed_hits": 0,
+          "wrong_hits": 0
+        },
+        "gateway_stats": {
+          "cache": {
+            "bypass": 160,
+            "errors": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "lookups": 0,
+            "misses": 0,
+            "stores": 0
+          },
+          "counters": {
+            "cache_bypass": 160,
+            "completion_tokens": 7680,
+            "prompt_tokens": 2675,
+            "requests": 160
+          },
+          "singleflight": {},
+          "ttft_all_ms": {
+            "n": 160,
+            "p50": 145.8,
+            "p95": 182.8
+          },
+          "ttft_ms": {
+            "miss": {
+              "n": 160,
+              "p50": 145.8,
+              "p95": 182.8,
+              "p99": 200.3
+            }
+          }
+        },
+        "gateway_stats_before": {
+          "cache": {
+            "bypass": 0,
+            "errors": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "lookups": 0,
+            "misses": 0,
+            "stores": 0
+          },
+          "counters": {}
+        },
+        "hit_precision": null,
+        "hit_rate": 0.0,
+        "mock_hosted": {
+          "active": 0,
+          "completed": 0,
+          "max_active": 0,
+          "queue_p50_ms": 0.0,
+          "queue_p95_ms": 0.0,
+          "rejected": 0,
+          "started": 0,
+          "tokens": 0
+        },
+        "mock_local": {
+          "active": 0,
+          "completed": 160,
+          "max_active": 50,
+          "queue_p50_ms": 0.15,
+          "queue_p95_ms": 0.99,
+          "rejected": 0,
+          "started": 160,
+          "tokens": 7680
+        },
+        "name": "cache_off",
+        "ok": 160,
+        "paraphrase": {
+          "attempted_hits": 0,
+          "attempted_lookups": 0,
+          "attempted_misses": 0,
+          "attempted_recall": null,
+          "budget_skips": 0,
+          "correct_hits": 0,
+          "distinct_wrong_pairs": 0,
+          "eligible": 0,
+          "exact_alias_hits": 0,
+          "first_sight": {
+            "attempted_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "budget_skips": 0,
+            "correct_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "ok": 120,
+            "precision": null,
+            "reasons": {
+              "bypass_header": 120
+            },
+            "requests": 120,
+            "semantic_attempts": 0,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 0,
+            "semantic_recall": null,
+            "unattributed_hits": 0,
+            "wrong_hits": 0
+          },
+          "hit_rate": null,
+          "hits": 0,
+          "ok": 120,
+          "precision": null,
+          "reasons": {
+            "bypass_header": 120
+          },
+          "repeat": {
+            "attempted_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "budget_skips": 0,
+            "correct_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "ok": 0,
+            "precision": null,
+            "reasons": {},
+            "requests": 0,
+            "semantic_attempts": 0,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 0,
+            "semantic_recall": null,
+            "unattributed_hits": 0,
+            "wrong_hits": 0
+          },
+          "requests": 120,
+          "semantic_attempts": 0,
+          "semantic_disabled_skips": 0,
+          "semantic_hits": 0,
+          "semantic_recall": null,
+          "unattributed_hits": 0,
+          "wrong_hits": 0
+        },
+        "prewarm_keys": [],
+        "repeat": {
+          "correct_hits": 0,
+          "distinct_wrong_pairs": 0,
+          "hit_rate": null,
+          "hits": 0,
+          "ok": 0,
+          "precision": null,
+          "requests": 0,
+          "unattributed_hits": 0,
+          "wrong_hits": 0
+        },
+        "requests": 160,
+        "requests_per_sec": 46.99,
+        "status_counts": {
+          "200": 160
+        },
+        "stream_tokens_per_sec": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "tokens": {
+          "completion": 7680,
+          "prompt": 2675
+        },
+        "total_ms": {
+          "p50": 854.221,
+          "p95": 939.471,
+          "p99": 951.643
+        },
+        "ttft_ms": {
+          "all": {
+            "mean": 158.054,
+            "n": 160,
+            "p50": 160.104,
+            "p95": 206.207,
+            "p99": 215.615
+          },
+          "exact": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          },
+          "hit": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          },
+          "miss": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          },
+          "semantic": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          },
+          "upstream": {
+            "mean": 158.054,
+            "n": 160,
+            "p50": 160.104,
+            "p95": 206.207,
+            "p99": 215.615
+          }
+        },
+        "unattributed_hits": 0,
+        "upstream_calls_client": 160,
+        "upstream_calls_mock": 160,
+        "wall_s": 3.405,
+        "wrong_group_examples": [],
+        "wrong_group_hits": 0,
+        "wrong_hits": 0
+      },
+      "repeats": [
+        {
+          "name": "cache_off",
+          "wall_s": 3.405,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 46.99,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "bypass": 160
+          },
+          "hit_rate": 0.0,
+          "correct_hits": 0,
+          "wrong_hits": 0,
+          "unattributed_hits": 0,
+          "hit_precision": null,
+          "connect_retries": 0,
+          "prewarm_keys": [],
+          "class_counts": {
+            "prewarmed_exact": 0,
+            "first_sight_paraphrase": 160,
+            "repeat_paraphrase": 0
+          },
+          "classes": {
+            "prewarmed_exact": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            },
+            "first_sight_paraphrase": {
+              "requests": 160,
+              "ok": 160,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "bypass_header": 160
+              }
+            },
+            "repeat_paraphrase": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "cache_reason_counts": {
+            "bypass_header": 160
+          },
+          "distinct_wrong_pairs": 0,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 0,
+            "hit_rate": null,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "semantic_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_hits": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "semantic_attempts": 0,
+            "semantic_recall": null,
+            "budget_skips": 0,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "bypass_header": 120
+            },
+            "first_sight": {
+              "requests": 120,
+              "ok": 120,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "bypass_header": 120
+              }
+            },
+            "repeat": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "first_sight": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 0,
+            "hit_rate": 0.0,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null
+          },
+          "repeat": {
+            "requests": 0,
+            "ok": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 160.10449999885168,
+              "p95": 235.29299999790965,
+              "p99": 254.02091700016172,
+              "mean": 160.69616849385966
+            },
+            "hit": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "exact": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "semantic": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "miss": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "upstream": {
+              "n": 160,
+              "p50": 160.10449999885168,
+              "p95": 235.29299999790965,
+              "p99": 254.02091700016172,
+              "mean": 160.69616849385966
+            }
+          },
+          "total_ms": {
+            "p50": 854.221209003299,
+            "p95": 950.9309170025517,
+            "p99": 964.415624999674
+          },
+          "stream_tokens_per_sec": {
+            "p50": null,
+            "p95": null,
+            "n": 0
+          },
+          "tokens": {
+            "prompt": 2675,
+            "completion": 7680
+          },
+          "upstream_calls_client": 160,
+          "wrong_group_hits": 0,
+          "wrong_group_examples": [],
+          "errors_detail": [],
+          "upstream_calls_mock": 160,
+          "mock_local": {
+            "started": 160,
+            "completed": 160,
+            "tokens": 7680,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 50,
+            "queue_p50_ms": 0.15,
+            "queue_p95_ms": 0.99
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 160,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "ttft_ms": {
+              "miss": {
+                "p50": 146.2,
+                "p95": 213.6,
+                "p99": 230.8,
+                "n": 160
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 146.2,
+              "p95": 213.6,
+              "n": 160
+            },
+            "singleflight": {},
+            "counters": {
+              "requests": 160,
+              "cache_bypass": 160,
+              "prompt_tokens": 2675,
+              "completion_tokens": 7680
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "cache_off",
+          "wall_s": 3.352,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 47.73,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "bypass": 160
+          },
+          "hit_rate": 0.0,
+          "correct_hits": 0,
+          "wrong_hits": 0,
+          "unattributed_hits": 0,
+          "hit_precision": null,
+          "connect_retries": 0,
+          "prewarm_keys": [],
+          "class_counts": {
+            "prewarmed_exact": 0,
+            "first_sight_paraphrase": 160,
+            "repeat_paraphrase": 0
+          },
+          "classes": {
+            "prewarmed_exact": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            },
+            "first_sight_paraphrase": {
+              "requests": 160,
+              "ok": 160,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "bypass_header": 160
+              }
+            },
+            "repeat_paraphrase": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "cache_reason_counts": {
+            "bypass_header": 160
+          },
+          "distinct_wrong_pairs": 0,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 0,
+            "hit_rate": null,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "semantic_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_hits": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "semantic_attempts": 0,
+            "semantic_recall": null,
+            "budget_skips": 0,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "bypass_header": 120
+            },
+            "first_sight": {
+              "requests": 120,
+              "ok": 120,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "bypass_header": 120
+              }
+            },
+            "repeat": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "first_sight": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 0,
+            "hit_rate": 0.0,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null
+          },
+          "repeat": {
+            "requests": 0,
+            "ok": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 138.98929199785925,
+              "p95": 174.40137499943376,
+              "p99": 190.66408299840987,
+              "mean": 140.52830414384516
+            },
+            "hit": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "exact": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "semantic": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "miss": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "upstream": {
+              "n": 160,
+              "p50": 138.98929199785925,
+              "p95": 174.40137499943376,
+              "p99": 190.66408299840987,
+              "mean": 140.52830414384516
+            }
+          },
+          "total_ms": {
+            "p50": 842.9464170003484,
+            "p95": 897.8066660019977,
+            "p99": 919.249624999793
+          },
+          "stream_tokens_per_sec": {
+            "p50": null,
+            "p95": null,
+            "n": 0
+          },
+          "tokens": {
+            "prompt": 2675,
+            "completion": 7680
+          },
+          "upstream_calls_client": 160,
+          "wrong_group_hits": 0,
+          "wrong_group_examples": [],
+          "errors_detail": [],
+          "upstream_calls_mock": 160,
+          "mock_local": {
+            "started": 160,
+            "completed": 160,
+            "tokens": 7680,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 50,
+            "queue_p50_ms": 0.08,
+            "queue_p95_ms": 0.79
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 160,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "ttft_ms": {
+              "miss": {
+                "p50": 131.8,
+                "p95": 160.8,
+                "p99": 166.5,
+                "n": 160
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 131.8,
+              "p95": 160.8,
+              "n": 160
+            },
+            "singleflight": {},
+            "counters": {
+              "requests": 160,
+              "cache_bypass": 160,
+              "prompt_tokens": 2675,
+              "completion_tokens": 7680
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "cache_off",
+          "wall_s": 3.415,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 46.85,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "bypass": 160
+          },
+          "hit_rate": 0.0,
+          "correct_hits": 0,
+          "wrong_hits": 0,
+          "unattributed_hits": 0,
+          "hit_precision": null,
+          "connect_retries": 0,
+          "prewarm_keys": [],
+          "class_counts": {
+            "prewarmed_exact": 0,
+            "first_sight_paraphrase": 160,
+            "repeat_paraphrase": 0
+          },
+          "classes": {
+            "prewarmed_exact": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            },
+            "first_sight_paraphrase": {
+              "requests": 160,
+              "ok": 160,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "bypass_header": 160
+              }
+            },
+            "repeat_paraphrase": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "cache_reason_counts": {
+            "bypass_header": 160
+          },
+          "distinct_wrong_pairs": 0,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 0,
+            "hit_rate": null,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "semantic_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_hits": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "semantic_attempts": 0,
+            "semantic_recall": null,
+            "budget_skips": 0,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "bypass_header": 120
+            },
+            "first_sight": {
+              "requests": 120,
+              "ok": 120,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "bypass_header": 120
+              }
+            },
+            "repeat": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "first_sight": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 0,
+            "hit_rate": 0.0,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null
+          },
+          "repeat": {
+            "requests": 0,
+            "ok": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 161.60745800152654,
+              "p95": 206.20704100292642,
+              "p99": 215.61466599814594,
+              "mean": 158.0539624811081
+            },
+            "hit": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "exact": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "semantic": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "miss": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "upstream": {
+              "n": 160,
+              "p50": 161.60745800152654,
+              "p95": 206.20704100292642,
+              "p99": 215.61466599814594,
+              "mean": 158.0539624811081
+            }
+          },
+          "total_ms": {
+            "p50": 870.0507909998123,
+            "p95": 939.4705419981619,
+            "p99": 951.6431670017482
+          },
+          "stream_tokens_per_sec": {
+            "p50": null,
+            "p95": null,
+            "n": 0
+          },
+          "tokens": {
+            "prompt": 2675,
+            "completion": 7680
+          },
+          "upstream_calls_client": 160,
+          "wrong_group_hits": 0,
+          "wrong_group_examples": [],
+          "errors_detail": [],
+          "upstream_calls_mock": 160,
+          "mock_local": {
+            "started": 160,
+            "completed": 160,
+            "tokens": 7680,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 50,
+            "queue_p50_ms": 0.15,
+            "queue_p95_ms": 1.99
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 160,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "ttft_ms": {
+              "miss": {
+                "p50": 145.8,
+                "p95": 182.8,
+                "p99": 200.3,
+                "n": 160
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 145.8,
+              "p95": 182.8,
+              "n": 160
+            },
+            "singleflight": {},
+            "counters": {
+              "requests": 160,
+              "cache_bypass": 160,
+              "prompt_tokens": 2675,
+              "completion_tokens": 7680
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        }
+      ]
+    },
+    "cold": {
+      "summary": {
+        "cache_counts": {
+          "hit": 28,
+          "miss": 132
+        },
+        "cache_reason_counts": {
+          "antonym_mismatch": 1,
+          "below_threshold": 81,
+          "empty": 50,
+          "negation_mismatch": 1,
+          "semantic": 28
+        },
+        "class_counts": {
+          "first_sight_paraphrase": 160,
+          "prewarmed_exact": 0,
+          "repeat_paraphrase": 0
+        },
+        "classes": {
+          "first_sight_paraphrase": {
+            "attempted_hits": 28,
+            "attempted_lookups": 160,
+            "attempted_misses": 132,
+            "attempted_recall": 0.175,
+            "budget_skips": 0,
+            "correct_hits": 24,
+            "distinct_wrong_pairs": 4,
+            "eligible": 160,
+            "exact_alias_hits": 0,
+            "hit_rate": 0.175,
+            "hits": 28,
+            "ok": 160,
+            "precision": 0.857,
+            "reasons": {
+              "antonym_mismatch": 1,
+              "below_threshold": 81,
+              "empty": 50,
+              "negation_mismatch": 1,
+              "semantic": 28
+            },
+            "requests": 160,
+            "semantic_attempts": 160,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 28,
+            "semantic_recall": 0.175,
+            "unattributed_hits": 0,
+            "wrong_hits": 4
+          },
+          "prewarmed_exact": {
+            "attempted_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "budget_skips": 0,
+            "correct_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "ok": 0,
+            "precision": null,
+            "reasons": {},
+            "requests": 0,
+            "semantic_attempts": 0,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 0,
+            "semantic_recall": null,
+            "unattributed_hits": 0,
+            "wrong_hits": 0
+          },
+          "repeat_paraphrase": {
+            "attempted_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "budget_skips": 0,
+            "correct_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "ok": 0,
+            "precision": null,
+            "reasons": {},
+            "requests": 0,
+            "semantic_attempts": 0,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 0,
+            "semantic_recall": null,
+            "unattributed_hits": 0,
+            "wrong_hits": 0
+          }
+        },
+        "connect_retries": 0,
+        "correct_hits": 24,
+        "distinct_wrong_pairs": 4,
+        "errors": 0,
+        "errors_detail": [],
+        "first_sight": {
+          "correct_hits": 19,
+          "distinct_wrong_pairs": 3,
+          "hit_rate": 0.183,
+          "hits": 22,
+          "ok": 120,
+          "precision": 0.864,
+          "requests": 120,
+          "unattributed_hits": 0,
+          "wrong_hits": 3
+        },
+        "gateway_stats": {
+          "cache": {
+            "bypass": 0,
+            "errors": 0,
+            "hit_rate": 0.175,
+            "hits": 28,
+            "lookups": 160,
+            "misses": 132,
+            "stores": 132
+          },
+          "counters": {
+            "cache_alias_attempts": 27,
+            "cache_aliases": 27,
+            "cache_hits": 28,
+            "cache_misses": 132,
+            "cache_stores": 132,
+            "completion_tokens": 7680,
+            "prompt_tokens": 2685,
+            "requests": 160
+          },
+          "singleflight": {
+            "coalesced": 1,
+            "leader": 132
+          },
+          "ttft_all_ms": {
+            "n": 160,
+            "p50": 195.8,
+            "p95": 436.4
+          },
+          "ttft_ms": {
+            "hit": {
+              "n": 28,
+              "p50": 74.9,
+              "p95": 203.8,
+              "p99": 207.8
+            },
+            "miss": {
+              "n": 132,
+              "p50": 209.5,
+              "p95": 442.2,
+              "p99": 482.1
+            }
+          }
+        },
+        "gateway_stats_before": {
+          "cache": {
+            "bypass": 0,
+            "errors": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "lookups": 0,
+            "misses": 0,
+            "stores": 0
+          },
+          "counters": {}
+        },
+        "hit_precision": 0.857,
+        "hit_rate": 0.175,
+        "mock_hosted": {
+          "active": 0,
+          "completed": 0,
+          "max_active": 0,
+          "queue_p50_ms": 0.0,
+          "queue_p95_ms": 0.0,
+          "rejected": 0,
+          "started": 0,
+          "tokens": 0
+        },
+        "mock_local": {
+          "active": 0,
+          "completed": 132,
+          "max_active": 50,
+          "queue_p50_ms": 0.29,
+          "queue_p95_ms": 1.29,
+          "rejected": 0,
+          "started": 132,
+          "tokens": 6336
+        },
+        "name": "cold",
+        "ok": 160,
+        "paraphrase": {
+          "attempted_hits": 22,
+          "attempted_lookups": 120,
+          "attempted_misses": 98,
+          "attempted_recall": 0.183,
+          "budget_skips": 0,
+          "correct_hits": 19,
+          "distinct_wrong_pairs": 3,
+          "eligible": 120,
+          "exact_alias_hits": 0,
+          "first_sight": {
+            "attempted_hits": 22,
+            "attempted_lookups": 120,
+            "attempted_misses": 98,
+            "attempted_recall": 0.183,
+            "budget_skips": 0,
+            "correct_hits": 19,
+            "distinct_wrong_pairs": 3,
+            "eligible": 120,
+            "exact_alias_hits": 0,
+            "hit_rate": 0.183,
+            "hits": 22,
+            "ok": 120,
+            "precision": 0.864,
+            "reasons": {
+              "below_threshold": 63,
+              "empty": 34,
+              "negation_mismatch": 1,
+              "semantic": 22
+            },
+            "requests": 120,
+            "semantic_attempts": 120,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 22,
+            "semantic_recall": 0.183,
+            "unattributed_hits": 0,
+            "wrong_hits": 3
+          },
+          "hit_rate": 0.183,
+          "hits": 22,
+          "ok": 120,
+          "precision": 0.864,
+          "reasons": {
+            "below_threshold": 63,
+            "empty": 34,
+            "negation_mismatch": 1,
+            "semantic": 22
+          },
+          "repeat": {
+            "attempted_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "budget_skips": 0,
+            "correct_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "ok": 0,
+            "precision": null,
+            "reasons": {},
+            "requests": 0,
+            "semantic_attempts": 0,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 0,
+            "semantic_recall": null,
+            "unattributed_hits": 0,
+            "wrong_hits": 0
+          },
+          "requests": 120,
+          "semantic_attempts": 120,
+          "semantic_disabled_skips": 0,
+          "semantic_hits": 22,
+          "semantic_recall": 0.183,
+          "unattributed_hits": 0,
+          "wrong_hits": 3
+        },
+        "prewarm_keys": [],
+        "repeat": {
+          "correct_hits": 0,
+          "distinct_wrong_pairs": 0,
+          "hit_rate": null,
+          "hits": 0,
+          "ok": 0,
+          "precision": null,
+          "requests": 0,
+          "unattributed_hits": 0,
+          "wrong_hits": 0
+        },
+        "requests": 160,
+        "requests_per_sec": 51.85,
+        "status_counts": {
+          "200": 160
+        },
+        "stream_tokens_per_sec": {
+          "n": 132,
+          "p50": 67.619,
+          "p95": 70.404
+        },
+        "tokens": {
+          "completion": 7680,
+          "prompt": 2685
+        },
+        "total_ms": {
+          "p50": 908.45,
+          "p95": 1165.431,
+          "p99": 1223.763
+        },
+        "ttft_ms": {
+          "all": {
+            "mean": 224.254,
+            "n": 160,
+            "p50": 200.112,
+            "p95": 455.566,
+            "p99": 511.108
+          },
+          "exact": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          },
+          "hit": {
+            "mean": 90.371,
+            "n": 28,
+            "p50": 80.74,
+            "p95": 214.086,
+            "p99": 218.089
+          },
+          "miss": {
+            "mean": 246.476,
+            "n": 132,
+            "p50": 213.609,
+            "p95": 462.209,
+            "p99": 511.108
+          },
+          "semantic": {
+            "mean": 90.371,
+            "n": 28,
+            "p50": 80.74,
+            "p95": 214.086,
+            "p99": 218.089
+          },
+          "upstream": {
+            "mean": 246.476,
+            "n": 132,
+            "p50": 213.609,
+            "p95": 462.209,
+            "p99": 511.108
+          }
+        },
+        "unattributed_hits": 0,
+        "upstream_calls_client": 132,
+        "upstream_calls_mock": 132,
+        "wall_s": 3.086,
+        "wrong_group_examples": [
+          {
+            "prompt_id": "g02-c",
+            "query_group": "g02",
+            "response_group": "g01",
+            "similarity": 0.8865439295768738,
+            "prompt": "How does a leaky bucket rate limiter smooth traffic and why is burst handling different?"
+          },
+          {
+            "prompt_id": "g11-p3",
+            "query_group": "g11",
+            "response_group": "g09",
+            "similarity": 0.846163272857666,
+            "prompt": "What is the recommended way to enable Redis persistence?"
+          },
+          {
+            "prompt_id": "g18-p3",
+            "query_group": "g18",
+            "response_group": "g17",
+            "similarity": 0.8378915786743164,
+            "prompt": "What are the tradeoffs of WebSocket versus SSE for streaming?"
+          },
+          {
+            "prompt_id": "g19-p1",
+            "query_group": "g19",
+            "response_group": "g25",
+            "similarity": 0.8667589426040649,
+            "prompt": "Explain round-robin and least-connections load balancing."
+          }
+        ],
+        "wrong_group_hits": 4,
+        "wrong_hits": 4
+      },
+      "repeats": [
+        {
+          "name": "cold",
+          "wall_s": 3.086,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 51.85,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "miss": 133,
+            "hit": 27
+          },
+          "hit_rate": 0.1688,
+          "correct_hits": 23,
+          "wrong_hits": 4,
+          "unattributed_hits": 0,
+          "hit_precision": 0.8519,
+          "connect_retries": 0,
+          "prewarm_keys": [],
+          "class_counts": {
+            "prewarmed_exact": 0,
+            "first_sight_paraphrase": 160,
+            "repeat_paraphrase": 0
+          },
+          "classes": {
+            "prewarmed_exact": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            },
+            "first_sight_paraphrase": {
+              "requests": 160,
+              "ok": 160,
+              "hits": 27,
+              "hit_rate": 0.1688,
+              "correct_hits": 23,
+              "wrong_hits": 4,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 4,
+              "precision": 0.8519,
+              "eligible": 160,
+              "exact_alias_hits": 0,
+              "semantic_hits": 27,
+              "attempted_lookups": 160,
+              "attempted_hits": 27,
+              "attempted_misses": 133,
+              "attempted_recall": 0.1688,
+              "semantic_attempts": 160,
+              "semantic_recall": 0.1688,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "empty": 50,
+                "below_threshold": 82,
+                "semantic": 27,
+                "antonym_mismatch": 1
+              }
+            },
+            "repeat_paraphrase": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "cache_reason_counts": {
+            "empty": 50,
+            "below_threshold": 82,
+            "semantic": 27,
+            "antonym_mismatch": 1
+          },
+          "distinct_wrong_pairs": 4,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 22,
+            "hit_rate": 0.1833,
+            "correct_hits": 19,
+            "wrong_hits": 3,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 3,
+            "precision": 0.8636,
+            "eligible": 120,
+            "exact_alias_hits": 0,
+            "semantic_hits": 22,
+            "attempted_lookups": 120,
+            "attempted_hits": 22,
+            "attempted_misses": 98,
+            "attempted_recall": 0.1833,
+            "semantic_attempts": 120,
+            "semantic_recall": 0.1833,
+            "budget_skips": 0,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "empty": 34,
+              "below_threshold": 64,
+              "semantic": 22
+            },
+            "first_sight": {
+              "requests": 120,
+              "ok": 120,
+              "hits": 22,
+              "hit_rate": 0.1833,
+              "correct_hits": 19,
+              "wrong_hits": 3,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 3,
+              "precision": 0.8636,
+              "eligible": 120,
+              "exact_alias_hits": 0,
+              "semantic_hits": 22,
+              "attempted_lookups": 120,
+              "attempted_hits": 22,
+              "attempted_misses": 98,
+              "attempted_recall": 0.1833,
+              "semantic_attempts": 120,
+              "semantic_recall": 0.1833,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "empty": 34,
+                "below_threshold": 64,
+                "semantic": 22
+              }
+            },
+            "repeat": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "first_sight": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 22,
+            "hit_rate": 0.1833,
+            "correct_hits": 19,
+            "wrong_hits": 3,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 3,
+            "precision": 0.8636
+          },
+          "repeat": {
+            "requests": 0,
+            "ok": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 200.11191700177733,
+              "p95": 455.5663329992967,
+              "p99": 511.10816700020223,
+              "mean": 220.13336743752916
+            },
+            "hit": {
+              "n": 27,
+              "p50": 77.79808300256263,
+              "p95": 214.08624999821768,
+              "p99": 218.0891669995617,
+              "mean": 90.37107714822115
+            },
+            "exact": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "semantic": {
+              "n": 27,
+              "p50": 77.79808300256263,
+              "p95": 214.08624999821768,
+              "p99": 218.0891669995617,
+              "mean": 90.37107714822115
+            },
+            "miss": {
+              "n": 133,
+              "p50": 209.7373750002589,
+              "p95": 462.2089580007014,
+              "p99": 511.10816700020223,
+              "mean": 246.47608802257665
+            },
+            "upstream": {
+              "n": 133,
+              "p50": 209.7373750002589,
+              "p95": 462.2089580007014,
+              "p99": 511.10816700020223,
+              "mean": 246.47608802257665
+            }
+          },
+          "total_ms": {
+            "p50": 908.450457998697,
+            "p95": 1165.430707998894,
+            "p99": 1223.7625409979955
+          },
+          "stream_tokens_per_sec": {
+            "p50": 67.61855037453772,
+            "p95": 70.8029651730548,
+            "n": 133
+          },
+          "tokens": {
+            "prompt": 2685,
+            "completion": 7680
+          },
+          "upstream_calls_client": 133,
+          "wrong_group_hits": 4,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g02-c",
+              "query_group": "g02",
+              "response_group": "g01",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a leaky bucket rate limiter smooth traffic and why is burst handling different?"
+            },
+            {
+              "prompt_id": "g11-p3",
+              "query_group": "g11",
+              "response_group": "g09",
+              "similarity": 0.846163272857666,
+              "prompt": "What is the recommended way to enable Redis persistence?"
+            },
+            {
+              "prompt_id": "g18-p3",
+              "query_group": "g18",
+              "response_group": "g17",
+              "similarity": 0.8378915786743164,
+              "prompt": "What are the tradeoffs of WebSocket versus SSE for streaming?"
+            },
+            {
+              "prompt_id": "g19-p1",
+              "query_group": "g19",
+              "response_group": "g25",
+              "similarity": 0.8667589426040649,
+              "prompt": "Explain round-robin and least-connections load balancing."
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 133,
+          "mock_local": {
+            "started": 133,
+            "completed": 133,
+            "tokens": 6384,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 50,
+            "queue_p50_ms": 0.25,
+            "queue_p95_ms": 0.84
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 27,
+              "misses": 133,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 133,
+              "lookups": 160,
+              "hit_rate": 0.1688
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 73.4,
+                "p95": 203.8,
+                "p99": 207.8,
+                "n": 27
+              },
+              "miss": {
+                "p50": 204.6,
+                "p95": 442.2,
+                "p99": 482.1,
+                "n": 133
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 195.8,
+              "p95": 436.4,
+              "n": 160
+            },
+            "singleflight": {
+              "leader": 133,
+              "coalesced": 1
+            },
+            "counters": {
+              "cache_stores": 133,
+              "requests": 160,
+              "cache_misses": 133,
+              "prompt_tokens": 2685,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 26,
+              "cache_aliases": 26,
+              "cache_hits": 27
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "cold",
+          "wall_s": 3.167,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 50.53,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "miss": 132,
+            "hit": 28
+          },
+          "hit_rate": 0.175,
+          "correct_hits": 24,
+          "wrong_hits": 4,
+          "unattributed_hits": 0,
+          "hit_precision": 0.8571,
+          "connect_retries": 0,
+          "prewarm_keys": [],
+          "class_counts": {
+            "prewarmed_exact": 0,
+            "first_sight_paraphrase": 160,
+            "repeat_paraphrase": 0
+          },
+          "classes": {
+            "prewarmed_exact": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            },
+            "first_sight_paraphrase": {
+              "requests": 160,
+              "ok": 160,
+              "hits": 28,
+              "hit_rate": 0.175,
+              "correct_hits": 24,
+              "wrong_hits": 4,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 4,
+              "precision": 0.8571,
+              "eligible": 160,
+              "exact_alias_hits": 0,
+              "semantic_hits": 28,
+              "attempted_lookups": 160,
+              "attempted_hits": 28,
+              "attempted_misses": 132,
+              "attempted_recall": 0.175,
+              "semantic_attempts": 160,
+              "semantic_recall": 0.175,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "empty": 50,
+                "below_threshold": 81,
+                "semantic": 28,
+                "negation_mismatch": 1
+              }
+            },
+            "repeat_paraphrase": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "cache_reason_counts": {
+            "empty": 50,
+            "below_threshold": 81,
+            "semantic": 28,
+            "negation_mismatch": 1
+          },
+          "distinct_wrong_pairs": 4,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 22,
+            "hit_rate": 0.1833,
+            "correct_hits": 19,
+            "wrong_hits": 3,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 3,
+            "precision": 0.8636,
+            "eligible": 120,
+            "exact_alias_hits": 0,
+            "semantic_hits": 22,
+            "attempted_lookups": 120,
+            "attempted_hits": 22,
+            "attempted_misses": 98,
+            "attempted_recall": 0.1833,
+            "semantic_attempts": 120,
+            "semantic_recall": 0.1833,
+            "budget_skips": 0,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "empty": 34,
+              "below_threshold": 63,
+              "semantic": 22,
+              "negation_mismatch": 1
+            },
+            "first_sight": {
+              "requests": 120,
+              "ok": 120,
+              "hits": 22,
+              "hit_rate": 0.1833,
+              "correct_hits": 19,
+              "wrong_hits": 3,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 3,
+              "precision": 0.8636,
+              "eligible": 120,
+              "exact_alias_hits": 0,
+              "semantic_hits": 22,
+              "attempted_lookups": 120,
+              "attempted_hits": 22,
+              "attempted_misses": 98,
+              "attempted_recall": 0.1833,
+              "semantic_attempts": 120,
+              "semantic_recall": 0.1833,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "empty": 34,
+                "below_threshold": 63,
+                "semantic": 22,
+                "negation_mismatch": 1
+              }
+            },
+            "repeat": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "first_sight": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 22,
+            "hit_rate": 0.1833,
+            "correct_hits": 19,
+            "wrong_hits": 3,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 3,
+            "precision": 0.8636
+          },
+          "repeat": {
+            "requests": 0,
+            "ok": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 205.26433400300448,
+              "p95": 441.82166699829395,
+              "p99": 498.2037500012666,
+              "mean": 224.25380340014271
+            },
+            "hit": {
+              "n": 28,
+              "p50": 80.74045800094609,
+              "p95": 266.9522920004965,
+              "p99": 591.7692080001871,
+              "mean": 119.95233185747826
+            },
+            "exact": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "semantic": {
+              "n": 28,
+              "p50": 80.74045800094609,
+              "p95": 266.9522920004965,
+              "p99": 591.7692080001871,
+              "mean": 119.95233185747826
+            },
+            "miss": {
+              "n": 132,
+              "p50": 219.16212500218535,
+              "p95": 443.3706669988169,
+              "p99": 472.5777920029941,
+              "mean": 246.3783579697988
+            },
+            "upstream": {
+              "n": 132,
+              "p50": 219.16212500218535,
+              "p95": 443.3706669988169,
+              "p99": 472.5777920029941,
+              "mean": 246.3783579697988
+            }
+          },
+          "total_ms": {
+            "p50": 921.0454160020163,
+            "p95": 1155.1108330022544,
+            "p99": 1201.7925000000105
+          },
+          "stream_tokens_per_sec": {
+            "p50": 67.24816085970244,
+            "p95": 69.90057125762492,
+            "n": 132
+          },
+          "tokens": {
+            "prompt": 2688,
+            "completion": 7680
+          },
+          "upstream_calls_client": 132,
+          "wrong_group_hits": 4,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g02-c",
+              "query_group": "g02",
+              "response_group": "g01",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a leaky bucket rate limiter smooth traffic and why is burst handling different?"
+            },
+            {
+              "prompt_id": "g11-p3",
+              "query_group": "g11",
+              "response_group": "g09",
+              "similarity": 0.846163272857666,
+              "prompt": "What is the recommended way to enable Redis persistence?"
+            },
+            {
+              "prompt_id": "g18-p3",
+              "query_group": "g18",
+              "response_group": "g17",
+              "similarity": 0.8461301326751709,
+              "prompt": "What are the tradeoffs of WebSocket versus SSE for streaming?"
+            },
+            {
+              "prompt_id": "g19-p1",
+              "query_group": "g19",
+              "response_group": "g25",
+              "similarity": 0.8667589426040649,
+              "prompt": "Explain round-robin and least-connections load balancing."
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 132,
+          "mock_local": {
+            "started": 132,
+            "completed": 132,
+            "tokens": 6336,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 50,
+            "queue_p50_ms": 0.29,
+            "queue_p95_ms": 1.29
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 28,
+              "misses": 132,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 132,
+              "lookups": 160,
+              "hit_rate": 0.175
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 74.9,
+                "p95": 261.0,
+                "p99": 590.0,
+                "n": 28
+              },
+              "miss": {
+                "p50": 209.5,
+                "p95": 422.1,
+                "p99": 445.8,
+                "n": 132
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 197.4,
+              "p95": 419.8,
+              "n": 160
+            },
+            "singleflight": {
+              "leader": 132,
+              "coalesced": 1
+            },
+            "counters": {
+              "cache_stores": 132,
+              "requests": 160,
+              "cache_misses": 132,
+              "prompt_tokens": 2688,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 27,
+              "cache_aliases": 27,
+              "cache_hits": 28
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "cold",
+          "wall_s": 3.039,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 52.64,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "miss": 132,
+            "hit": 28
+          },
+          "hit_rate": 0.175,
+          "correct_hits": 24,
+          "wrong_hits": 4,
+          "unattributed_hits": 0,
+          "hit_precision": 0.8571,
+          "connect_retries": 0,
+          "prewarm_keys": [],
+          "class_counts": {
+            "prewarmed_exact": 0,
+            "first_sight_paraphrase": 160,
+            "repeat_paraphrase": 0
+          },
+          "classes": {
+            "prewarmed_exact": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            },
+            "first_sight_paraphrase": {
+              "requests": 160,
+              "ok": 160,
+              "hits": 28,
+              "hit_rate": 0.175,
+              "correct_hits": 24,
+              "wrong_hits": 4,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 4,
+              "precision": 0.8571,
+              "eligible": 160,
+              "exact_alias_hits": 0,
+              "semantic_hits": 28,
+              "attempted_lookups": 160,
+              "attempted_hits": 28,
+              "attempted_misses": 132,
+              "attempted_recall": 0.175,
+              "semantic_attempts": 160,
+              "semantic_recall": 0.175,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "empty": 50,
+                "below_threshold": 81,
+                "semantic": 28,
+                "antonym_mismatch": 1
+              }
+            },
+            "repeat_paraphrase": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "cache_reason_counts": {
+            "empty": 50,
+            "below_threshold": 81,
+            "semantic": 28,
+            "antonym_mismatch": 1
+          },
+          "distinct_wrong_pairs": 4,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 23,
+            "hit_rate": 0.1917,
+            "correct_hits": 20,
+            "wrong_hits": 3,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 3,
+            "precision": 0.8696,
+            "eligible": 120,
+            "exact_alias_hits": 0,
+            "semantic_hits": 23,
+            "attempted_lookups": 120,
+            "attempted_hits": 23,
+            "attempted_misses": 97,
+            "attempted_recall": 0.1917,
+            "semantic_attempts": 120,
+            "semantic_recall": 0.1917,
+            "budget_skips": 0,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "empty": 34,
+              "below_threshold": 63,
+              "semantic": 23
+            },
+            "first_sight": {
+              "requests": 120,
+              "ok": 120,
+              "hits": 23,
+              "hit_rate": 0.1917,
+              "correct_hits": 20,
+              "wrong_hits": 3,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 3,
+              "precision": 0.8696,
+              "eligible": 120,
+              "exact_alias_hits": 0,
+              "semantic_hits": 23,
+              "attempted_lookups": 120,
+              "attempted_hits": 23,
+              "attempted_misses": 97,
+              "attempted_recall": 0.1917,
+              "semantic_attempts": 120,
+              "semantic_recall": 0.1917,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "empty": 34,
+                "below_threshold": 63,
+                "semantic": 23
+              }
+            },
+            "repeat": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "first_sight": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 23,
+            "hit_rate": 0.1917,
+            "correct_hits": 20,
+            "wrong_hits": 3,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 3,
+            "precision": 0.8696
+          },
+          "repeat": {
+            "requests": 0,
+            "ok": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 199.0187090013933,
+              "p95": 513.3563749986934,
+              "p99": 550.8365410023544,
+              "mean": 231.88346694378197
+            },
+            "hit": {
+              "n": 28,
+              "p50": 84.04566699755378,
+              "p95": 130.14887499957695,
+              "p99": 131.137291999039,
+              "mean": 83.87571289287214
+            },
+            "exact": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "semantic": {
+              "n": 28,
+              "p50": 84.04566699755378,
+              "p95": 130.14887499957695,
+              "p99": 131.137291999039,
+              "mean": 83.87571289287214
+            },
+            "miss": {
+              "n": 132,
+              "p50": 213.60854099839344,
+              "p95": 521.0504159986158,
+              "p99": 550.8365410023544,
+              "mean": 263.2790511363992
+            },
+            "upstream": {
+              "n": 132,
+              "p50": 213.60854099839344,
+              "p95": 521.0504159986158,
+              "p99": 550.8365410023544,
+              "mean": 263.2790511363992
+            }
+          },
+          "total_ms": {
+            "p50": 908.0658339989895,
+            "p95": 1217.1032910009671,
+            "p99": 1253.784208001889
+          },
+          "stream_tokens_per_sec": {
+            "p50": 67.71029866567625,
+            "p95": 70.40448910264575,
+            "n": 132
+          },
+          "tokens": {
+            "prompt": 2685,
+            "completion": 7680
+          },
+          "upstream_calls_client": 132,
+          "wrong_group_hits": 4,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g02-c",
+              "query_group": "g02",
+              "response_group": "g01",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a leaky bucket rate limiter smooth traffic and why is burst handling different?"
+            },
+            {
+              "prompt_id": "g11-p3",
+              "query_group": "g11",
+              "response_group": "g09",
+              "similarity": 0.846163272857666,
+              "prompt": "What is the recommended way to enable Redis persistence?"
+            },
+            {
+              "prompt_id": "g18-p3",
+              "query_group": "g18",
+              "response_group": "g17",
+              "similarity": 0.8378995656967163,
+              "prompt": "What are the tradeoffs of WebSocket versus SSE for streaming?"
+            },
+            {
+              "prompt_id": "g19-p1",
+              "query_group": "g19",
+              "response_group": "g25",
+              "similarity": 0.8667589426040649,
+              "prompt": "Explain round-robin and least-connections load balancing."
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 132,
+          "mock_local": {
+            "started": 132,
+            "completed": 132,
+            "tokens": 6336,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 50,
+            "queue_p50_ms": 0.31,
+            "queue_p95_ms": 1.66
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 28,
+              "misses": 132,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 132,
+              "lookups": 160,
+              "hit_rate": 0.175
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 78.3,
+                "p95": 124.7,
+                "p99": 127.9,
+                "n": 28
+              },
+              "miss": {
+                "p50": 210.3,
+                "p95": 475.6,
+                "p99": 498.7,
+                "n": 132
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 194.7,
+              "p95": 465.3,
+              "n": 160
+            },
+            "singleflight": {
+              "leader": 132,
+              "coalesced": 1
+            },
+            "counters": {
+              "cache_stores": 132,
+              "requests": 160,
+              "cache_misses": 132,
+              "prompt_tokens": 2685,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 27,
+              "cache_aliases": 27,
+              "cache_hits": 28
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        }
+      ]
+    },
+    "warm": {
+      "summary": {
+        "cache_counts": {
+          "hit": 85,
+          "miss": 75
+        },
+        "cache_reason_counts": {
+          "alias": 1,
+          "below_threshold": 73,
+          "exact": 39,
+          "negation_mismatch": 1,
+          "numeric_mismatch": 1,
+          "semantic": 45
+        },
+        "class_counts": {
+          "first_sight_paraphrase": 160,
+          "prewarmed_exact": 0,
+          "repeat_paraphrase": 0
+        },
+        "classes": {
+          "first_sight_paraphrase": {
+            "attempted_hits": 85,
+            "attempted_lookups": 160,
+            "attempted_misses": 75,
+            "attempted_recall": 0.531,
+            "budget_skips": 0,
+            "correct_hits": 83,
+            "distinct_wrong_pairs": 2,
+            "eligible": 160,
+            "exact_alias_hits": 40,
+            "hit_rate": 0.531,
+            "hits": 85,
+            "ok": 160,
+            "precision": 0.977,
+            "reasons": {
+              "alias": 1,
+              "below_threshold": 73,
+              "exact": 39,
+              "negation_mismatch": 1,
+              "numeric_mismatch": 1,
+              "semantic": 45
+            },
+            "requests": 160,
+            "semantic_attempts": 120,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 45,
+            "semantic_recall": 0.375,
+            "unattributed_hits": 0,
+            "wrong_hits": 2
+          },
+          "prewarmed_exact": {
+            "attempted_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "budget_skips": 0,
+            "correct_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "ok": 0,
+            "precision": null,
+            "reasons": {},
+            "requests": 0,
+            "semantic_attempts": 0,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 0,
+            "semantic_recall": null,
+            "unattributed_hits": 0,
+            "wrong_hits": 0
+          },
+          "repeat_paraphrase": {
+            "attempted_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "budget_skips": 0,
+            "correct_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "ok": 0,
+            "precision": null,
+            "reasons": {},
+            "requests": 0,
+            "semantic_attempts": 0,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 0,
+            "semantic_recall": null,
+            "unattributed_hits": 0,
+            "wrong_hits": 0
+          }
+        },
+        "connect_retries": 0,
+        "correct_hits": 83,
+        "distinct_wrong_pairs": 2,
+        "errors": 0,
+        "errors_detail": [],
+        "first_sight": {
+          "correct_hits": 44,
+          "distinct_wrong_pairs": 1,
+          "hit_rate": 0.375,
+          "hits": 45,
+          "ok": 120,
+          "precision": 0.978,
+          "requests": 120,
+          "unattributed_hits": 0,
+          "wrong_hits": 1
+        },
+        "gateway_stats": {
+          "cache": {
+            "bypass": 0,
+            "errors": 0,
+            "hit_rate": 0.531,
+            "hits": 85,
+            "lookups": 160,
+            "misses": 75,
+            "stores": 75
+          },
+          "counters": {
+            "cache_alias_attempts": 43,
+            "cache_aliases": 43,
+            "cache_hits": 85,
+            "cache_misses": 75,
+            "cache_stores": 75,
+            "completion_tokens": 7680,
+            "prompt_tokens": 2692,
+            "requests": 160
+          },
+          "singleflight": {
+            "coalesced": 2,
+            "leader": 75
+          },
+          "ttft_all_ms": {
+            "n": 160,
+            "p50": 184.8,
+            "p95": 429.5
+          },
+          "ttft_ms": {
+            "hit": {
+              "n": 85,
+              "p50": 45.2,
+              "p95": 297.7,
+              "p99": 1097.7
+            },
+            "miss": {
+              "n": 75,
+              "p50": 273.8,
+              "p95": 455.0,
+              "p99": 1250.9
+            }
+          }
+        },
+        "gateway_stats_before": {
+          "cache": {
+            "bypass": 0,
+            "errors": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "lookups": 0,
+            "misses": 0,
+            "stores": 0
+          },
+          "counters": {}
+        },
+        "hit_precision": 0.977,
+        "hit_rate": 0.531,
+        "mock_hosted": {
+          "active": 0,
+          "completed": 0,
+          "max_active": 0,
+          "queue_p50_ms": 0.0,
+          "queue_p95_ms": 0.0,
+          "rejected": 0,
+          "started": 0,
+          "tokens": 0
+        },
+        "mock_local": {
+          "active": 0,
+          "completed": 75,
+          "max_active": 49,
+          "queue_p50_ms": 0.27,
+          "queue_p95_ms": 2.73,
+          "rejected": 0,
+          "started": 75,
+          "tokens": 3600
+        },
+        "name": "warm",
+        "ok": 160,
+        "paraphrase": {
+          "attempted_hits": 45,
+          "attempted_lookups": 120,
+          "attempted_misses": 75,
+          "attempted_recall": 0.375,
+          "budget_skips": 0,
+          "correct_hits": 44,
+          "distinct_wrong_pairs": 1,
+          "eligible": 120,
+          "exact_alias_hits": 0,
+          "first_sight": {
+            "attempted_hits": 45,
+            "attempted_lookups": 120,
+            "attempted_misses": 75,
+            "attempted_recall": 0.375,
+            "budget_skips": 0,
+            "correct_hits": 44,
+            "distinct_wrong_pairs": 1,
+            "eligible": 120,
+            "exact_alias_hits": 0,
+            "hit_rate": 0.375,
+            "hits": 45,
+            "ok": 120,
+            "precision": 0.978,
+            "reasons": {
+              "below_threshold": 73,
+              "negation_mismatch": 1,
+              "numeric_mismatch": 1,
+              "semantic": 45
+            },
+            "requests": 120,
+            "semantic_attempts": 120,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 45,
+            "semantic_recall": 0.375,
+            "unattributed_hits": 0,
+            "wrong_hits": 1
+          },
+          "hit_rate": 0.375,
+          "hits": 45,
+          "ok": 120,
+          "precision": 0.978,
+          "reasons": {
+            "below_threshold": 73,
+            "negation_mismatch": 1,
+            "numeric_mismatch": 1,
+            "semantic": 45
+          },
+          "repeat": {
+            "attempted_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "budget_skips": 0,
+            "correct_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "ok": 0,
+            "precision": null,
+            "reasons": {},
+            "requests": 0,
+            "semantic_attempts": 0,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 0,
+            "semantic_recall": null,
+            "unattributed_hits": 0,
+            "wrong_hits": 0
+          },
+          "requests": 120,
+          "semantic_attempts": 120,
+          "semantic_disabled_skips": 0,
+          "semantic_hits": 45,
+          "semantic_recall": 0.375,
+          "unattributed_hits": 0,
+          "wrong_hits": 1
+        },
+        "prewarm_keys": [],
+        "repeat": {
+          "correct_hits": 0,
+          "distinct_wrong_pairs": 0,
+          "hit_rate": null,
+          "hits": 0,
+          "ok": 0,
+          "precision": null,
+          "requests": 0,
+          "unattributed_hits": 0,
+          "wrong_hits": 0
+        },
+        "requests": 160,
+        "requests_per_sec": 69.85,
+        "status_counts": {
+          "200": 160
+        },
+        "stream_tokens_per_sec": {
+          "n": 75,
+          "p50": 67.59,
+          "p95": 70.402
+        },
+        "tokens": {
+          "completion": 7680,
+          "prompt": 2692
+        },
+        "total_ms": {
+          "p50": 310.614,
+          "p95": 1163.061,
+          "p99": 1254.319
+        },
+        "ttft_ms": {
+          "all": {
+            "mean": 202.881,
+            "n": 160,
+            "p50": 192.279,
+            "p95": 434.621,
+            "p99": 1101.073
+          },
+          "exact": {
+            "mean": 24.346,
+            "n": 39,
+            "p50": 24.947,
+            "p95": 40.501,
+            "p99": 41.266
+          },
+          "hit": {
+            "mean": 113.16,
+            "n": 85,
+            "p50": 54.311,
+            "p95": 304.391,
+            "p99": 1101.073
+          },
+          "miss": {
+            "mean": 304.565,
+            "n": 75,
+            "p50": 282.103,
+            "p95": 458.87,
+            "p99": 1259.973
+          },
+          "semantic": {
+            "mean": 188.458,
+            "n": 46,
+            "p50": 130.403,
+            "p95": 321.762,
+            "p99": 1101.073
+          },
+          "upstream": {
+            "mean": 304.565,
+            "n": 75,
+            "p50": 282.103,
+            "p95": 458.87,
+            "p99": 1259.973
+          }
+        },
+        "unattributed_hits": 0,
+        "upstream_calls_client": 75,
+        "upstream_calls_mock": 75,
+        "wall_s": 2.291,
+        "wrong_group_examples": [
+          {
+            "prompt_id": "g01-c",
+            "query_group": "g01",
+            "response_group": "g02",
+            "similarity": 0.8865439295768738,
+            "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+          },
+          {
+            "prompt_id": "g13-p2",
+            "query_group": "g13",
+            "response_group": "g14",
+            "similarity": 0.9025386571884155,
+            "prompt": "Why is a semantic cache different from an exact-match response cache?"
+          }
+        ],
+        "wrong_group_hits": 2,
+        "wrong_hits": 2
+      },
+      "repeats": [
+        {
+          "name": "warm",
+          "wall_s": 2.335,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 68.51,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "hit": 85,
+            "miss": 75
+          },
+          "hit_rate": 0.5312,
+          "correct_hits": 83,
+          "wrong_hits": 2,
+          "unattributed_hits": 0,
+          "hit_precision": 0.9765,
+          "connect_retries": 0,
+          "prewarm_keys": [],
+          "class_counts": {
+            "prewarmed_exact": 0,
+            "first_sight_paraphrase": 160,
+            "repeat_paraphrase": 0
+          },
+          "classes": {
+            "prewarmed_exact": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            },
+            "first_sight_paraphrase": {
+              "requests": 160,
+              "ok": 160,
+              "hits": 85,
+              "hit_rate": 0.5312,
+              "correct_hits": 83,
+              "wrong_hits": 2,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 2,
+              "precision": 0.9765,
+              "eligible": 160,
+              "exact_alias_hits": 40,
+              "semantic_hits": 45,
+              "attempted_lookups": 160,
+              "attempted_hits": 85,
+              "attempted_misses": 75,
+              "attempted_recall": 0.5312,
+              "semantic_attempts": 120,
+              "semantic_recall": 0.375,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "exact": 39,
+                "below_threshold": 73,
+                "semantic": 45,
+                "alias": 1,
+                "negation_mismatch": 1,
+                "numeric_mismatch": 1
+              }
+            },
+            "repeat_paraphrase": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "cache_reason_counts": {
+            "exact": 39,
+            "below_threshold": 73,
+            "semantic": 45,
+            "alias": 1,
+            "negation_mismatch": 1,
+            "numeric_mismatch": 1
+          },
+          "distinct_wrong_pairs": 2,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 45,
+            "hit_rate": 0.375,
+            "correct_hits": 44,
+            "wrong_hits": 1,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 1,
+            "precision": 0.9778,
+            "eligible": 120,
+            "exact_alias_hits": 0,
+            "semantic_hits": 45,
+            "attempted_lookups": 120,
+            "attempted_hits": 45,
+            "attempted_misses": 75,
+            "attempted_recall": 0.375,
+            "semantic_attempts": 120,
+            "semantic_recall": 0.375,
+            "budget_skips": 0,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "below_threshold": 73,
+              "semantic": 45,
+              "negation_mismatch": 1,
+              "numeric_mismatch": 1
+            },
+            "first_sight": {
+              "requests": 120,
+              "ok": 120,
+              "hits": 45,
+              "hit_rate": 0.375,
+              "correct_hits": 44,
+              "wrong_hits": 1,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 1,
+              "precision": 0.9778,
+              "eligible": 120,
+              "exact_alias_hits": 0,
+              "semantic_hits": 45,
+              "attempted_lookups": 120,
+              "attempted_hits": 45,
+              "attempted_misses": 75,
+              "attempted_recall": 0.375,
+              "semantic_attempts": 120,
+              "semantic_recall": 0.375,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "below_threshold": 73,
+                "semantic": 45,
+                "negation_mismatch": 1,
+                "numeric_mismatch": 1
+              }
+            },
+            "repeat": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "first_sight": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 45,
+            "hit_rate": 0.375,
+            "correct_hits": 44,
+            "wrong_hits": 1,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 1,
+            "precision": 0.9778
+          },
+          "repeat": {
+            "requests": 0,
+            "ok": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 201.80829200035078,
+              "p95": 428.5847080027452,
+              "p99": 1152.4754999991274,
+              "mean": 202.880756018817
+            },
+            "hit": {
+              "n": 85,
+              "p50": 65.30333299815538,
+              "p95": 288.8896670010581,
+              "p99": 1152.4754999991274,
+              "mean": 113.15968631777865
+            },
+            "exact": {
+              "n": 39,
+              "p50": 24.946917001216207,
+              "p95": 40.50058299981174,
+              "p99": 41.266459000325995,
+              "mean": 24.345879308104767
+            },
+            "semantic": {
+              "n": 46,
+              "p50": 156.8149579979945,
+              "p95": 317.3376669983554,
+              "p99": 1152.4754999991274,
+              "mean": 188.45834878250216
+            },
+            "miss": {
+              "n": 75,
+              "p50": 275.487458002317,
+              "p95": 446.5407919997233,
+              "p99": 1259.9728339991998,
+              "mean": 304.5646350133272
+            },
+            "upstream": {
+              "n": 75,
+              "p50": 275.487458002317,
+              "p95": 446.5407919997233,
+              "p99": 1259.9728339991998,
+              "mean": 304.5646350133272
+            }
+          },
+          "total_ms": {
+            "p50": 293.2138340001984,
+            "p95": 1153.8781249983003,
+            "p99": 1230.4503749983269
+          },
+          "stream_tokens_per_sec": {
+            "p50": 67.23614674409465,
+            "p95": 70.82266174146382,
+            "n": 75
+          },
+          "tokens": {
+            "prompt": 2692,
+            "completion": 7680
+          },
+          "upstream_calls_client": 75,
+          "wrong_group_hits": 2,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g01-c",
+              "query_group": "g01",
+              "response_group": "g02",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+            },
+            {
+              "prompt_id": "g13-p2",
+              "query_group": "g13",
+              "response_group": "g14",
+              "similarity": 0.9025386571884155,
+              "prompt": "Why is a semantic cache different from an exact-match response cache?"
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 75,
+          "mock_local": {
+            "started": 75,
+            "completed": 75,
+            "tokens": 3600,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 49,
+            "queue_p50_ms": 0.38,
+            "queue_p95_ms": 2.73
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 85,
+              "misses": 75,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 75,
+              "lookups": 160,
+              "hit_rate": 0.5312
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 60.3,
+                "p95": 278.0,
+                "p99": 1149.9,
+                "n": 85
+              },
+              "miss": {
+                "p50": 266.5,
+                "p95": 441.7,
+                "p99": 1250.9,
+                "n": 75
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 191.5,
+              "p95": 423.9,
+              "n": 160
+            },
+            "singleflight": {
+              "leader": 75,
+              "coalesced": 2
+            },
+            "counters": {
+              "requests": 160,
+              "cache_hits": 85,
+              "prompt_tokens": 2692,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 43,
+              "cache_aliases": 43,
+              "cache_stores": 75,
+              "cache_misses": 75
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "warm",
+          "wall_s": 2.213,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 72.3,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "hit": 85,
+            "miss": 75
+          },
+          "hit_rate": 0.5312,
+          "correct_hits": 82,
+          "wrong_hits": 3,
+          "unattributed_hits": 0,
+          "hit_precision": 0.9647,
+          "connect_retries": 0,
+          "prewarm_keys": [],
+          "class_counts": {
+            "prewarmed_exact": 0,
+            "first_sight_paraphrase": 160,
+            "repeat_paraphrase": 0
+          },
+          "classes": {
+            "prewarmed_exact": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            },
+            "first_sight_paraphrase": {
+              "requests": 160,
+              "ok": 160,
+              "hits": 85,
+              "hit_rate": 0.5312,
+              "correct_hits": 82,
+              "wrong_hits": 3,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 3,
+              "precision": 0.9647,
+              "eligible": 160,
+              "exact_alias_hits": 40,
+              "semantic_hits": 45,
+              "attempted_lookups": 160,
+              "attempted_hits": 85,
+              "attempted_misses": 75,
+              "attempted_recall": 0.5312,
+              "semantic_attempts": 120,
+              "semantic_recall": 0.375,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "exact": 39,
+                "below_threshold": 73,
+                "semantic": 45,
+                "alias": 1,
+                "negation_mismatch": 1,
+                "numeric_mismatch": 1
+              }
+            },
+            "repeat_paraphrase": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "cache_reason_counts": {
+            "exact": 39,
+            "below_threshold": 73,
+            "semantic": 45,
+            "alias": 1,
+            "negation_mismatch": 1,
+            "numeric_mismatch": 1
+          },
+          "distinct_wrong_pairs": 3,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 45,
+            "hit_rate": 0.375,
+            "correct_hits": 43,
+            "wrong_hits": 2,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 2,
+            "precision": 0.9556,
+            "eligible": 120,
+            "exact_alias_hits": 0,
+            "semantic_hits": 45,
+            "attempted_lookups": 120,
+            "attempted_hits": 45,
+            "attempted_misses": 75,
+            "attempted_recall": 0.375,
+            "semantic_attempts": 120,
+            "semantic_recall": 0.375,
+            "budget_skips": 0,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "below_threshold": 73,
+              "semantic": 45,
+              "negation_mismatch": 1,
+              "numeric_mismatch": 1
+            },
+            "first_sight": {
+              "requests": 120,
+              "ok": 120,
+              "hits": 45,
+              "hit_rate": 0.375,
+              "correct_hits": 43,
+              "wrong_hits": 2,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 2,
+              "precision": 0.9556,
+              "eligible": 120,
+              "exact_alias_hits": 0,
+              "semantic_hits": 45,
+              "attempted_lookups": 120,
+              "attempted_hits": 45,
+              "attempted_misses": 75,
+              "attempted_recall": 0.375,
+              "semantic_attempts": 120,
+              "semantic_recall": 0.375,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "below_threshold": 73,
+                "semantic": 45,
+                "negation_mismatch": 1,
+                "numeric_mismatch": 1
+              }
+            },
+            "repeat": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "first_sight": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 45,
+            "hit_rate": 0.375,
+            "correct_hits": 43,
+            "wrong_hits": 2,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 2,
+            "precision": 0.9556
+          },
+          "repeat": {
+            "requests": 0,
+            "ok": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 185.86962499830406,
+              "p95": 434.6205000001646,
+              "p99": 565.5360419987119,
+              "mean": 191.64882967493213
+            },
+            "hit": {
+              "n": 85,
+              "p50": 35.8295409969287,
+              "p95": 304.3910419983149,
+              "p99": 357.336375000159,
+              "mean": 94.63429111757945
+            },
+            "exact": {
+              "n": 39,
+              "p50": 20.498165999015328,
+              "p95": 35.32870799972443,
+              "p99": 35.8295409969287,
+              "mean": 21.467523487025083
+            },
+            "semantic": {
+              "n": 46,
+              "p50": 118.210040996928,
+              "p95": 321.76212500053225,
+              "p99": 357.336375000159,
+              "mean": 156.66698541304947
+            },
+            "miss": {
+              "n": 75,
+              "p50": 289.2831249992014,
+              "p95": 458.8704579982732,
+              "p99": 1215.863207999064,
+              "mean": 301.5986400399318
+            },
+            "upstream": {
+              "n": 75,
+              "p50": 289.2831249992014,
+              "p95": 458.8704579982732,
+              "p99": 1215.863207999064,
+              "mean": 301.5986400399318
+            }
+          },
+          "total_ms": {
+            "p50": 310.6142090000503,
+            "p95": 1163.0612919980194,
+            "p99": 1254.3193330020586
+          },
+          "stream_tokens_per_sec": {
+            "p50": 67.89424016905645,
+            "p95": 70.40211405355105,
+            "n": 75
+          },
+          "tokens": {
+            "prompt": 2689,
+            "completion": 7680
+          },
+          "upstream_calls_client": 75,
+          "wrong_group_hits": 3,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g01-c",
+              "query_group": "g01",
+              "response_group": "g02",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+            },
+            {
+              "prompt_id": "g13-p2",
+              "query_group": "g13",
+              "response_group": "g14",
+              "similarity": 0.9025386571884155,
+              "prompt": "Why is a semantic cache different from an exact-match response cache?"
+            },
+            {
+              "prompt_id": "g18-p3",
+              "query_group": "g18",
+              "response_group": "g17",
+              "similarity": 0.8254541158676147,
+              "prompt": "What are the tradeoffs of WebSocket versus SSE for streaming?"
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 75,
+          "mock_local": {
+            "started": 75,
+            "completed": 75,
+            "tokens": 3600,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 49,
+            "queue_p50_ms": 0.22,
+            "queue_p95_ms": 0.57
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 85,
+              "misses": 75,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 75,
+              "lookups": 160,
+              "hit_rate": 0.5312
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 28.9,
+                "p95": 297.7,
+                "p99": 353.7,
+                "n": 85
+              },
+              "miss": {
+                "p50": 278.0,
+                "p95": 455.0,
+                "p99": 1214.3,
+                "n": 75
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 178.4,
+              "p95": 429.5,
+              "n": 160
+            },
+            "singleflight": {
+              "leader": 75,
+              "coalesced": 2
+            },
+            "counters": {
+              "requests": 160,
+              "cache_hits": 85,
+              "prompt_tokens": 2689,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 43,
+              "cache_aliases": 43,
+              "cache_stores": 75,
+              "cache_misses": 75
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "warm",
+          "wall_s": 2.291,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 69.85,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "hit": 85,
+            "miss": 75
+          },
+          "hit_rate": 0.5312,
+          "correct_hits": 83,
+          "wrong_hits": 2,
+          "unattributed_hits": 0,
+          "hit_precision": 0.9765,
+          "connect_retries": 0,
+          "prewarm_keys": [],
+          "class_counts": {
+            "prewarmed_exact": 0,
+            "first_sight_paraphrase": 160,
+            "repeat_paraphrase": 0
+          },
+          "classes": {
+            "prewarmed_exact": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            },
+            "first_sight_paraphrase": {
+              "requests": 160,
+              "ok": 160,
+              "hits": 85,
+              "hit_rate": 0.5312,
+              "correct_hits": 83,
+              "wrong_hits": 2,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 2,
+              "precision": 0.9765,
+              "eligible": 160,
+              "exact_alias_hits": 40,
+              "semantic_hits": 45,
+              "attempted_lookups": 160,
+              "attempted_hits": 85,
+              "attempted_misses": 75,
+              "attempted_recall": 0.5312,
+              "semantic_attempts": 120,
+              "semantic_recall": 0.375,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "exact": 39,
+                "below_threshold": 73,
+                "semantic": 45,
+                "alias": 1,
+                "negation_mismatch": 1,
+                "numeric_mismatch": 1
+              }
+            },
+            "repeat_paraphrase": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "cache_reason_counts": {
+            "exact": 39,
+            "below_threshold": 73,
+            "semantic": 45,
+            "alias": 1,
+            "negation_mismatch": 1,
+            "numeric_mismatch": 1
+          },
+          "distinct_wrong_pairs": 2,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 45,
+            "hit_rate": 0.375,
+            "correct_hits": 44,
+            "wrong_hits": 1,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 1,
+            "precision": 0.9778,
+            "eligible": 120,
+            "exact_alias_hits": 0,
+            "semantic_hits": 45,
+            "attempted_lookups": 120,
+            "attempted_hits": 45,
+            "attempted_misses": 75,
+            "attempted_recall": 0.375,
+            "semantic_attempts": 120,
+            "semantic_recall": 0.375,
+            "budget_skips": 0,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "below_threshold": 73,
+              "semantic": 45,
+              "negation_mismatch": 1,
+              "numeric_mismatch": 1
+            },
+            "first_sight": {
+              "requests": 120,
+              "ok": 120,
+              "hits": 45,
+              "hit_rate": 0.375,
+              "correct_hits": 44,
+              "wrong_hits": 1,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 1,
+              "precision": 0.9778,
+              "eligible": 120,
+              "exact_alias_hits": 0,
+              "semantic_hits": 45,
+              "attempted_lookups": 120,
+              "attempted_hits": 45,
+              "attempted_misses": 75,
+              "attempted_recall": 0.375,
+              "semantic_attempts": 120,
+              "semantic_recall": 0.375,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "below_threshold": 73,
+                "semantic": 45,
+                "negation_mismatch": 1,
+                "numeric_mismatch": 1
+              }
+            },
+            "repeat": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "first_sight": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 45,
+            "hit_rate": 0.375,
+            "correct_hits": 44,
+            "wrong_hits": 1,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 1,
+            "precision": 0.9778
+          },
+          "repeat": {
+            "requests": 0,
+            "ok": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 192.27895899894065,
+              "p95": 563.1590410011995,
+              "p99": 1101.073166999413,
+              "mean": 226.09837244367554
+            },
+            "hit": {
+              "n": 85,
+              "p50": 54.31108300035703,
+              "p95": 433.3913750015199,
+              "p99": 1101.073166999413,
+              "mean": 126.17488925863975
+            },
+            "exact": {
+              "n": 39,
+              "p50": 27.097958998638205,
+              "p95": 47.2649579969584,
+              "p99": 56.860874999983935,
+              "mean": 26.532335537922336
+            },
+            "semantic": {
+              "n": 46,
+              "p50": 130.4028330014262,
+              "p95": 455.5807079996157,
+              "p99": 1101.073166999413,
+              "mean": 210.6544456740306
+            },
+            "miss": {
+              "n": 75,
+              "p50": 282.10254100122256,
+              "p95": 586.8540420015051,
+              "p99": 1294.9332920034067,
+              "mean": 339.34498672004946
+            },
+            "upstream": {
+              "n": 75,
+              "p50": 282.10254100122256,
+              "p95": 586.8540420015051,
+              "p99": 1294.9332920034067,
+              "mean": 339.34498672004946
+            }
+          },
+          "total_ms": {
+            "p50": 436.64350000108243,
+            "p95": 1279.6688329981407,
+            "p99": 1312.1977080008946
+          },
+          "stream_tokens_per_sec": {
+            "p50": 67.5898469089331,
+            "p95": 70.32999235337766,
+            "n": 75
+          },
+          "tokens": {
+            "prompt": 2692,
+            "completion": 7680
+          },
+          "upstream_calls_client": 75,
+          "wrong_group_hits": 2,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g01-c",
+              "query_group": "g01",
+              "response_group": "g02",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+            },
+            {
+              "prompt_id": "g13-p2",
+              "query_group": "g13",
+              "response_group": "g14",
+              "similarity": 0.9025300741195679,
+              "prompt": "Why is a semantic cache different from an exact-match response cache?"
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 75,
+          "mock_local": {
+            "started": 75,
+            "completed": 75,
+            "tokens": 3600,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 49,
+            "queue_p50_ms": 0.27,
+            "queue_p95_ms": 3.2
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 85,
+              "misses": 75,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 75,
+              "lookups": 160,
+              "hit_rate": 0.5312
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 45.2,
+                "p95": 429.6,
+                "p99": 1097.7,
+                "n": 85
+              },
+              "miss": {
+                "p50": 273.8,
+                "p95": 584.6,
+                "p99": 1292.1,
+                "n": 75
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 184.8,
+              "p95": 560.1,
+              "n": 160
+            },
+            "singleflight": {
+              "leader": 75,
+              "coalesced": 2
+            },
+            "counters": {
+              "requests": 160,
+              "cache_hits": 85,
+              "prompt_tokens": 2692,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 43,
+              "cache_aliases": 43,
+              "cache_stores": 75,
+              "cache_misses": 75
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        }
+      ]
+    },
+    "repeat": {
+      "summary": {
+        "cache_counts": {
+          "hit": 160
+        },
+        "cache_reason_counts": {
+          "alias": 44,
+          "exact": 114,
+          "semantic": 2
+        },
+        "class_counts": {
+          "first_sight_paraphrase": 160,
+          "prewarmed_exact": 0,
+          "repeat_paraphrase": 0
+        },
+        "classes": {
+          "first_sight_paraphrase": {
+            "attempted_hits": 160,
+            "attempted_lookups": 160,
+            "attempted_misses": 0,
+            "attempted_recall": 1.0,
+            "budget_skips": 0,
+            "correct_hits": 158,
+            "distinct_wrong_pairs": 2,
+            "eligible": 160,
+            "exact_alias_hits": 158,
+            "hit_rate": 1.0,
+            "hits": 160,
+            "ok": 160,
+            "precision": 0.988,
+            "reasons": {
+              "alias": 44,
+              "exact": 114,
+              "semantic": 2
+            },
+            "requests": 160,
+            "semantic_attempts": 2,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 2,
+            "semantic_recall": 1.0,
+            "unattributed_hits": 0,
+            "wrong_hits": 2
+          },
+          "prewarmed_exact": {
+            "attempted_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "budget_skips": 0,
+            "correct_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "ok": 0,
+            "precision": null,
+            "reasons": {},
+            "requests": 0,
+            "semantic_attempts": 0,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 0,
+            "semantic_recall": null,
+            "unattributed_hits": 0,
+            "wrong_hits": 0
+          },
+          "repeat_paraphrase": {
+            "attempted_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "budget_skips": 0,
+            "correct_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "ok": 0,
+            "precision": null,
+            "reasons": {},
+            "requests": 0,
+            "semantic_attempts": 0,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 0,
+            "semantic_recall": null,
+            "unattributed_hits": 0,
+            "wrong_hits": 0
+          }
+        },
+        "connect_retries": 0,
+        "correct_hits": 158,
+        "distinct_wrong_pairs": 2,
+        "errors": 0,
+        "errors_detail": [],
+        "first_sight": {
+          "correct_hits": 119,
+          "distinct_wrong_pairs": 1,
+          "hit_rate": 1.0,
+          "hits": 120,
+          "ok": 120,
+          "precision": 0.992,
+          "requests": 120,
+          "unattributed_hits": 0,
+          "wrong_hits": 1
+        },
+        "gateway_stats": {
+          "cache": {
+            "bypass": 0,
+            "errors": 0,
+            "hit_rate": 1.0,
+            "hits": 160,
+            "lookups": 160,
+            "misses": 0,
+            "stores": 0
+          },
+          "counters": {
+            "cache_alias_attempts": 2,
+            "cache_aliases": 2,
+            "cache_hits": 160,
+            "completion_tokens": 7680,
+            "prompt_tokens": 2692,
+            "requests": 160
+          },
+          "singleflight": {},
+          "ttft_all_ms": {
+            "n": 160,
+            "p50": 23.7,
+            "p95": 35.1
+          },
+          "ttft_ms": {
+            "hit": {
+              "n": 160,
+              "p50": 23.7,
+              "p95": 35.1,
+              "p99": 74.3
+            }
+          }
+        },
+        "gateway_stats_before": {
+          "cache": {
+            "bypass": 0,
+            "errors": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "lookups": 0,
+            "misses": 0,
+            "stores": 0
+          },
+          "counters": {}
+        },
+        "hit_precision": 0.988,
+        "hit_rate": 1.0,
+        "mock_hosted": {
+          "active": 0,
+          "completed": 0,
+          "max_active": 0,
+          "queue_p50_ms": 0.0,
+          "queue_p95_ms": 0.0,
+          "rejected": 0,
+          "started": 0,
+          "tokens": 0
+        },
+        "mock_local": {
+          "active": 0,
+          "completed": 0,
+          "max_active": 0,
+          "queue_p50_ms": 0.0,
+          "queue_p95_ms": 0.0,
+          "rejected": 0,
+          "started": 0,
+          "tokens": 0
+        },
+        "name": "repeat",
+        "ok": 160,
+        "paraphrase": {
+          "attempted_hits": 120,
+          "attempted_lookups": 120,
+          "attempted_misses": 0,
+          "attempted_recall": 1.0,
+          "budget_skips": 0,
+          "correct_hits": 119,
+          "distinct_wrong_pairs": 1,
+          "eligible": 120,
+          "exact_alias_hits": 118,
+          "first_sight": {
+            "attempted_hits": 120,
+            "attempted_lookups": 120,
+            "attempted_misses": 0,
+            "attempted_recall": 1.0,
+            "budget_skips": 0,
+            "correct_hits": 119,
+            "distinct_wrong_pairs": 1,
+            "eligible": 120,
+            "exact_alias_hits": 118,
+            "hit_rate": 1.0,
+            "hits": 120,
+            "ok": 120,
+            "precision": 0.992,
+            "reasons": {
+              "alias": 43,
+              "exact": 75,
+              "semantic": 2
+            },
+            "requests": 120,
+            "semantic_attempts": 2,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 2,
+            "semantic_recall": 1.0,
+            "unattributed_hits": 0,
+            "wrong_hits": 1
+          },
+          "hit_rate": 1.0,
+          "hits": 120,
+          "ok": 120,
+          "precision": 0.992,
+          "reasons": {
+            "alias": 43,
+            "exact": 75,
+            "semantic": 2
+          },
+          "repeat": {
+            "attempted_hits": 0,
+            "attempted_lookups": 0,
+            "attempted_misses": 0,
+            "attempted_recall": null,
+            "budget_skips": 0,
+            "correct_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "eligible": 0,
+            "exact_alias_hits": 0,
+            "hit_rate": null,
+            "hits": 0,
+            "ok": 0,
+            "precision": null,
+            "reasons": {},
+            "requests": 0,
+            "semantic_attempts": 0,
+            "semantic_disabled_skips": 0,
+            "semantic_hits": 0,
+            "semantic_recall": null,
+            "unattributed_hits": 0,
+            "wrong_hits": 0
+          },
+          "requests": 120,
+          "semantic_attempts": 2,
+          "semantic_disabled_skips": 0,
+          "semantic_hits": 2,
+          "semantic_recall": 1.0,
+          "unattributed_hits": 0,
+          "wrong_hits": 1
+        },
+        "prewarm_keys": [],
+        "repeat": {
+          "correct_hits": 0,
+          "distinct_wrong_pairs": 0,
+          "hit_rate": null,
+          "hits": 0,
+          "ok": 0,
+          "precision": null,
+          "requests": 0,
+          "unattributed_hits": 0,
+          "wrong_hits": 0
+        },
+        "requests": 160,
+        "requests_per_sec": 683.72,
+        "status_counts": {
+          "200": 160
+        },
+        "stream_tokens_per_sec": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "tokens": {
+          "completion": 7680,
+          "prompt": 2692
+        },
+        "total_ms": {
+          "p50": 66.873,
+          "p95": 93.241,
+          "p99": 103.599
+        },
+        "ttft_ms": {
+          "all": {
+            "mean": 41.871,
+            "n": 160,
+            "p50": 40.591,
+            "p95": 60.252,
+            "p99": 85.892
+          },
+          "exact": {
+            "mean": 39.207,
+            "n": 114,
+            "p50": 38.584,
+            "p95": 55.813,
+            "p99": 60.252
+          },
+          "hit": {
+            "mean": 41.871,
+            "n": 160,
+            "p50": 40.591,
+            "p95": 60.252,
+            "p99": 85.892
+          },
+          "miss": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          },
+          "semantic": {
+            "mean": 48.472,
+            "n": 46,
+            "p50": 46.213,
+            "p95": 68.419,
+            "p99": 90.507
+          },
+          "upstream": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null
+          }
+        },
+        "unattributed_hits": 0,
+        "upstream_calls_client": 0,
+        "upstream_calls_mock": 0,
+        "wall_s": 0.234,
+        "wrong_group_examples": [
+          {
+            "prompt_id": "g01-c",
+            "query_group": "g01",
+            "response_group": "g02",
+            "similarity": 0.8865439295768738,
+            "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+          },
+          {
+            "prompt_id": "g13-p2",
+            "query_group": "g13",
+            "response_group": "g14",
+            "similarity": 0.9025386571884155,
+            "prompt": "Why is a semantic cache different from an exact-match response cache?"
+          }
+        ],
+        "wrong_group_hits": 2,
+        "wrong_hits": 2
+      },
+      "repeats": [
+        {
+          "name": "repeat",
+          "wall_s": 0.229,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 699.59,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "hit": 160
+          },
+          "hit_rate": 1.0,
+          "correct_hits": 158,
+          "wrong_hits": 2,
+          "unattributed_hits": 0,
+          "hit_precision": 0.9875,
+          "connect_retries": 0,
+          "prewarm_keys": [],
+          "class_counts": {
+            "prewarmed_exact": 0,
+            "first_sight_paraphrase": 160,
+            "repeat_paraphrase": 0
+          },
+          "classes": {
+            "prewarmed_exact": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            },
+            "first_sight_paraphrase": {
+              "requests": 160,
+              "ok": 160,
+              "hits": 160,
+              "hit_rate": 1.0,
+              "correct_hits": 158,
+              "wrong_hits": 2,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 2,
+              "precision": 0.9875,
+              "eligible": 160,
+              "exact_alias_hits": 158,
+              "semantic_hits": 2,
+              "attempted_lookups": 160,
+              "attempted_hits": 160,
+              "attempted_misses": 0,
+              "attempted_recall": 1.0,
+              "semantic_attempts": 2,
+              "semantic_recall": 1.0,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "exact": 114,
+                "alias": 44,
+                "semantic": 2
+              }
+            },
+            "repeat_paraphrase": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "cache_reason_counts": {
+            "exact": 114,
+            "alias": 44,
+            "semantic": 2
+          },
+          "distinct_wrong_pairs": 2,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 120,
+            "hit_rate": 1.0,
+            "correct_hits": 119,
+            "wrong_hits": 1,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 1,
+            "precision": 0.9917,
+            "eligible": 120,
+            "exact_alias_hits": 118,
+            "semantic_hits": 2,
+            "attempted_lookups": 120,
+            "attempted_hits": 120,
+            "attempted_misses": 0,
+            "attempted_recall": 1.0,
+            "semantic_attempts": 2,
+            "semantic_recall": 1.0,
+            "budget_skips": 0,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "exact": 75,
+              "alias": 43,
+              "semantic": 2
+            },
+            "first_sight": {
+              "requests": 120,
+              "ok": 120,
+              "hits": 120,
+              "hit_rate": 1.0,
+              "correct_hits": 119,
+              "wrong_hits": 1,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 1,
+              "precision": 0.9917,
+              "eligible": 120,
+              "exact_alias_hits": 118,
+              "semantic_hits": 2,
+              "attempted_lookups": 120,
+              "attempted_hits": 120,
+              "attempted_misses": 0,
+              "attempted_recall": 1.0,
+              "semantic_attempts": 2,
+              "semantic_recall": 1.0,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "exact": 75,
+                "alias": 43,
+                "semantic": 2
+              }
+            },
+            "repeat": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "first_sight": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 120,
+            "hit_rate": 1.0,
+            "correct_hits": 119,
+            "wrong_hits": 1,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 1,
+            "precision": 0.9917
+          },
+          "repeat": {
+            "requests": 0,
+            "ok": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 38.705541999661364,
+              "p95": 60.25220800074749,
+              "p99": 85.89225000105216,
+              "mean": 41.41098016257274
+            },
+            "hit": {
+              "n": 160,
+              "p50": 38.705541999661364,
+              "p95": 60.25220800074749,
+              "p99": 85.89225000105216,
+              "mean": 41.41098016257274
+            },
+            "exact": {
+              "n": 114,
+              "p50": 37.581125001452165,
+              "p95": 55.8126660034759,
+              "p99": 60.25220800074749,
+              "mean": 38.748339473705414
+            },
+            "semantic": {
+              "n": 46,
+              "p50": 44.216250000317814,
+              "p95": 68.41912500021863,
+              "p99": 90.50658300111536,
+              "mean": 48.009698391504806
+            },
+            "miss": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "upstream": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            }
+          },
+          "total_ms": {
+            "p50": 65.31362500027171,
+            "p95": 93.2409999986703,
+            "p99": 103.59925000011572
+          },
+          "stream_tokens_per_sec": {
+            "p50": null,
+            "p95": null,
+            "n": 0
+          },
+          "tokens": {
+            "prompt": 2692,
+            "completion": 7680
+          },
+          "upstream_calls_client": 0,
+          "wrong_group_hits": 2,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g01-c",
+              "query_group": "g01",
+              "response_group": "g02",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+            },
+            {
+              "prompt_id": "g13-p2",
+              "query_group": "g13",
+              "response_group": "g14",
+              "similarity": 0.9025386571884155,
+              "prompt": "Why is a semantic cache different from an exact-match response cache?"
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 0,
+          "mock_local": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 160,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 160,
+              "hit_rate": 1.0
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 23.7,
+                "p95": 35.1,
+                "p99": 74.3,
+                "n": 160
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 23.7,
+              "p95": 35.1,
+              "n": 160
+            },
+            "singleflight": {},
+            "counters": {
+              "requests": 160,
+              "cache_hits": 160,
+              "prompt_tokens": 2692,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 2,
+              "cache_aliases": 2
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "repeat",
+          "wall_s": 0.234,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 683.72,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "hit": 160
+          },
+          "hit_rate": 1.0,
+          "correct_hits": 158,
+          "wrong_hits": 2,
+          "unattributed_hits": 0,
+          "hit_precision": 0.9875,
+          "connect_retries": 0,
+          "prewarm_keys": [],
+          "class_counts": {
+            "prewarmed_exact": 0,
+            "first_sight_paraphrase": 160,
+            "repeat_paraphrase": 0
+          },
+          "classes": {
+            "prewarmed_exact": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            },
+            "first_sight_paraphrase": {
+              "requests": 160,
+              "ok": 160,
+              "hits": 160,
+              "hit_rate": 1.0,
+              "correct_hits": 158,
+              "wrong_hits": 2,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 2,
+              "precision": 0.9875,
+              "eligible": 160,
+              "exact_alias_hits": 158,
+              "semantic_hits": 2,
+              "attempted_lookups": 160,
+              "attempted_hits": 160,
+              "attempted_misses": 0,
+              "attempted_recall": 1.0,
+              "semantic_attempts": 2,
+              "semantic_recall": 1.0,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "exact": 114,
+                "alias": 44,
+                "semantic": 2
+              }
+            },
+            "repeat_paraphrase": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "cache_reason_counts": {
+            "exact": 114,
+            "alias": 44,
+            "semantic": 2
+          },
+          "distinct_wrong_pairs": 2,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 120,
+            "hit_rate": 1.0,
+            "correct_hits": 119,
+            "wrong_hits": 1,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 1,
+            "precision": 0.9917,
+            "eligible": 120,
+            "exact_alias_hits": 118,
+            "semantic_hits": 2,
+            "attempted_lookups": 120,
+            "attempted_hits": 120,
+            "attempted_misses": 0,
+            "attempted_recall": 1.0,
+            "semantic_attempts": 2,
+            "semantic_recall": 1.0,
+            "budget_skips": 0,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "exact": 75,
+              "alias": 43,
+              "semantic": 2
+            },
+            "first_sight": {
+              "requests": 120,
+              "ok": 120,
+              "hits": 120,
+              "hit_rate": 1.0,
+              "correct_hits": 119,
+              "wrong_hits": 1,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 1,
+              "precision": 0.9917,
+              "eligible": 120,
+              "exact_alias_hits": 118,
+              "semantic_hits": 2,
+              "attempted_lookups": 120,
+              "attempted_hits": 120,
+              "attempted_misses": 0,
+              "attempted_recall": 1.0,
+              "semantic_attempts": 2,
+              "semantic_recall": 1.0,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "exact": 75,
+                "alias": 43,
+                "semantic": 2
+              }
+            },
+            "repeat": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "first_sight": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 120,
+            "hit_rate": 1.0,
+            "correct_hits": 119,
+            "wrong_hits": 1,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 1,
+            "precision": 0.9917
+          },
+          "repeat": {
+            "requests": 0,
+            "ok": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 40.59120799865923,
+              "p95": 58.852958001807565,
+              "p99": 80.13116700021783,
+              "mean": 41.87084036254873
+            },
+            "hit": {
+              "n": 160,
+              "p50": 40.59120799865923,
+              "p95": 58.852958001807565,
+              "p99": 80.13116700021783,
+              "mean": 41.87084036254873
+            },
+            "exact": {
+              "n": 114,
+              "p50": 38.584207999520004,
+              "p95": 54.224666000664,
+              "p99": 56.56170799920801,
+              "mean": 39.207042377216695
+            },
+            "semantic": {
+              "n": 46,
+              "p50": 46.212708999519236,
+              "p95": 63.22320800245507,
+              "p99": 85.8638339996105,
+              "mean": 48.47242667402379
+            },
+            "miss": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "upstream": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            }
+          },
+          "total_ms": {
+            "p50": 66.8725830000767,
+            "p95": 90.95508400059771,
+            "p99": 100.68183300245437
+          },
+          "stream_tokens_per_sec": {
+            "p50": null,
+            "p95": null,
+            "n": 0
+          },
+          "tokens": {
+            "prompt": 2688,
+            "completion": 7680
+          },
+          "upstream_calls_client": 0,
+          "wrong_group_hits": 2,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g01-c",
+              "query_group": "g01",
+              "response_group": "g02",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+            },
+            {
+              "prompt_id": "g13-p2",
+              "query_group": "g13",
+              "response_group": "g14",
+              "similarity": 0.9025386571884155,
+              "prompt": "Why is a semantic cache different from an exact-match response cache?"
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 0,
+          "mock_local": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 160,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 160,
+              "hit_rate": 1.0
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 22.5,
+                "p95": 34.9,
+                "p99": 70.8,
+                "n": 160
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 22.5,
+              "p95": 34.9,
+              "n": 160
+            },
+            "singleflight": {},
+            "counters": {
+              "requests": 160,
+              "cache_hits": 160,
+              "prompt_tokens": 2688,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 2,
+              "cache_aliases": 2
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        },
+        {
+          "name": "repeat",
+          "wall_s": 0.292,
+          "requests": 160,
+          "ok": 160,
+          "errors": 0,
+          "requests_per_sec": 548.57,
+          "status_counts": {
+            "200": 160
+          },
+          "cache_counts": {
+            "hit": 160
+          },
+          "hit_rate": 1.0,
+          "correct_hits": 158,
+          "wrong_hits": 2,
+          "unattributed_hits": 0,
+          "hit_precision": 0.9875,
+          "connect_retries": 0,
+          "prewarm_keys": [],
+          "class_counts": {
+            "prewarmed_exact": 0,
+            "first_sight_paraphrase": 160,
+            "repeat_paraphrase": 0
+          },
+          "classes": {
+            "prewarmed_exact": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            },
+            "first_sight_paraphrase": {
+              "requests": 160,
+              "ok": 160,
+              "hits": 160,
+              "hit_rate": 1.0,
+              "correct_hits": 158,
+              "wrong_hits": 2,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 2,
+              "precision": 0.9875,
+              "eligible": 160,
+              "exact_alias_hits": 158,
+              "semantic_hits": 2,
+              "attempted_lookups": 160,
+              "attempted_hits": 160,
+              "attempted_misses": 0,
+              "attempted_recall": 1.0,
+              "semantic_attempts": 2,
+              "semantic_recall": 1.0,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "exact": 114,
+                "alias": 44,
+                "semantic": 2
+              }
+            },
+            "repeat_paraphrase": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "cache_reason_counts": {
+            "exact": 114,
+            "alias": 44,
+            "semantic": 2
+          },
+          "distinct_wrong_pairs": 2,
+          "paraphrase": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 120,
+            "hit_rate": 1.0,
+            "correct_hits": 119,
+            "wrong_hits": 1,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 1,
+            "precision": 0.9917,
+            "eligible": 120,
+            "exact_alias_hits": 118,
+            "semantic_hits": 2,
+            "attempted_lookups": 120,
+            "attempted_hits": 120,
+            "attempted_misses": 0,
+            "attempted_recall": 1.0,
+            "semantic_attempts": 2,
+            "semantic_recall": 1.0,
+            "budget_skips": 0,
+            "semantic_disabled_skips": 0,
+            "reasons": {
+              "exact": 75,
+              "alias": 43,
+              "semantic": 2
+            },
+            "first_sight": {
+              "requests": 120,
+              "ok": 120,
+              "hits": 120,
+              "hit_rate": 1.0,
+              "correct_hits": 119,
+              "wrong_hits": 1,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 1,
+              "precision": 0.9917,
+              "eligible": 120,
+              "exact_alias_hits": 118,
+              "semantic_hits": 2,
+              "attempted_lookups": 120,
+              "attempted_hits": 120,
+              "attempted_misses": 0,
+              "attempted_recall": 1.0,
+              "semantic_attempts": 2,
+              "semantic_recall": 1.0,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {
+                "exact": 75,
+                "alias": 43,
+                "semantic": 2
+              }
+            },
+            "repeat": {
+              "requests": 0,
+              "ok": 0,
+              "hits": 0,
+              "hit_rate": null,
+              "correct_hits": 0,
+              "wrong_hits": 0,
+              "unattributed_hits": 0,
+              "distinct_wrong_pairs": 0,
+              "precision": null,
+              "eligible": 0,
+              "exact_alias_hits": 0,
+              "semantic_hits": 0,
+              "attempted_lookups": 0,
+              "attempted_hits": 0,
+              "attempted_misses": 0,
+              "attempted_recall": null,
+              "semantic_attempts": 0,
+              "semantic_recall": null,
+              "budget_skips": 0,
+              "semantic_disabled_skips": 0,
+              "reasons": {}
+            }
+          },
+          "first_sight": {
+            "requests": 120,
+            "ok": 120,
+            "hits": 120,
+            "hit_rate": 1.0,
+            "correct_hits": 119,
+            "wrong_hits": 1,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 1,
+            "precision": 0.9917
+          },
+          "repeat": {
+            "requests": 0,
+            "ok": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "correct_hits": 0,
+            "wrong_hits": 0,
+            "unattributed_hits": 0,
+            "distinct_wrong_pairs": 0,
+            "precision": null
+          },
+          "ttft_ms": {
+            "all": {
+              "n": 160,
+              "p50": 49.37945799974841,
+              "p95": 95.4890829998476,
+              "p99": 107.89487500005635,
+              "mean": 54.795983337453436
+            },
+            "hit": {
+              "n": 160,
+              "p50": 49.37945799974841,
+              "p95": 95.4890829998476,
+              "p99": 107.89487500005635,
+              "mean": 54.795983337453436
+            },
+            "exact": {
+              "n": 114,
+              "p50": 44.5053330004157,
+              "p95": 93.23574999871198,
+              "p99": 100.48362499946961,
+              "mean": 52.28838635954609
+            },
+            "semantic": {
+              "n": 46,
+              "p50": 52.47962499925052,
+              "p95": 107.79887499666074,
+              "p99": 109.84329100028845,
+              "mean": 61.01046280444121
+            },
+            "miss": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            },
+            "upstream": {
+              "n": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "mean": null
+            }
+          },
+          "total_ms": {
+            "p50": 85.77604099991731,
+            "p95": 126.55458399967756,
+            "p99": 141.33412500086706
+          },
+          "stream_tokens_per_sec": {
+            "p50": null,
+            "p95": null,
+            "n": 0
+          },
+          "tokens": {
+            "prompt": 2692,
+            "completion": 7680
+          },
+          "upstream_calls_client": 0,
+          "wrong_group_hits": 2,
+          "wrong_group_examples": [
+            {
+              "prompt_id": "g01-c",
+              "query_group": "g01",
+              "response_group": "g02",
+              "similarity": 0.8865439295768738,
+              "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+            },
+            {
+              "prompt_id": "g13-p2",
+              "query_group": "g13",
+              "response_group": "g14",
+              "similarity": 0.9025300741195679,
+              "prompt": "Why is a semantic cache different from an exact-match response cache?"
+            }
+          ],
+          "errors_detail": [],
+          "upstream_calls_mock": 0,
+          "mock_local": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "mock_hosted": {
+            "started": 0,
+            "completed": 0,
+            "tokens": 0,
+            "rejected": 0,
+            "active": 0,
+            "max_active": 0,
+            "queue_p50_ms": 0.0,
+            "queue_p95_ms": 0.0
+          },
+          "gateway_stats": {
+            "cache": {
+              "hits": 160,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 160,
+              "hit_rate": 1.0
+            },
+            "ttft_ms": {
+              "hit": {
+                "p50": 27.5,
+                "p95": 52.0,
+                "p99": 89.1,
+                "n": 160
+              }
+            },
+            "ttft_all_ms": {
+              "p50": 27.5,
+              "p95": 52.0,
+              "n": 160
+            },
+            "singleflight": {},
+            "counters": {
+              "requests": 160,
+              "cache_hits": 160,
+              "prompt_tokens": 2692,
+              "completion_tokens": 7680,
+              "cache_alias_attempts": 2,
+              "cache_aliases": 2
+            }
+          },
+          "gateway_stats_before": {
+            "cache": {
+              "hits": 0,
+              "misses": 0,
+              "errors": 0,
+              "bypass": 0,
+              "stores": 0,
+              "lookups": 0,
+              "hit_rate": null
+            },
+            "counters": {}
+          }
+        }
+      ]
+    }
+  },
+  "warmup": {
+    "cache_counts": {
+      "hit": 1,
+      "miss": 39
+    },
+    "cache_reason_counts": {
+      "antonym_mismatch": 1,
+      "below_threshold": 29,
+      "empty": 8,
+      "numeric_mismatch": 1,
+      "semantic": 1
+    },
+    "class_counts": {
+      "first_sight_paraphrase": 40,
+      "prewarmed_exact": 0,
+      "repeat_paraphrase": 0
+    },
+    "classes": {
+      "first_sight_paraphrase": {
+        "attempted_hits": 1,
+        "attempted_lookups": 40,
+        "attempted_misses": 39,
+        "attempted_recall": 0.025,
+        "budget_skips": 0,
+        "correct_hits": 0,
+        "distinct_wrong_pairs": 1,
+        "eligible": 40,
+        "exact_alias_hits": 0,
+        "hit_rate": 0.025,
+        "hits": 1,
+        "ok": 40,
+        "precision": 0.0,
+        "reasons": {
+          "antonym_mismatch": 1,
+          "below_threshold": 29,
+          "empty": 8,
+          "numeric_mismatch": 1,
+          "semantic": 1
+        },
+        "requests": 40,
+        "semantic_attempts": 40,
+        "semantic_disabled_skips": 0,
+        "semantic_hits": 1,
+        "semantic_recall": 0.025,
+        "unattributed_hits": 0,
+        "wrong_hits": 1
+      },
+      "prewarmed_exact": {
+        "attempted_hits": 0,
+        "attempted_lookups": 0,
+        "attempted_misses": 0,
+        "attempted_recall": null,
+        "budget_skips": 0,
+        "correct_hits": 0,
+        "distinct_wrong_pairs": 0,
+        "eligible": 0,
+        "exact_alias_hits": 0,
+        "hit_rate": null,
+        "hits": 0,
+        "ok": 0,
+        "precision": null,
+        "reasons": {},
+        "requests": 0,
+        "semantic_attempts": 0,
+        "semantic_disabled_skips": 0,
+        "semantic_hits": 0,
+        "semantic_recall": null,
+        "unattributed_hits": 0,
+        "wrong_hits": 0
+      },
+      "repeat_paraphrase": {
+        "attempted_hits": 0,
+        "attempted_lookups": 0,
+        "attempted_misses": 0,
+        "attempted_recall": null,
+        "budget_skips": 0,
+        "correct_hits": 0,
+        "distinct_wrong_pairs": 0,
+        "eligible": 0,
+        "exact_alias_hits": 0,
+        "hit_rate": null,
+        "hits": 0,
+        "ok": 0,
+        "precision": null,
+        "reasons": {},
+        "requests": 0,
+        "semantic_attempts": 0,
+        "semantic_disabled_skips": 0,
+        "semantic_hits": 0,
+        "semantic_recall": null,
+        "unattributed_hits": 0,
+        "wrong_hits": 0
+      }
+    },
+    "connect_retries": 0,
+    "correct_hits": 0,
+    "distinct_wrong_pairs": 1,
+    "errors": 0,
+    "errors_detail": [],
+    "first_sight": {
+      "correct_hits": 0,
+      "distinct_wrong_pairs": 0,
+      "hit_rate": null,
+      "hits": 0,
+      "ok": 0,
+      "precision": null,
+      "requests": 0,
+      "unattributed_hits": 0,
+      "wrong_hits": 0
+    },
+    "hit_precision": 0.0,
+    "hit_rate": 0.025,
+    "name": "warmup",
+    "ok": 40,
+    "paraphrase": {
+      "attempted_hits": 0,
+      "attempted_lookups": 0,
+      "attempted_misses": 0,
+      "attempted_recall": null,
+      "budget_skips": 0,
+      "correct_hits": 0,
+      "distinct_wrong_pairs": 0,
+      "eligible": 0,
+      "exact_alias_hits": 0,
+      "first_sight": {
+        "attempted_hits": 0,
+        "attempted_lookups": 0,
+        "attempted_misses": 0,
+        "attempted_recall": null,
+        "budget_skips": 0,
+        "correct_hits": 0,
+        "distinct_wrong_pairs": 0,
+        "eligible": 0,
+        "exact_alias_hits": 0,
+        "hit_rate": null,
+        "hits": 0,
+        "ok": 0,
+        "precision": null,
+        "reasons": {},
+        "requests": 0,
+        "semantic_attempts": 0,
+        "semantic_disabled_skips": 0,
+        "semantic_hits": 0,
+        "semantic_recall": null,
+        "unattributed_hits": 0,
+        "wrong_hits": 0
+      },
+      "hit_rate": null,
+      "hits": 0,
+      "ok": 0,
+      "precision": null,
+      "reasons": {},
+      "repeat": {
+        "attempted_hits": 0,
+        "attempted_lookups": 0,
+        "attempted_misses": 0,
+        "attempted_recall": null,
+        "budget_skips": 0,
+        "correct_hits": 0,
+        "distinct_wrong_pairs": 0,
+        "eligible": 0,
+        "exact_alias_hits": 0,
+        "hit_rate": null,
+        "hits": 0,
+        "ok": 0,
+        "precision": null,
+        "reasons": {},
+        "requests": 0,
+        "semantic_attempts": 0,
+        "semantic_disabled_skips": 0,
+        "semantic_hits": 0,
+        "semantic_recall": null,
+        "unattributed_hits": 0,
+        "wrong_hits": 0
+      },
+      "requests": 0,
+      "semantic_attempts": 0,
+      "semantic_disabled_skips": 0,
+      "semantic_hits": 0,
+      "semantic_recall": null,
+      "unattributed_hits": 0,
+      "wrong_hits": 0
+    },
+    "prewarm_keys": [],
+    "repeat": {
+      "correct_hits": 0,
+      "distinct_wrong_pairs": 0,
+      "hit_rate": null,
+      "hits": 0,
+      "ok": 0,
+      "precision": null,
+      "requests": 0,
+      "unattributed_hits": 0,
+      "wrong_hits": 0
+    },
+    "requests": 40,
+    "requests_per_sec": 9.2,
+    "status_counts": {
+      "200": 40
+    },
+    "stream_tokens_per_sec": {
+      "n": 39,
+      "p50": 66.983,
+      "p95": 69.157
+    },
+    "tokens": {
+      "completion": 1920,
+      "prompt": 708
+    },
+    "total_ms": {
+      "p50": 857.513,
+      "p95": 906.959,
+      "p99": 911.317
+    },
+    "ttft_ms": {
+      "all": {
+        "mean": 137.514,
+        "n": 40,
+        "p50": 140.145,
+        "p95": 162.46,
+        "p99": 174.622
+      },
+      "exact": {
+        "mean": null,
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null
+      },
+      "hit": {
+        "mean": 22.213,
+        "n": 1,
+        "p50": 22.213,
+        "p95": 22.213,
+        "p99": 22.213
+      },
+      "miss": {
+        "mean": 140.668,
+        "n": 39,
+        "p50": 141.238,
+        "p95": 166.437,
+        "p99": 174.622
+      },
+      "semantic": {
+        "mean": 22.213,
+        "n": 1,
+        "p50": 22.213,
+        "p95": 22.213,
+        "p99": 22.213
+      },
+      "upstream": {
+        "mean": 140.668,
+        "n": 39,
+        "p50": 141.238,
+        "p95": 166.437,
+        "p99": 174.622
+      }
+    },
+    "unattributed_hits": 0,
+    "upstream_calls_client": 39,
+    "wall_s": 4.348,
+    "wrong_group_examples": [
+      {
+        "prompt_id": "g01-c",
+        "query_group": "g01",
+        "response_group": "g02",
+        "similarity": 0.8865439295768738,
+        "prompt": "How does a token bucket rate limiter work and what does burst size control?"
+      }
+    ],
+    "wrong_group_hits": 1,
+    "wrong_hits": 1
+  }
+}

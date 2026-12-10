@@ -1,0 +1,123 @@
+{
+  "rows": [
+    {
+      "mode": "http",
+      "concurrency": 1,
+      "batch": 1,
+      "n_calls": 8,
+      "texts": 8,
+      "wall_s": 0.087,
+      "throughput_texts_per_s": 92.1,
+      "latency_ms": {
+        "p50": 10.6,
+        "p95": 11.0,
+        "p99": 11.0,
+        "mean": 10.6
+      },
+      "queued_ms_p50": 8,
+      "queued_ms_p95": 8
+    },
+    {
+      "mode": "http",
+      "concurrency": 4,
+      "batch": 1,
+      "n_calls": 32,
+      "texts": 32,
+      "wall_s": 0.232,
+      "throughput_texts_per_s": 137.8,
+      "latency_ms": {
+        "p50": 19.9,
+        "p95": 31.5,
+        "p99": 39.4,
+        "mean": 21.5
+      },
+      "queued_ms_p50": 12,
+      "queued_ms_p95": 18
+    },
+    {
+      "mode": "http",
+      "concurrency": 8,
+      "batch": 1,
+      "n_calls": 64,
+      "texts": 64,
+      "wall_s": 0.314,
+      "throughput_texts_per_s": 203.9,
+      "latency_ms": {
+        "p50": 30.5,
+        "p95": 44.7,
+        "p99": 48.7,
+        "mean": 29.4
+      },
+      "queued_ms_p50": 19,
+      "queued_ms_p95": 24
+    },
+    {
+      "mode": "http",
+      "concurrency": 16,
+      "batch": 1,
+      "n_calls": 128,
+      "texts": 128,
+      "wall_s": 0.768,
+      "throughput_texts_per_s": 166.7,
+      "latency_ms": {
+        "p50": 57.2,
+        "p95": 93.3,
+        "p99": 98.7,
+        "mean": 58.9
+      },
+      "queued_ms_p50": 15,
+      "queued_ms_p95": 43
+    },
+    {
+      "mode": "http",
+      "concurrency": 8,
+      "batch": 6,
+      "n_calls": 64,
+      "texts": 384,
+      "wall_s": 1.38,
+      "throughput_texts_per_s": 278.4,
+      "latency_ms": {
+        "p50": 95.5,
+        "p95": 167.0,
+        "p99": 198.0,
+        "mean": 99.7
+      },
+      "queued_ms_p50": 82,
+      "queued_ms_p95": 144
+    },
+    {
+      "mode": "http",
+      "concurrency": 16,
+      "batch": 6,
+      "n_calls": 128,
+      "texts": 768,
+      "wall_s": 3.291,
+      "throughput_texts_per_s": 233.4,
+      "latency_ms": {
+        "p50": 224.1,
+        "p95": 393.8,
+        "p99": 463.1,
+        "mean": 224.7
+      },
+      "queued_ms_p50": 168,
+      "queued_ms_p95": 336
+    },
+    {
+      "mode": "http",
+      "concurrency": 32,
+      "batch": 1,
+      "n_calls": 256,
+      "texts": 256,
+      "wall_s": 2.149,
+      "throughput_texts_per_s": 119.2,
+      "latency_ms": {
+        "p50": 145.1,
+        "p95": 269.4,
+        "p99": 288.8,
+        "mean": 156.0
+      },
+      "queued_ms_p50": 11,
+      "queued_ms_p95": 54
+    }
+  ]
+}

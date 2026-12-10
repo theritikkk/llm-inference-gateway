@@ -1,0 +1,25 @@
+{
+  "phase": "regression",
+  "timestamp": "2026-12-10T02:03:27+00:00",
+  "seed": 7,
+  "git": {
+    "commit": "43dd75df4e85c101e8daadbb2c267c80ef365a13",
+    "branch": "chore/review-fixes",
+    "dirty": false
+  },
+  "uv_lock_sha256": "228f4e4e4acce06a81e46bce96bc1d13525456c04a94efd27cfb9b79fe0f78a8",
+  "hardware": {
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 8,
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.11.11",
+    "cpu": "Apple M3",
+    "memory_bytes": 17179869184
+  },
+  "redis_version": "8.4.0",
+  "ollama_models": {},
+  "config": {
+    "compare_to": "bench/results (committed)"
+  }
+}

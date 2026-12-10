@@ -1,0 +1,62 @@
+{
+  "phase": "cache_safety",
+  "timestamp": "2026-12-10T01:29:37+00:00",
+  "seed": 20261210,
+  "git": {
+    "commit": "43dd75df4e85c101e8daadbb2c267c80ef365a13",
+    "branch": "chore/review-fixes",
+    "dirty": false
+  },
+  "uv_lock_sha256": "228f4e4e4acce06a81e46bce96bc1d13525456c04a94efd27cfb9b79fe0f78a8",
+  "hardware": {
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 8,
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.11.11",
+    "cpu": "Apple M3",
+    "memory_bytes": 17179869184
+  },
+  "redis_version": null,
+  "ollama_models": {
+    "nomic-embed-text": null
+  },
+  "config": {
+    "dataset": "paws",
+    "embedder": "ollama:nomic-embed-text",
+    "embedder_id": "ollama:nomic-embed-text:768:v1",
+    "limit_per_split": 4000,
+    "thresholds": [
+      0.7,
+      0.71,
+      0.72,
+      0.73,
+      0.74,
+      0.75,
+      0.76,
+      0.77,
+      0.78,
+      0.79,
+      0.8,
+      0.81,
+      0.82,
+      0.83,
+      0.84,
+      0.85,
+      0.86,
+      0.87,
+      0.88,
+      0.89,
+      0.9,
+      0.91,
+      0.92,
+      0.93,
+      0.94,
+      0.95,
+      0.96,
+      0.97,
+      0.98
+    ],
+    "text_form": "normalize('user: ' + sentence)"
+  }
+}
