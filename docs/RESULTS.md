@@ -231,8 +231,8 @@ Raw rows: `bench/results/real_model/`. Reproduce with
 | repeat | 96.9% | 8 ms | 23 ms | 12 ms | 33 ms | 69.4 s | 5 | 5 | 0 |
 
 - Repeat traffic: 13.9× less wall time, 160 → 5 upstream calls, hit TTFT p50 8 ms.
-  The 5 remaining calls are the 10 answers that hit `max_tokens` (`finish_reason: length`)
-  in the cold pass, minus those served from a paraphrase that had completed.
+  All 5 remaining misses are prompts whose cold-pass answer hit `max_tokens`
+  (`finish_reason: length`, 6 in the cold pass) and so was never cached.
 - Cold: 26 of 91 paraphrases were served the right answer from an earlier prompt
   of the same group.
 
