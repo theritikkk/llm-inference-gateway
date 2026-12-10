@@ -1,0 +1,28 @@
+{
+  "phase": "mutation",
+  "timestamp": "2026-12-10T09:19:26+00:00",
+  "seed": 0,
+  "git": {
+    "commit": "e9645bd59333be13e4c1a592952883bd0c8c55c3",
+    "branch": "chore/review-fixes",
+    "dirty": false
+  },
+  "uv_lock_sha256": "228f4e4e4acce06a81e46bce96bc1d13525456c04a94efd27cfb9b79fe0f78a8",
+  "hardware": {
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 8,
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.11.11",
+    "cpu": "Apple M3",
+    "memory_bytes": 17179869184
+  },
+  "redis_version": null,
+  "ollama_models": {},
+  "config": {
+    "paths": [
+      "src/gateway/cache/",
+      "src/gateway/router.py"
+    ]
+  }
+}
