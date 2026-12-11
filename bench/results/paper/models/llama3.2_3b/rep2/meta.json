@@ -1,0 +1,44 @@
+{
+  "phase": "models",
+  "timestamp": "2026-12-10T21:35:42+00:00",
+  "seed": 20261212,
+  "git": {
+    "commit": "bb9fccbada73a9eec403beb98f126bed647ba5db",
+    "branch": "chore/review-fixes",
+    "dirty": false
+  },
+  "uv_lock_sha256": "228f4e4e4acce06a81e46bce96bc1d13525456c04a94efd27cfb9b79fe0f78a8",
+  "hardware": {
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 8,
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.11.11",
+    "cpu": "Apple M3",
+    "memory_bytes": 17179869184
+  },
+  "redis_version": "8.4.0",
+  "ollama_models": {
+    "llama3.2:3b": {
+      "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "llama",
+        "families": [
+          "llama"
+        ],
+        "parameter_size": "3.2B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 131072,
+        "embedding_length": 3072,
+        "runner": "ggml"
+      }
+    }
+  },
+  "config": {
+    "max_tokens": 256,
+    "concurrency": 4,
+    "rep": 2
+  }
+}

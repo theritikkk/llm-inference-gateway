@@ -1,0 +1,181 @@
+{
+  "meta": {
+    "timestamp": "2026-12-10T10:32:16+00:00",
+    "machine": "Darwin arm64 / Python 3.11.11",
+    "backend": "ollama",
+    "upstream_model": "qwen2.5:3b",
+    "gateway": {
+      "threshold": 0.84,
+      "embedder": "fastembed:BAAI/bge-small-en-v1.5:384:v1",
+      "lookup_budget_ms": 500.0
+    },
+    "requests": 160,
+    "groups": 40,
+    "concurrency": 4,
+    "max_tokens": 256,
+    "seed": 20261211
+  },
+  "phases": {
+    "cache_off": {
+      "requests": 160,
+      "ok": 160,
+      "errors": 0,
+      "wall_s": 914.87,
+      "hit_rate": 0.0,
+      "hits": 0,
+      "hit_reasons": {},
+      "wrong_group_hits": 0,
+      "unattributed_hits": 0,
+      "seen_group_paraphrase_hits": 0,
+      "seen_group_paraphrases": 0,
+      "upstream_calls": 160,
+      "completion_tokens": 31298,
+      "ttft_ms": {
+        "all": {
+          "p50": 488.3078330021817,
+          "p95": 814.8792499996489,
+          "n": 160
+        },
+        "hit": {
+          "p50": null,
+          "p95": null,
+          "n": 0
+        },
+        "miss": {
+          "p50": 488.3078330021817,
+          "p95": 814.8792499996489,
+          "n": 160
+        }
+      },
+      "e2e_ms": {
+        "p50": 25929.242916005023,
+        "p95": 32695.657541997207,
+        "n": 160
+      },
+      "wrong_examples": [],
+      "error_examples": []
+    },
+    "cold": {
+      "requests": 160,
+      "ok": 160,
+      "errors": 0,
+      "wall_s": 769.85,
+      "hit_rate": 0.225,
+      "hits": 36,
+      "hit_reasons": {
+        "semantic": 36
+      },
+      "wrong_group_hits": 3,
+      "unattributed_hits": 0,
+      "seen_group_paraphrase_hits": 15,
+      "seen_group_paraphrases": 87,
+      "upstream_calls": 124,
+      "completion_tokens": 28370,
+      "ttft_ms": {
+        "all": {
+          "p50": 516.9814159962698,
+          "p95": 1061.642499997106,
+          "n": 160
+        },
+        "hit": {
+          "p50": 34.172916995885316,
+          "p95": 169.1747500008205,
+          "n": 36
+        },
+        "miss": {
+          "p50": 572.9954999987967,
+          "p95": 1062.5877089987625,
+          "n": 124
+        }
+      },
+      "e2e_ms": {
+        "p50": 18956.706750002922,
+        "p95": 38620.27533400396,
+        "n": 160
+      },
+      "wrong_examples": [
+        {
+          "prompt_id": "g13-p2",
+          "group": "g13",
+          "matched": "g14",
+          "similarity": 0.9279
+        },
+        {
+          "prompt_id": "g17-p1",
+          "group": "g17",
+          "matched": "g18",
+          "similarity": 0.8461
+        },
+        {
+          "prompt_id": "g40-p1",
+          "group": "g40",
+          "matched": "g21",
+          "similarity": 0.8471
+        }
+      ],
+      "error_examples": []
+    },
+    "repeat": {
+      "requests": 160,
+      "ok": 160,
+      "errors": 0,
+      "wall_s": 313.52,
+      "hit_rate": 0.7312,
+      "hits": 117,
+      "hit_reasons": {
+        "alias": 36,
+        "exact": 77,
+        "semantic": 4
+      },
+      "wrong_group_hits": 3,
+      "unattributed_hits": 0,
+      "seen_group_paraphrase_hits": 0,
+      "seen_group_paraphrases": 0,
+      "upstream_calls": 43,
+      "completion_tokens": 27855,
+      "ttft_ms": {
+        "all": {
+          "p50": 6.583458001841791,
+          "p95": 961.7458330030786,
+          "n": 160
+        },
+        "hit": {
+          "p50": 5.348541999410372,
+          "p95": 16.2228339977446,
+          "n": 117
+        },
+        "miss": {
+          "p50": 674.9182920029853,
+          "p95": 1104.8932500052615,
+          "n": 43
+        }
+      },
+      "e2e_ms": {
+        "p50": 9.418333997018635,
+        "p95": 29181.324334000237,
+        "n": 160
+      },
+      "wrong_examples": [
+        {
+          "prompt_id": "g17-p1",
+          "group": "g17",
+          "matched": "g18",
+          "similarity": 0.8461
+        },
+        {
+          "prompt_id": "g13-p2",
+          "group": "g13",
+          "matched": "g14",
+          "similarity": 0.9279
+        },
+        {
+          "prompt_id": "g40-p1",
+          "group": "g40",
+          "matched": "g21",
+          "similarity": 0.8471
+        }
+      ],
+      "error_examples": []
+    }
+  }
+}

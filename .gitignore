@@ -7,7 +7,7 @@ __pycache__/
 .local/
 *.log
 .DS_Store
-models/
+/models/
 bench/data/*.tmp
 *.egg-info/
 bench/results/archive/
