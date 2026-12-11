@@ -1,0 +1,37 @@
+{
+  "phase": "zipf",
+  "timestamp": "2026-12-11T01:58:39+00:00",
+  "seed": 20261210,
+  "git": {
+    "commit": "bb9fccbada73a9eec403beb98f126bed647ba5db",
+    "branch": "chore/review-fixes",
+    "dirty": false
+  },
+  "uv_lock_sha256": "228f4e4e4acce06a81e46bce96bc1d13525456c04a94efd27cfb9b79fe0f78a8",
+  "hardware": {
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 8,
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.11.11",
+    "cpu": "Apple M3",
+    "memory_bytes": 17179869184
+  },
+  "redis_version": "8.4.0",
+  "ollama_models": {},
+  "config": {
+    "rate": "1 per 2s",
+    "slots": 32,
+    "tokens": 128,
+    "duration": "10m",
+    "skews": "0.8 1.0 1.2",
+    "pool": 2000,
+    "mock": {
+      "ttft_ms": 1606.5,
+      "ttft_jitter_ms": 593.0,
+      "tokens_per_sec": 4.53,
+      "n": 160
+    },
+    "calibrated_from": "bench/results/real_model/real_model_requests.jsonl"
+  }
+}

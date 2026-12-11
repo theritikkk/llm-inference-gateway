@@ -45,7 +45,7 @@ for _ in $(seq 1 120); do curl -fsS "http://127.0.0.1:$PORT/readyz" >/dev/null 2
 
 upstream_total() {
   curl -fsS "http://127.0.0.1:$PORT/metrics" |
-    awk '/^gateway_upstream_requests_total/ {s += $NF} END {print s + 0}'
+    awk '/^gateway_upstream_requests_total.*outcome="attempt"/ {s += $NF} END {print s + 0}'
 }
 
 "$PY" -c "from bench.paper import meta; from pathlib import Path; meta.write(Path('$OUT'), meta.collect(phase='zipf', seed=$SEED, redis_url='$REDIS_URL', config={'rate': '$RATE per $TIME_UNIT', 'slots': $SLOTS, 'tokens': ${TOKENS:-128}, 'duration': '$DURATION', 'skews': '${SKEWS:-0.8 1.0 1.2}', 'pool': ${POOL:-2000}, 'mock': $CALIB, 'calibrated_from': '$CALIB_SRC'}))"
