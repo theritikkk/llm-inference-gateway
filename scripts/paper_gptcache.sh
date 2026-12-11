@@ -14,6 +14,7 @@ OUT="${OUT:-bench/results/paper/gptcache}"
 for ds in ${DATASETS:-qqp paws}; do
   echo "==> $ds"
   "$VENV/bin/python" -m bench.paper.gptcache_baseline score \
-    --pairs "$SRC/$ds/fastembed_BAAI_bge-small-en-v1.5" --out "$OUT/$ds"
+    --pairs "$SRC/$ds/fastembed_BAAI_bge-small-en-v1.5" --out "$OUT/$ds" \
+    ${SAMPLE:+--sample-per-split "$SAMPLE"}
   PYTHONPATH=src:. .venv/bin/python -m bench.paper.gptcache_baseline report "$OUT/$ds"
 done

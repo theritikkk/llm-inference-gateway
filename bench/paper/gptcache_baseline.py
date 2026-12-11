@@ -49,12 +49,26 @@ def _read_pairs(src: Path) -> list[dict[str, Any]]:
         return [json.loads(line) for line in fh]
 
 
+def sample_per_split(rows: list[dict[str, Any]], n: int, seed: int) -> list[dict[str, Any]]:
+    """A seeded random sample of up to n pairs from each split, in original order."""
+    import random
+
+    rng = random.Random(seed)
+    keep: set[int] = set()
+    for split in sorted({r["split"] for r in rows}):
+        idx = [i for i, r in enumerate(rows) if r["split"] == split]
+        keep.update(idx if len(idx) <= n else rng.sample(idx, n))
+    return [r for i, r in enumerate(rows) if i in keep]
+
+
 def score(args: argparse.Namespace) -> int:
     import numpy as np
     from gptcache.embedding import Onnx
     from gptcache.similarity_evaluation import OnnxModelEvaluation
 
     rows = _read_pairs(Path(args.pairs))
+    if args.sample_per_split:
+        rows = sample_per_split(rows, args.sample_per_split, args.seed)
     if args.limit:
         rows = rows[: args.limit]
     enc = Onnx()
@@ -80,7 +94,7 @@ def score(args: argparse.Namespace) -> int:
             {**base, "similarity": float(s), "guard": None, "exact": exact}
         )
         if (i + 1) % 500 == 0:
-            print(f"  {i + 1}/{len(rows)}")
+            print(f"  {i + 1}/{len(rows)}", flush=True)
     for arm, rs in scored.items():
         d = out / arm
         d.mkdir(exist_ok=True)
@@ -93,6 +107,8 @@ def score(args: argparse.Namespace) -> int:
             {
                 "source": args.pairs,
                 "n": len(rows),
+                "sample_per_split": args.sample_per_split,
+                "seed": args.seed,
                 "wall_s": time.perf_counter() - t0,
                 "gptcache_version": __import__("gptcache").__version__,
                 "end_to_end_check": check,
@@ -171,6 +187,8 @@ def main() -> int:
     a.add_argument("--pairs", required=True)
     a.add_argument("--out", required=True)
     a.add_argument("--limit", type=int)
+    a.add_argument("--sample-per-split", type=int)
+    a.add_argument("--seed", type=int, default=20261210)
     a.add_argument("--check", type=int, default=100)
     b = sub.add_parser("report")
     b.add_argument("dir")
