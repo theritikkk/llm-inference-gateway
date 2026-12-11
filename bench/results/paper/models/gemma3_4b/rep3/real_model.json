@@ -1,0 +1,192 @@
+{
+  "meta": {
+    "timestamp": "2026-12-11T18:49:30+00:00",
+    "machine": "Darwin arm64 / Python 3.11.11",
+    "backend": "ollama",
+    "upstream_model": "gemma3:4b",
+    "gateway": {
+      "threshold": 0.84,
+      "embedder": "fastembed:BAAI/bge-small-en-v1.5:384:v1",
+      "lookup_budget_ms": 500.0
+    },
+    "requests": 160,
+    "groups": 40,
+    "concurrency": 4,
+    "max_tokens": 256,
+    "seed": 20261213
+  },
+  "phases": {
+    "cache_off": {
+      "requests": 160,
+      "ok": 160,
+      "errors": 0,
+      "wall_s": 840.99,
+      "hit_rate": 0.0,
+      "hits": 0,
+      "hit_reasons": {},
+      "wrong_group_hits": 0,
+      "unattributed_hits": 0,
+      "seen_group_paraphrase_hits": 0,
+      "seen_group_paraphrases": 0,
+      "upstream_calls": 160,
+      "completion_tokens": 15169,
+      "ttft_ms": {
+        "all": {
+          "p50": 1494.1600410093088,
+          "p95": 2503.9095829997677,
+          "n": 160
+        },
+        "hit": {
+          "p50": null,
+          "p95": null,
+          "n": 0
+        },
+        "miss": {
+          "p50": 1494.1600410093088,
+          "p95": 2503.9095829997677,
+          "n": 160
+        }
+      },
+      "e2e_ms": {
+        "p50": 18271.389458997874,
+        "p95": 52006.78591700853,
+        "n": 160
+      },
+      "wrong_examples": [],
+      "error_examples": []
+    },
+    "cold": {
+      "requests": 160,
+      "ok": 160,
+      "errors": 0,
+      "wall_s": 555.58,
+      "hit_rate": 0.2562,
+      "hits": 41,
+      "hit_reasons": {
+        "semantic": 41
+      },
+      "wrong_group_hits": 4,
+      "unattributed_hits": 0,
+      "seen_group_paraphrase_hits": 23,
+      "seen_group_paraphrases": 90,
+      "upstream_calls": 119,
+      "completion_tokens": 14633,
+      "ttft_ms": {
+        "all": {
+          "p50": 1200.3305419930257,
+          "p95": 2207.8719580022153,
+          "n": 160
+        },
+        "hit": {
+          "p50": 45.41762499138713,
+          "p95": 163.50100000272505,
+          "n": 41
+        },
+        "miss": {
+          "p50": 1391.3473330030683,
+          "p95": 2468.920415994944,
+          "n": 119
+        }
+      },
+      "e2e_ms": {
+        "p50": 11630.800957995234,
+        "p95": 39630.29500000994,
+        "n": 160
+      },
+      "wrong_examples": [
+        {
+          "prompt_id": "g11-p3",
+          "group": "g11",
+          "matched": "g09",
+          "similarity": 0.8742
+        },
+        {
+          "prompt_id": "g21-p2",
+          "group": "g21",
+          "matched": "g40",
+          "similarity": 0.8471
+        },
+        {
+          "prompt_id": "g19-p1",
+          "group": "g19",
+          "matched": "g25",
+          "similarity": 0.8667
+        },
+        {
+          "prompt_id": "g13-p2",
+          "group": "g13",
+          "matched": "g14",
+          "similarity": 0.9025
+        }
+      ],
+      "error_examples": []
+    },
+    "repeat": {
+      "requests": 160,
+      "ok": 160,
+      "errors": 0,
+      "wall_s": 86.73,
+      "hit_rate": 0.9625,
+      "hits": 154,
+      "hit_reasons": {
+        "exact": 113,
+        "alias": 41
+      },
+      "wrong_group_hits": 4,
+      "unattributed_hits": 0,
+      "seen_group_paraphrase_hits": 0,
+      "seen_group_paraphrases": 0,
+      "upstream_calls": 6,
+      "completion_tokens": 14633,
+      "ttft_ms": {
+        "all": {
+          "p50": 6.480292009655386,
+          "p95": 19.182334013748914,
+          "n": 160
+        },
+        "hit": {
+          "p50": 6.451499997638166,
+          "p95": 16.448415990453213,
+          "n": 154
+        },
+        "miss": {
+          "p50": 1868.7184169830289,
+          "p95": 2035.0344590260647,
+          "n": 6
+        }
+      },
+      "e2e_ms": {
+        "p50": 9.12191701354459,
+        "p95": 22.5159999972675,
+        "n": 160
+      },
+      "wrong_examples": [
+        {
+          "prompt_id": "g19-p1",
+          "group": "g19",
+          "matched": "g25",
+          "similarity": 0.8667
+        },
+        {
+          "prompt_id": "g13-p2",
+          "group": "g13",
+          "matched": "g14",
+          "similarity": 0.9025
+        },
+        {
+          "prompt_id": "g11-p3",
+          "group": "g11",
+          "matched": "g09",
+          "similarity": 0.8742
+        },
+        {
+          "prompt_id": "g21-p2",
+          "group": "g21",
+          "matched": "g40",
+          "similarity": 0.8471
+        }
+      ],
+      "error_examples": []
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "phase": "models",
+  "timestamp": "2026-12-11T18:00:30+00:00",
+  "seed": 20261212,
+  "git": {
+    "commit": "a15c280757104652984e03d3c7a2d36eaa3ea071",
+    "branch": "chore/review-fixes",
+    "dirty": false
+  },
+  "uv_lock_sha256": "228f4e4e4acce06a81e46bce96bc1d13525456c04a94efd27cfb9b79fe0f78a8",
+  "hardware": {
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 8,
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.11.11",
+    "cpu": "Apple M3",
+    "memory_bytes": 17179869184
+  },
+  "redis_version": "8.4.0",
+  "ollama_models": {
+    "gemma3:4b": {
+      "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+      "details": {
+        "parent_model": "dhiltgen/gemma3:4b-it-q4_K_M-llamacpp",
+        "format": "gguf",
+        "family": "gemma3",
+        "families": [
+          "gemma3",
+          "clip"
+        ],
+        "parameter_size": "3.9B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 131072,
+        "embedding_length": 2560,
+        "runner": "llamacpp"
+      }
+    }
+  },
+  "config": {
+    "max_tokens": 256,
+    "concurrency": 4,
+    "rep": 2
+  }
+}
