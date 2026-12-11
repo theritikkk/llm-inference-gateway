@@ -1,0 +1,1 @@
+killing pod/gateway-55679767c8-pkh42 at t=20s

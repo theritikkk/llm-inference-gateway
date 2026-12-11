@@ -1,0 +1,14 @@
+{
+  "mode": "hitrate",
+  "replicas": 4,
+  "requests": 400,
+  "ok": 400,
+  "distinct_prompts": 40,
+  "hits": 234,
+  "hit_rate": 0.585,
+  "hit_rate_ci": [
+    0.5361289851942794,
+    0.6322539247688901
+  ],
+  "exact_repeat_ceiling": 0.9
+}
