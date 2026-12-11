@@ -1,0 +1,26 @@
+{
+  "phase": "lmsys",
+  "timestamp": "2026-12-11T07:48:38+00:00",
+  "seed": 20261210,
+  "git": {
+    "commit": "539ce662eb01224de4114e8a255fc5d6b520dafd",
+    "branch": "chore/review-fixes",
+    "dirty": false
+  },
+  "uv_lock_sha256": "228f4e4e4acce06a81e46bce96bc1d13525456c04a94efd27cfb9b79fe0f78a8",
+  "hardware": {
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 8,
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.11.11",
+    "cpu": "Apple M3",
+    "memory_bytes": 17179869184
+  },
+  "redis_version": null,
+  "ollama_models": {},
+  "config": {
+    "embedder": "fastembed:BAAI/bge-small-en-v1.5",
+    "n": 20000
+  }
+}
