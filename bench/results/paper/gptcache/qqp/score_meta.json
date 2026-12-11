@@ -1,0 +1,12 @@
+{
+  "source": "bench/results/paper/cache_safety/qqp/fastembed_BAAI_bge-small-en-v1.5",
+  "n": 2000,
+  "sample_per_split": 1000,
+  "seed": 20261210,
+  "wall_s": 1422.699762416014,
+  "gptcache_version": "0.1.44",
+  "end_to_end_check": {
+    "pairs": 100,
+    "mismatches": 0
+  }
+}
