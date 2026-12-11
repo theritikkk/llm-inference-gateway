@@ -52,7 +52,20 @@ k rollout restart deploy/gateway >/dev/null
 for d in redis redis-cache mock-local embedding gateway; do k rollout status "deploy/$d" --timeout=600s; done
 k get pods -o wide >"$OUT/pods.txt"
 
-"$PY" -c "from bench.paper import meta; from pathlib import Path; meta.write(Path('$OUT'), meta.collect(phase='kind', seed=20261210, config={'cluster': '3 nodes (kind)', 'replicas': '${REPLICAS:-1 2 4}', 'kind': '$(kind version)', 'kubectl': '$(kubectl version --client -o json | tr -d "\n" | sed "s/\"/'/g")'}))"
+KIND_VERSION="$(kind version)" KUBECTL_VERSION="$(kubectl version --client 2>/dev/null | head -1)" \
+  REPLICAS_LIST="${REPLICAS:-1 2 4}" OUT_DIR="$OUT" "$PY" - <<'PYEOF'
+import os
+from pathlib import Path
+
+from bench.paper import meta
+
+meta.write(Path(os.environ["OUT_DIR"]), meta.collect(phase="kind", seed=20261210, config={
+    "cluster": "3 nodes (kind)",
+    "replicas": os.environ["REPLICAS_LIST"],
+    "kind": os.environ["KIND_VERSION"],
+    "kubectl": os.environ["KUBECTL_VERSION"],
+}))
+PYEOF
 
 for n in ${REPLICAS:-1 2 4}; do
   echo "==> gateway replicas=$n"
