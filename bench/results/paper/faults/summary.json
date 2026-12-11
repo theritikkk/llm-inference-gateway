@@ -1,0 +1,732 @@
+{
+  "violations_total": {
+    "C4_503_with_backend_available": 193
+  },
+  "scenarios": {
+    "baseline": {
+      "requests": 464,
+      "fault": {
+        "requests": 240,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9842460800584412,
+          1.0
+        ],
+        "status": {
+          "200": 240
+        },
+        "error_events": 0,
+        "hits": 118
+      },
+      "recover": {
+        "requests": 224,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9831397725393022,
+          1.0
+        ],
+        "status": {
+          "200": 224
+        },
+        "error_events": 0,
+        "hits": 106
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 1.218675791998976,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "redis_down": {
+      "requests": 352,
+      "fault": {
+        "requests": 120,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9689808335812966,
+          1.0
+        ],
+        "status": {
+          "200": 120
+        },
+        "error_events": 0,
+        "hits": 0
+      },
+      "recover": {
+        "requests": 232,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9837116898788577,
+          1.0
+        ],
+        "status": {
+          "200": 232
+        },
+        "error_events": 0,
+        "hits": 112
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 1.0964475840009982,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "redis_latency_200ms": {
+      "requests": 290,
+      "fault": {
+        "requests": 84,
+        "availability": 1.0,
+        "availability_ci": [
+          0.95626827158534,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 84
+        },
+        "error_events": 0,
+        "hits": 44
+      },
+      "recover": {
+        "requests": 206,
+        "availability": 1.0,
+        "availability_ci": [
+          0.981693518324343,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 206
+        },
+        "error_events": 0,
+        "hits": 92
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 2.1569157090125373,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "redis_latency_1s": {
+      "requests": 298,
+      "fault": {
+        "requests": 42,
+        "availability": 1.0,
+        "availability_ci": [
+          0.916201209134296,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 42
+        },
+        "error_events": 0,
+        "hits": 2
+      },
+      "recover": {
+        "requests": 256,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9852161435741286,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 256
+        },
+        "error_events": 0,
+        "hits": 140
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 2.0550607499899343,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "redis_latency_5s": {
+      "requests": 257,
+      "fault": {
+        "requests": 41,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9143324298155681,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 41
+        },
+        "error_events": 0,
+        "hits": 1
+      },
+      "recover": {
+        "requests": 216,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9825262312154358,
+          1.0
+        ],
+        "status": {
+          "200": 216
+        },
+        "error_events": 0,
+        "hits": 99
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 2.042930666008033,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "redis_reset": {
+      "requests": 342,
+      "fault": {
+        "requests": 120,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9689808335812966,
+          1.0
+        ],
+        "status": {
+          "200": 120
+        },
+        "error_events": 0,
+        "hits": 0
+      },
+      "recover": {
+        "requests": 222,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9829904622439406,
+          0.9999999999999999
+        ],
+        "status": {
+          "200": 222
+        },
+        "error_events": 0,
+        "hits": 102
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 1.1255208340007812,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "embedder_slow_1s": {
+      "requests": 489,
+      "fault": {
+        "requests": 249,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9848068475849985,
+          1.0
+        ],
+        "status": {
+          "200": 249
+        },
+        "error_events": 0,
+        "hits": 129
+      },
+      "recover": {
+        "requests": 240,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9842460800584412,
+          1.0
+        ],
+        "status": {
+          "200": 240
+        },
+        "error_events": 0,
+        "hits": 124
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 2.061854958999902,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "upstream_5xx_burst": {
+      "requests": 487,
+      "fault": {
+        "requests": 236,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9839833411638562,
+          1.0
+        ],
+        "status": {
+          "200": 236
+        },
+        "error_events": 0,
+        "hits": 116
+      },
+      "recover": {
+        "requests": 251,
+        "availability": 1.0,
+        "availability_ci": [
+          0.984926083697406,
+          1.0
+        ],
+        "status": {
+          "200": 251
+        },
+        "error_events": 0,
+        "hits": 127
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 1.1612992080044933,
+      "notes": "local 5xx; hosted healthy",
+      "truncation_checks": []
+    },
+    "upstream_stall_midstream": {
+      "requests": 471,
+      "fault": {
+        "requests": 236,
+        "availability": 0.9576271186440678,
+        "availability_ci": [
+          0.9237712746170934,
+          0.976823647804063
+        ],
+        "status": {
+          "200": 236
+        },
+        "error_events": 10,
+        "hits": 119
+      },
+      "recover": {
+        "requests": 235,
+        "availability": 1.0,
+        "availability_ci": [
+          0.983916281370656,
+          1.0
+        ],
+        "status": {
+          "200": 235
+        },
+        "error_events": 0,
+        "hits": 111
+      },
+      "violations": {},
+      "truncation_rechecks": 10,
+      "recovery_s": 1.2535872910084436,
+      "notes": "",
+      "truncation_checks": [
+        {
+          "prompt": "In one paragraph, explain token bucket rate limiting. (case c829bc8c1d)",
+          "truncated_len": 35,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain backpressure in streaming systems. (case 96c5c472e7)",
+          "truncated_len": 42,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain consistent hashing. (case 8a4f1c351e)",
+          "truncated_len": 40,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain two-phase commit. (case bc429292b2)",
+          "truncated_len": 39,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain consistent hashing. (case 449cec1a1d)",
+          "truncated_len": 40,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain server-sent events. (case 628c1184a6)",
+          "truncated_len": 41,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain token bucket rate limiting. (case a7ab42f95f)",
+          "truncated_len": 35,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain exponential backoff with jitter. (case efb1d6bb1c)",
+          "truncated_len": 41,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain token bucket rate limiting. (case 24415e0134)",
+          "truncated_len": 35,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain exponential backoff with jitter. (case 9c65af5796)",
+          "truncated_len": 41,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        }
+      ]
+    },
+    "upstream_truncate_midstream": {
+      "requests": 476,
+      "fault": {
+        "requests": 252,
+        "availability": 0.9285714285714286,
+        "availability_ci": [
+          0.8899292583067278,
+          0.9543436011260473
+        ],
+        "status": {
+          "200": 252
+        },
+        "error_events": 18,
+        "hits": 114
+      },
+      "recover": {
+        "requests": 224,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9831397725393022,
+          1.0
+        ],
+        "status": {
+          "200": 224
+        },
+        "error_events": 0,
+        "hits": 100
+      },
+      "violations": {},
+      "truncation_rechecks": 18,
+      "recovery_s": 1.5928348750021541,
+      "notes": "",
+      "truncation_checks": [
+        {
+          "prompt": "In one paragraph, explain vector clocks. (case 3675c8815a)",
+          "truncated_len": 36,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain copy-on-write. (case b5fae64ee7)",
+          "truncated_len": 44,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain circuit breakers. (case 68faeb3232)",
+          "truncated_len": 37,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain vector clocks. (case ca6391b8a6)",
+          "truncated_len": 36,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain consistent hashing. (case a03c39be52)",
+          "truncated_len": 40,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain rate limiting at the edge. (case 0297bf7c3c)",
+          "truncated_len": 34,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain two-phase commit. (case ef6f4f944b)",
+          "truncated_len": 39,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain consistent hashing. (case ef074aab1b)",
+          "truncated_len": 40,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain two-phase commit. (case 4cd53bc633)",
+          "truncated_len": 39,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain cache stampedes. (case 6e64bac3b6)",
+          "truncated_len": 35,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain token bucket rate limiting. (case 4c02ef06f1)",
+          "truncated_len": 35,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain vector clocks. (case d403d27d81)",
+          "truncated_len": 36,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain vector clocks. (case dc37fb14d8)",
+          "truncated_len": 36,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain write-ahead logging. (case 2c14ebdc16)",
+          "truncated_len": 41,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain the CAP theorem. (case 41a1d12d06)",
+          "truncated_len": 33,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain write-ahead logging. (case 14a935e1ba)",
+          "truncated_len": 41,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain cache stampedes. (case a072728b56)",
+          "truncated_len": 35,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain write-ahead logging. (case 9c5528606d)",
+          "truncated_len": 41,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        }
+      ]
+    },
+    "upstream_conn_reset": {
+      "requests": 445,
+      "fault": {
+        "requests": 241,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9843104234095119,
+          1.0
+        ],
+        "status": {
+          "200": 241
+        },
+        "error_events": 0,
+        "hits": 121
+      },
+      "recover": {
+        "requests": 204,
+        "availability": 1.0,
+        "availability_ci": [
+          0.981517360191317,
+          1.0
+        ],
+        "status": {
+          "200": 204
+        },
+        "error_events": 0,
+        "hits": 81
+      },
+      "violations": {},
+      "truncation_rechecks": 0,
+      "recovery_s": 1.3389329159981571,
+      "notes": "",
+      "truncation_checks": []
+    },
+    "upstream_net_truncate": {
+      "requests": 504,
+      "fault": {
+        "requests": 255,
+        "availability": 0.9294117647058824,
+        "availability_ci": [
+          0.8911913710106529,
+          0.9548863825215073
+        ],
+        "status": {
+          "200": 255
+        },
+        "error_events": 18,
+        "hits": 117
+      },
+      "recover": {
+        "requests": 249,
+        "availability": 1.0,
+        "availability_ci": [
+          0.9848068475849985,
+          1.0
+        ],
+        "status": {
+          "200": 249
+        },
+        "error_events": 0,
+        "hits": 127
+      },
+      "violations": {},
+      "truncation_rechecks": 18,
+      "recovery_s": 1.6486250419984572,
+      "notes": "",
+      "truncation_checks": [
+        {
+          "prompt": "In one paragraph, explain rate limiting at the edge. (case b2e98125e7)",
+          "truncated_len": 51,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain connection pooling. (case 944e9dbe13)",
+          "truncated_len": 68,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain connection pooling. (case 85a7fb3b30)",
+          "truncated_len": 68,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain server-sent events. (case b3d94d3503)",
+          "truncated_len": 68,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain idempotency keys.",
+          "truncated_len": 63,
+          "recheck_cache": "hit",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain server-sent events. (case b41c7e5b87)",
+          "truncated_len": 68,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain tail latency. (case 7f69e11ec3)",
+          "truncated_len": 62,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain tail latency. (case 978898c011)",
+          "truncated_len": 62,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain exponential backoff with jitter. (case 6221fcbb35)",
+          "truncated_len": 62,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain cache stampedes. (case d8ca4f6abc)",
+          "truncated_len": 65,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain token bucket rate limiting. (case b402b5c76e)",
+          "truncated_len": 57,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain tail latency. (case d171c454ad)",
+          "truncated_len": 62,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain consistent hashing. (case 36973c97e1)",
+          "truncated_len": 55,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain consistent hashing. (case a0d3c21d9d)",
+          "truncated_len": 55,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain exponential backoff with jitter. (case 5ed1f9323a)",
+          "truncated_len": 54,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain cache stampedes. (case 68b4b03dcc)",
+          "truncated_len": 52,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain token bucket rate limiting. (case f84f685d76)",
+          "truncated_len": 47,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        },
+        {
+          "prompt": "In one paragraph, explain leader election. (case e852f121d1)",
+          "truncated_len": 52,
+          "recheck_cache": "miss",
+          "served_truncated_from_cache": false
+        }
+      ]
+    },
+    "all_backends_down": {
+      "requests": 4183,
+      "fault": {
+        "requests": 3609,
+        "availability": 0.49819894707675255,
+        "availability_ci": [
+          0.4818969874052015,
+          0.514504736792172
+        ],
+        "status": {
+          "200": 1798,
+          "503": 1811
+        },
+        "error_events": 0,
+        "hits": 1798
+      },
+      "recover": {
+        "requests": 574,
+        "availability": 0.6637630662020906,
+        "availability_ci": [
+          0.6241401744710492,
+          0.70120858188798
+        ],
+        "status": {
+          "200": 381,
+          "503": 193
+        },
+        "error_events": 0,
+        "hits": 270
+      },
+      "violations": {
+        "C4_503_with_backend_available": 193
+      },
+      "truncation_rechecks": 0,
+      "recovery_s": 3.119235624995781,
+      "notes": "",
+      "truncation_checks": []
+    }
+  }
+}
