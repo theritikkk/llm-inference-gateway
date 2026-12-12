@@ -1,0 +1,422 @@
+{
+  "gemma3_4b": {
+    "reps": 1,
+    "cache_off": {
+      "hit_rate": {
+        "mean": 0.0,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p50_ms": {
+        "mean": 1122.025083983317,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p95_ms": {
+        "mean": 1730.567417020211,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_hit_p50_ms": {
+        "mean": null,
+        "ci": null,
+        "n": 0
+      },
+      "ttft_miss_p50_ms": {
+        "mean": 1122.025083983317,
+        "ci": null,
+        "n": 1
+      },
+      "wall_s": {
+        "mean": 731.14,
+        "ci": null,
+        "n": 1
+      },
+      "upstream_calls": {
+        "mean": 160,
+        "ci": null,
+        "n": 1
+      },
+      "errors": 0,
+      "wrong_hits": 0,
+      "hits": 0,
+      "wrong_hit_rate": null,
+      "wrong_hit_ci": null
+    },
+    "cold": {
+      "hit_rate": {
+        "mean": 0.2625,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p50_ms": {
+        "mean": 1063.4788750030566,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p95_ms": {
+        "mean": 1967.4607920169365,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_hit_p50_ms": {
+        "mean": 42.30620901216753,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_miss_p50_ms": {
+        "mean": 1227.819791994989,
+        "ci": null,
+        "n": 1
+      },
+      "wall_s": {
+        "mean": 563.96,
+        "ci": null,
+        "n": 1
+      },
+      "upstream_calls": {
+        "mean": 118,
+        "ci": null,
+        "n": 1
+      },
+      "errors": 0,
+      "wrong_hits": 5,
+      "hits": 42,
+      "wrong_hit_rate": 0.11904761904761904,
+      "wrong_hit_ci": [
+        0.05193803327758237,
+        0.25000390262009675
+      ]
+    },
+    "repeat": {
+      "hit_rate": {
+        "mean": 1.0,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p50_ms": {
+        "mean": 6.405499996617436,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p95_ms": {
+        "mean": 13.078332995064557,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_hit_p50_ms": {
+        "mean": 6.405499996617436,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_miss_p50_ms": {
+        "mean": null,
+        "ci": null,
+        "n": 0
+      },
+      "wall_s": {
+        "mean": 0.46,
+        "ci": null,
+        "n": 1
+      },
+      "upstream_calls": {
+        "mean": 0,
+        "ci": null,
+        "n": 1
+      },
+      "errors": 0,
+      "wrong_hits": 5,
+      "hits": 160,
+      "wrong_hit_rate": 0.03125,
+      "wrong_hit_ci": [
+        0.013420516687644407,
+        0.07106029128564172
+      ]
+    },
+    "repeat_wall_speedup": {
+      "mean": 1589.4347826086955,
+      "ci": null,
+      "n": 1
+    }
+  },
+  "llama3.2_3b": {
+    "reps": 1,
+    "cache_off": {
+      "hit_rate": {
+        "mean": 0.0,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p50_ms": {
+        "mean": 578.0965000158176,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p95_ms": {
+        "mean": 805.9472080203705,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_hit_p50_ms": {
+        "mean": null,
+        "ci": null,
+        "n": 0
+      },
+      "ttft_miss_p50_ms": {
+        "mean": 578.0965000158176,
+        "ci": null,
+        "n": 1
+      },
+      "wall_s": {
+        "mean": 2504.79,
+        "ci": null,
+        "n": 1
+      },
+      "upstream_calls": {
+        "mean": 160,
+        "ci": null,
+        "n": 1
+      },
+      "errors": 0,
+      "wrong_hits": 0,
+      "hits": 0,
+      "wrong_hit_rate": null,
+      "wrong_hit_ci": null
+    },
+    "cold": {
+      "hit_rate": {
+        "mean": 0.2562,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p50_ms": {
+        "mean": 703.7266249826644,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p95_ms": {
+        "mean": 1485.3231250017416,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_hit_p50_ms": {
+        "mean": 68.51395897683688,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_miss_p50_ms": {
+        "mean": 773.2989999931306,
+        "ci": null,
+        "n": 1
+      },
+      "wall_s": {
+        "mean": 2062.74,
+        "ci": null,
+        "n": 1
+      },
+      "upstream_calls": {
+        "mean": 119,
+        "ci": null,
+        "n": 1
+      },
+      "errors": 0,
+      "wrong_hits": 4,
+      "hits": 41,
+      "wrong_hit_rate": 0.0975609756097561,
+      "wrong_hit_ci": [
+        0.03859708489808934,
+        0.22547681305523387
+      ]
+    },
+    "repeat": {
+      "hit_rate": {
+        "mean": 1.0,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p50_ms": {
+        "mean": 8.055417012656108,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p95_ms": {
+        "mean": 16.798166994703934,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_hit_p50_ms": {
+        "mean": 8.055417012656108,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_miss_p50_ms": {
+        "mean": null,
+        "ci": null,
+        "n": 0
+      },
+      "wall_s": {
+        "mean": 0.93,
+        "ci": null,
+        "n": 1
+      },
+      "upstream_calls": {
+        "mean": 0,
+        "ci": null,
+        "n": 1
+      },
+      "errors": 0,
+      "wrong_hits": 4,
+      "hits": 160,
+      "wrong_hit_rate": 0.025,
+      "wrong_hit_ci": [
+        0.009763992546262524,
+        0.06250989286666742
+      ]
+    },
+    "repeat_wall_speedup": {
+      "mean": 2693.322580645161,
+      "ci": null,
+      "n": 1
+    }
+  },
+  "qwen2.5_3b": {
+    "reps": 1,
+    "cache_off": {
+      "hit_rate": {
+        "mean": 0.0,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p50_ms": {
+        "mean": 538.304416986648,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p95_ms": {
+        "mean": 763.3663340238854,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_hit_p50_ms": {
+        "mean": null,
+        "ci": null,
+        "n": 0
+      },
+      "ttft_miss_p50_ms": {
+        "mean": 538.304416986648,
+        "ci": null,
+        "n": 1
+      },
+      "wall_s": {
+        "mean": 1217.48,
+        "ci": null,
+        "n": 1
+      },
+      "upstream_calls": {
+        "mean": 160,
+        "ci": null,
+        "n": 1
+      },
+      "errors": 0,
+      "wrong_hits": 0,
+      "hits": 0,
+      "wrong_hit_rate": null,
+      "wrong_hit_ci": null
+    },
+    "cold": {
+      "hit_rate": {
+        "mean": 0.2625,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p50_ms": {
+        "mean": 472.68266702303663,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p95_ms": {
+        "mean": 868.5606250073761,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_hit_p50_ms": {
+        "mean": 35.61837499728426,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_miss_p50_ms": {
+        "mean": 529.8323750030249,
+        "ci": null,
+        "n": 1
+      },
+      "wall_s": {
+        "mean": 786.67,
+        "ci": null,
+        "n": 1
+      },
+      "upstream_calls": {
+        "mean": 118,
+        "ci": null,
+        "n": 1
+      },
+      "errors": 0,
+      "wrong_hits": 5,
+      "hits": 42,
+      "wrong_hit_rate": 0.11904761904761904,
+      "wrong_hit_ci": [
+        0.05193803327758237,
+        0.25000390262009675
+      ]
+    },
+    "repeat": {
+      "hit_rate": {
+        "mean": 1.0,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p50_ms": {
+        "mean": 5.612625012872741,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_p95_ms": {
+        "mean": 7.6330000010784715,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_hit_p50_ms": {
+        "mean": 5.612625012872741,
+        "ci": null,
+        "n": 1
+      },
+      "ttft_miss_p50_ms": {
+        "mean": null,
+        "ci": null,
+        "n": 0
+      },
+      "wall_s": {
+        "mean": 0.46,
+        "ci": null,
+        "n": 1
+      },
+      "upstream_calls": {
+        "mean": 0,
+        "ci": null,
+        "n": 1
+      },
+      "errors": 0,
+      "wrong_hits": 5,
+      "hits": 160,
+      "wrong_hit_rate": 0.03125,
+      "wrong_hit_ci": [
+        0.013420516687644407,
+        0.07106029128564172
+      ]
+    },
+    "repeat_wall_speedup": {
+      "mean": 2646.695652173913,
+      "ci": null,
+      "n": 1
+    }
+  }
+}
