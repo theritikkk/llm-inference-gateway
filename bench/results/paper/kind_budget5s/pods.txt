@@ -1,0 +1,10 @@
+NAME                          READY   STATUS        RESTARTS   AGE     IP            NODE                   NOMINATED NODE   READINESS GATES
+bench-869c7c78ff-llzzr        1/1     Running       0          6m38s   10.244.1.2    llm-gw-paper-worker2   <none>           <none>
+embedding-6f74487c5b-2p8c8    1/1     Running       0          6m38s   10.244.1.7    llm-gw-paper-worker2   <none>           <none>
+embedding-6f74487c5b-8fzl4    0/1     Running       0          7s      10.244.2.7    llm-gw-paper-worker    <none>           <none>
+gateway-5449c7dc4b-4czrr      1/1     Running       0          7s      10.244.1.10   llm-gw-paper-worker2   <none>           <none>
+gateway-5449c7dc4b-x6mx4      1/1     Running       0          14s     10.244.2.6    llm-gw-paper-worker    <none>           <none>
+gateway-86f54bbc5b-vrx7c      1/1     Terminating   0          4m15s   10.244.1.9    llm-gw-paper-worker2   <none>           <none>
+mock-local-6c9f6c97cc-chx9n   1/1     Running       0          6m38s   10.244.1.4    llm-gw-paper-worker2   <none>           <none>
+redis-6b68d6f858-8fgbp        1/1     Running       0          6m38s   10.244.1.5    llm-gw-paper-worker2   <none>           <none>
+redis-cache-f4bc889b6-xbqh4   1/1     Running       0          6m38s   10.244.1.6    llm-gw-paper-worker2   <none>           <none>

@@ -14,6 +14,15 @@ CTX="kind-$CLUSTER"
 export PYTHONPATH=src:.
 mkdir -p "$OUT" .local/paper
 k() { kubectl --context "$CTX" -n "$NS" "$@"; }
+# Cache, single-flight and embedding counters from every gateway pod, so an odd
+# hit rate can be traced to its cause (lookup budget, flight, store errors).
+metrics() {
+  for pod in $(k get pods -l app=gateway -o name); do
+    echo "## $pod"
+    k exec "$pod" -- python -c "import urllib.request as u; print(u.urlopen('http://127.0.0.1:8080/metrics').read().decode())" |
+      grep -E '^gateway_(cache|singleflight|embed|upstream_requests)' || true
+  done
+}
 
 cat >.local/paper/kind.yaml <<YAML
 kind: Cluster
@@ -48,12 +57,17 @@ k create secret generic gateway-secrets \
   --dry-run=client -o yaml | kubectl --context "$CTX" apply -f - >/dev/null
 # The HPA pins the replica count for the EKS measurement; remove it to scale by hand.
 k delete hpa gateway --ignore-not-found >/dev/null
+# LOOKUP_BUDGET_MS overrides the 500 ms cache-lookup budget: the kind embedder
+# is CPU-starved, so the default budget measures overload, not the cache.
+if [ -n "${LOOKUP_BUDGET_MS:-}" ]; then
+  k set env deploy/gateway GATEWAY_CACHE_LOOKUP_BUDGET_MS="$LOOKUP_BUDGET_MS" >/dev/null
+fi
 k rollout restart deploy/gateway >/dev/null
 for d in redis redis-cache mock-local embedding gateway; do k rollout status "deploy/$d" --timeout=600s; done
 k get pods -o wide >"$OUT/pods.txt"
 
 KIND_VERSION="$(kind version)" KUBECTL_VERSION="$(kubectl version --client 2>/dev/null | head -1)" \
-  REPLICAS_LIST="${REPLICAS:-1 2 4}" OUT_DIR="$OUT" "$PY" - <<'PYEOF'
+  REPLICAS_LIST="${REPLICAS:-1 2 4}" OUT_DIR="$OUT" LOOKUP_BUDGET_MS="${LOOKUP_BUDGET_MS:-}" "$PY" - <<'PYEOF'
 import os
 from pathlib import Path
 
@@ -64,6 +78,7 @@ meta.write(Path(os.environ["OUT_DIR"]), meta.collect(phase="kind", seed=20261210
     "replicas": os.environ["REPLICAS_LIST"],
     "kind": os.environ["KIND_VERSION"],
     "kubectl": os.environ["KUBECTL_VERSION"],
+    "lookup_budget_ms": os.environ.get("LOOKUP_BUDGET_MS") or "500 (default)",
 }))
 PYEOF
 
@@ -74,6 +89,8 @@ for n in ${REPLICAS:-1 2 4}; do
   k exec deploy/redis-cache -- redis-cli FLUSHALL >/dev/null
   "$PY" -m bench.paper.kind_probe coalesce --replicas "$n" --out "$OUT" --bursts "${BURSTS:-20}" --n "${N:-16}"
   "$PY" -m bench.paper.kind_probe hitrate --replicas "$n" --out "$OUT" --requests "${REQUESTS:-400}"
+  metrics >"$OUT/replicas$n/metrics.txt" 2>&1 || true
+  k logs -l app=gateway --tail=-1 --prefix >"$OUT/replicas$n/gateway.log.txt" 2>&1 || true
   if [ "$n" -gt 1 ]; then
     ( sleep "${KILL_AT:-20}"; victim=$(k get pods -l app=gateway -o name | head -1)
       echo "killing $victim at t=${KILL_AT:-20}s" | tee "$OUT/replicas$n/kill.txt"

@@ -8,11 +8,12 @@
 
 Killing a replica under load cost no request at 2 and 4 replicas.
 
-**Open anomaly, not yet explained.** The hit rate is far below the 90% ceiling and
-rises with replica count, and concurrent identical requests are not coalesced
-at all with 1 or 2 replicas. Locally the same gateway coalesces and caches these
-workloads, so the cause is in the cluster set-up. The leading hypothesis is that
-concurrent cache lookups exceed `GATEWAY_CACHE_LOOKUP_BUDGET_MS=500` (the remote
-embedder is shared), which turns them into plain misses that also skip
-single-flight; fewer requests per pod would explain why more replicas help.
-This needs a rerun with gateway logs kept before these numbers are used.
+**Explained (see `../kind_budget5s/`).** The kind embedder is CPU-starved
+(1 core per pod under Docker on the Mac), so embedding took 0.5-1.3 s under
+this load. A debug rerun at 1 replica with gateway metrics showed 657 of ~720
+lookups over the 500 ms `GATEWAY_CACHE_LOOKUP_BUDGET_MS` budget. A
+budget-skipped lookup is a miss that by design does not join single-flight, and
+its background store also needs an embedding; 208 of those were dropped, so
+even exact repeats were never cached. With the budget at 5 s the same cluster
+reaches a 93% hit rate and 0.99 coalescing efficiency at 2 and 4 replicas.
+These numbers are therefore the embedder-overload regime, not the cache.

@@ -1,0 +1,29 @@
+{
+  "phase": "kind",
+  "timestamp": "2026-12-12T06:18:05+00:00",
+  "seed": 20261210,
+  "git": {
+    "commit": "cab91ada1894f9b4ff8d597f16be74751b6042ce",
+    "branch": "chore/review-fixes",
+    "dirty": true
+  },
+  "uv_lock_sha256": "228f4e4e4acce06a81e46bce96bc1d13525456c04a94efd27cfb9b79fe0f78a8",
+  "hardware": {
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 8,
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.11.11",
+    "cpu": "Apple M3",
+    "memory_bytes": 17179869184
+  },
+  "redis_version": null,
+  "ollama_models": {},
+  "config": {
+    "cluster": "3 nodes (kind)",
+    "replicas": "1 2 4",
+    "kind": "kind v0.33.0 go1.27.1 darwin/arm64",
+    "kubectl": "Client Version: v1.36.1",
+    "lookup_budget_ms": "5000"
+  }
+}

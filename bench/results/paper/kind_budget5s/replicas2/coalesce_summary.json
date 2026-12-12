@@ -1,0 +1,19 @@
+{
+  "mode": "coalesce",
+  "replicas": 2,
+  "bursts": 20,
+  "n_per_burst": 16,
+  "upstream_calls_mean": 1.15,
+  "upstream_calls_max": 2,
+  "efficiency_mean": 0.99,
+  "efficiency_ci": [
+    0.9799166666666669,
+    1.0
+  ],
+  "single_call_bursts": 17,
+  "single_call_rate_ci": [
+    0.6395811352592431,
+    0.9476312541037835
+  ],
+  "non_200": 0
+}

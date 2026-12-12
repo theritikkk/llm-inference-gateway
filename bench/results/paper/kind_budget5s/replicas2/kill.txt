@@ -1,0 +1,1 @@
+killing pod/gateway-5449c7dc4b-t25r6 at t=20s
