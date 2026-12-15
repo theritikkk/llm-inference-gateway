@@ -203,7 +203,7 @@ and [`docs/RESULTS.md`](docs/RESULTS.md).
 - **Three-class repeat-share sweep (bypass vs exact-only vs semantic, 20–80%
   share):** exact-only reaches **73.0% / 77.8% / 83.2%** overall via repeats
   (**0%** first-sight paraphrase hit by construction). Semantic reaches
-  **82.8% / 86.6% / 88.8%**, a **+9.8 / +8.8 / +5.6** point gap, with
+  **82.8% / 86.6% / 88.8%**, a **+9.8 / +8.9 / +5.5** point gap, with
   **18.3% / 30.8% / 30.0%** end-to-end `first_sight_paraphrase` hit
   (**39.3% / 43.5% / 39.1% first-sight attempted recall**; `64 / 35 / 28`
   first-sight lookups hit the 500 ms budget). Semantic also lifts
@@ -226,7 +226,7 @@ and [`docs/RESULTS.md`](docs/RESULTS.md).
 Read the rows honestly:
 
 - **The overall hit rate is dominated by exact/alias matches** on prompts the
-  cache has already seen (`91–94%` of all hits across the 20–80% shares). Only
+  cache has already seen (`90.6–94.1%` of all hits across the 20–80% shares). Only
   the `first_sight_paraphrase` class measures semantic recall.
 - **The warm 160-prompt burst is only 3% faster than cache-off** (`5.71` vs
   `5.90 s`) because 40–74 of its 120 first-sight lookups hit the 500 ms budget.

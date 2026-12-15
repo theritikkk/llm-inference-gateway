@@ -29,7 +29,7 @@ Every number is traceable to `docs/RESULTS.md` and the artifacts under
 - Three-class repeat-share sweep on EKS (20/50/80% share, bypass vs exact-only vs
   semantic, generation-fenced flushes): semantic reaches **82.8% / 86.6% /
   88.8%** overall versus **73.0% / 77.8% / 83.2%** for exact-only
-  (**+9.8 / +8.8 / +5.6** points). **Attempted first-sight paraphrase recall is
+  (**+9.8 / +8.9 / +5.5** points). **Attempted first-sight paraphrase recall is
   39.3% / 43.5% / 39.1%** (**18.3% / 30.8% / 30.0% end-to-end**, `64 / 35 / 28`
   budget skips, **94.4–97.3% first-sight precision**, `1–2` distinct wrong
   pairs); exact-only is **0.0%** by construction. Semantic also lifts

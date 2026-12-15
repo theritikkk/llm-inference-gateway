@@ -108,9 +108,9 @@ What this establishes:
 
 - **Semantic beats exact-only at every share, by less as repeats dominate.**
   Overall hit rate is `82.8% / 86.6% / 88.8%` for semantic versus
-  `73.0% / 77.8% / 83.2%` for exact-only, a `+9.8 / +8.8 / +5.6` point gap.
+  `73.0% / 77.8% / 83.2%` for exact-only, a `+9.8 / +8.9 / +5.5` point gap.
   Exact-only is a strong baseline because most repeat traffic is exact or alias;
-  `91–94%` of all semantic-arm hits are exact/alias, and only `6–9%` are
+  `90.6–94.1%` of all semantic-arm hits are exact/alias, and only `6–9%` are
   semantic hits.
 - **Semantic also lifts the repeat-paraphrase class**, `92.3% / 91.4% / 85.0%`
   versus `81.5% / 79.3% / 65.0%` for exact-only. An alias only covers text that
