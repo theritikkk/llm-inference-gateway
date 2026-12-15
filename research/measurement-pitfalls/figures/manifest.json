@@ -1,0 +1,44 @@
+{
+  "generated_by": "research/measurement-pitfalls/figures.py",
+  "sources": [
+    "bench/results/eks/eks_phases.json",
+    "bench/results/eks/budget_250/eks_phases.json",
+    "bench/results/eks/budget_500/eks_phases.json",
+    "bench/results/eks/budget_1000/eks_phases.json",
+    "bench/results/calibration.json"
+  ],
+  "figures": [
+    {
+      "file": "fig1_accounting.svg",
+      "caption": "Pooled vs first-sight paraphrase hit rate at 20/50/80% repeat share. final4; 800 requests per arm; 500 ms budget; single pass."
+    },
+    {
+      "file": "fig2_exact_vs_semantic.svg",
+      "caption": "Exact-only vs semantic overall hit rate. Deltas from raw counts are +9.8 / +8.9 / +5.5 points; single pass, ~4-point run-to-run noise."
+    },
+    {
+      "file": "fig3_hit_decomposition.svg",
+      "caption": "Request classes per 800-request arm. Most hits are prewarmed exact; semantic matching moves only first-sight and repeat slices."
+    },
+    {
+      "file": "fig4_precision.svg",
+      "caption": "Precision by class with 95% Wilson intervals. Pooled precision is diluted by prewarmed exact hits."
+    },
+    {
+      "file": "fig5_budget.svg",
+      "caption": "First-sight budget skips. Panels A/B are single-pass; panel C shows the same nominal 20%/500 ms condition in two separate runs (64 vs 31)."
+    },
+    {
+      "file": "fig6_upstream_latency.svg",
+      "caption": "Wall time and mean end-to-end latency vs upstream TTFT at 80% share. Benefit is conditional on upstream latency."
+    },
+    {
+      "file": "fig7_flush_timeline.svg",
+      "caption": "Schematic of the flush race. Constructed example; numeric stale-write counts are intentionally omitted."
+    },
+    {
+      "file": "fig8_wall_vs_latency.svg",
+      "caption": "Wall/requests (33.8 ms) vs measured mean e2e (834.1 ms) and Little's law (846.0 ms) on the bypass arm."
+    }
+  ]
+}
