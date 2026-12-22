@@ -195,6 +195,30 @@ class GatewayMetrics:
             ["tenant", "model", "direction"],
             registry=self.registry,
         )
+        self.backend_queue_length = Gauge(
+            "gateway_backend_queue_length",
+            "Requests waiting for a slot on a backend",
+            ["backend"],
+            registry=self.registry,
+        )
+        self.backend_queue_wait = Histogram(
+            "gateway_backend_queue_wait_seconds",
+            "Time spent waiting for a backend slot, by how the wait ended",
+            ["backend", "outcome"],  # admitted | timeout | cancelled
+            buckets=(0.01, 0.05, 0.1, 0.5, 1, 2, 5, 10, 15, 20, 30, 60),
+            registry=self.registry,
+        )
+        self.admission_refusals = Counter(
+            "gateway_admission_refusals_total",
+            "Requests a backend could not take, by reason",
+            ["backend", "reason"],  # queue_full | queue_timeout | circuit_open | all_busy
+            registry=self.registry,
+        )
+        self.client_gone_waiting = Counter(
+            "gateway_client_gone_before_start_total",
+            "Requests abandoned by the client before a backend started them",
+            registry=self.registry,
+        )
         self.inflight = Gauge(
             "gateway_inflight_requests",
             "Concurrent requests at the gateway",

@@ -71,10 +71,15 @@ class BackendConfig:
     api_key: str | None = None
     models: dict[str, str] = field(default_factory=dict)
     priority: int = 10
-    # 0 = unlimited. When set, requests either queue or spill to the next
-    # backend depending on `admission`.
+    # 0 = unlimited. When set and every slot is busy, `spill` moves on to the
+    # next backend at once and `queue` waits for a slot.
     max_concurrency: int = 0
     admission: str = "spill"  # "spill" | "queue"
+    # `queue` only: at most this many requests wait (0 = unlimited), each for
+    # at most queue_timeout_s. A request that finds the queue full is refused
+    # at once (503 + Retry-After) instead of joining it.
+    max_queue: int = 0
+    queue_timeout_s: float = 30.0
     connect_timeout_s: float = 5.0
     # httpx read timeout == max silence between SSE chunks.
     stream_idle_timeout_s: float = 30.0
@@ -110,6 +115,8 @@ class BackendConfig:
                 priority=int(raw.get("priority", 10)),
                 max_concurrency=int(raw.get("max_concurrency", 0)),
                 admission=raw.get("admission", "spill"),
+                max_queue=int(raw.get("max_queue", 0)),
+                queue_timeout_s=float(raw.get("queue_timeout_s", 30.0)),
                 connect_timeout_s=float(raw.get("connect_timeout_s", 5.0)),
                 stream_idle_timeout_s=float(raw.get("stream_idle_timeout_s", 30.0)),
                 first_token_timeout_s=float(raw.get("first_token_timeout_s", 30.0)),
@@ -124,6 +131,8 @@ class BackendConfig:
             raise ConfigError(f"backend missing required field {exc}") from exc
         if cfg.admission not in {"spill", "queue"}:
             raise ConfigError(f"backend {cfg.name}: admission must be spill|queue")
+        if cfg.max_queue < 0 or cfg.queue_timeout_s <= 0:
+            raise ConfigError(f"backend {cfg.name}: max_queue >= 0 and queue_timeout_s > 0")
         return cfg
 
 
@@ -168,6 +177,9 @@ class Settings:
     # When set, /readyz fails while a configured Redis is not attached.
     redis_required_for_ready: bool = False
     cache_enabled: bool = True
+    # Stop waiting for a backend slot when the client has already gone, so a
+    # departed client never makes the backend start work nobody will read.
+    cancel_on_disconnect: bool = True
     # "semantic" uses exact/alias then embedding search. "exact" is the
     # control arm: exact and alias only, no embedding lookup.
     cache_mode: str = "semantic"
@@ -305,6 +317,7 @@ class Settings:
             redis_url=_env("GATEWAY_REDIS_URL", "redis://127.0.0.1:6379/0") or "",
             redis_cache_url=_env("GATEWAY_REDIS_CACHE_URL", "") or "",
             cache_enabled=_env_bool("GATEWAY_CACHE_ENABLED", True),
+            cancel_on_disconnect=_env_bool("GATEWAY_CANCEL_ON_DISCONNECT", True),
             cache_mode=_env("GATEWAY_CACHE_MODE", "semantic") or "semantic",
             cache_threshold=_env_float("GATEWAY_CACHE_THRESHOLD", 0.84),
             cache_ambiguity_margin=_env_float("GATEWAY_CACHE_MARGIN", 0.0),

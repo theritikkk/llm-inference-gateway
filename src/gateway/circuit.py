@@ -73,6 +73,22 @@ class CircuitBreaker:
             return None
         return None
 
+    def available(self) -> bool:
+        """Whether acquire() would give a permit now (without taking one)."""
+        self._maybe_half_open()
+        if self._state is CircuitState.CLOSED:
+            return True
+        if self._state is CircuitState.HALF_OPEN:
+            return self._probes_inflight < self.half_open_probes
+        return False
+
+    def seconds_until_retry(self) -> float | None:
+        """Remaining cooldown while open; None when a request could go now."""
+        self._maybe_half_open()
+        if self._state is CircuitState.OPEN:
+            return max(0.0, self._reopen_at - self._clock())
+        return None
+
     def release(self, permit: str | None) -> None:
         if permit == "probe" and self._probes_inflight > 0:
             self._probes_inflight -= 1

@@ -129,6 +129,45 @@ def _openapi(app: FastAPI) -> dict:
     return schema
 
 
+class ClientGone(Exception):
+    """The client disconnected before a backend started its request."""
+
+
+async def _unless_disconnected(request: Request, opening):
+    """Await `opening`, but give up as soon as the client disconnects.
+
+    uvicorn does not cancel a handler when its client goes away, so a request
+    waiting in a backend queue would otherwise stay there, take a slot later
+    and make the backend start work nobody will read. The body has already
+    been read, so the next `receive()` returns only `http.disconnect`.
+    """
+    task = asyncio.ensure_future(opening)
+    watcher = asyncio.ensure_future(_wait_disconnect(request))
+    try:
+        await asyncio.wait({task, watcher}, return_when=asyncio.FIRST_COMPLETED)
+    except asyncio.CancelledError:
+        task.cancel()
+        watcher.cancel()
+        raise
+    if task.done():
+        watcher.cancel()
+        return task.result()
+    task.cancel()
+    try:
+        await task
+    except BaseException:
+        pass
+    request.app.state.metrics.client_gone_waiting.inc()
+    raise ClientGone
+
+
+async def _wait_disconnect(request: Request) -> None:
+    while True:
+        message = await request.receive()
+        if message.get("type") == "http.disconnect":
+            return
+
+
 def create_app(
     settings: Settings | None = None,
     *,
@@ -337,6 +376,15 @@ def create_app(
             headers.setdefault("www-authenticate", "Bearer")
         return JSONResponse(exc.body(), status_code=exc.status_code, headers=headers)
 
+    @app.exception_handler(ClientGone)
+    async def client_gone_handler(request: Request, exc: ClientGone) -> JSONResponse:
+        # Nobody reads this; 499 (nginx's "client closed request") keeps the
+        # access log and metrics honest about why the request ended.
+        return JSONResponse(
+            {"error": {"message": "client disconnected while waiting", "code": "client_gone"}},
+            status_code=499,
+        )
+
     @app.exception_handler(StarletteHTTPException)
     async def http_error_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
         # Framework errors (malformed JSON body, 404, 405) in the same OpenAI
@@ -434,7 +482,7 @@ def create_app(
                 type="invalid_request_error",
             )
         request_id: str = request.state.request_id
-        opened = await pipeline.open(
+        opening = pipeline.open(
             body,
             tenant,
             request_id,
@@ -442,6 +490,10 @@ def create_app(
             bypass_cache=bypass,
             cache_mode=cache_mode or None,
         )
+        if request.app.state.settings.cancel_on_disconnect:
+            opened = await _unless_disconnected(request, opening)
+        else:
+            opened = await opening
         if body.stream:
             headers = {
                 **opened.headers(),

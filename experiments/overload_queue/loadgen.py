@@ -138,6 +138,7 @@ async def one(
                 rec["status"] = resp.status
                 rec["t_headers"] = time.time()
                 rec["retry_after"] = resp.headers.get("retry-after")
+                rec["refusal"] = resp.headers.get("x-gateway-refusal")
                 if resp.status != 200:
                     try:
                         err = await resp.json(content_type=None)

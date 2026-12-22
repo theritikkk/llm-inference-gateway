@@ -113,12 +113,34 @@ invariant the whole pipeline is built around.
 
 Each backend has `max_concurrency` and `admission`:
 
-- `spill`: if full, try the next backend immediately. Used for the local
-  model so a burst overflows onto the hosted API rather than queueing a
-  laptop GPU.
-- `queue`: wait (bounded). Used for the hosted API so we do not pay overage
-  for traffic the local model could have absorbed, but we also do not drop
-  the request.
+- `spill`: if full, try the next backend immediately; never wait. Used for
+  the local model so a burst overflows onto the hosted API rather than
+  queueing a laptop GPU.
+- `queue`: wait for a slot in a FIFO queue. Used for the hosted API so we do
+  not pay overage for traffic the local model could have absorbed.
+  `max_queue` caps how many may wait (0 = unlimited) and `queue_timeout_s`
+  (default 30) how long.
+
+Rules (experiment 1, `experiments/overload_queue/`):
+
+- A request first takes a free slot anywhere without waiting, then joins the
+  queue of one `queue` backend, the one with the shortest expected wait. All
+  waiting shares one deadline; it never waits out one timeout per backend.
+- The queue is first-in first-out with direct hand-off: a freed slot goes to
+  the oldest waiter, so a newcomer cannot overtake it.
+- A full queue refuses at once: 503 `no_backend_available` with `Retry-After`
+  and `x-gateway-refusal: queue_full | queue_timeout | circuit_open | all_busy`,
+  always before any byte of the stream. Tenant rate limits stay 429.
+- Retry-After is the expected wait, (waiting + 1) x mean service time / slots,
+  with the mean an EWMA of how long requests held a slot, stretched by a random
+  0-25 % so refused clients do not all return in the same second.
+- A waiting request is cancelled when its client disconnects
+  (`GATEWAY_CANCEL_ON_DISCONNECT=1`, default), so no backend work starts for a
+  client that has gone.
+- The circuit-breaker permit is taken only once a slot is ours, so a waiter
+  never holds a half-open probe.
+- The upstream HTTP pool is sized to `max_concurrency` + 8; httpx's default of
+  100 connections was a second, hidden queue above 100.
 
 ## Embedding on CPU
 

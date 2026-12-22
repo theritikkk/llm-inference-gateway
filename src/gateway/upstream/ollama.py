@@ -9,7 +9,7 @@ import httpx
 from ..config import BackendConfig
 from ..errors import UpstreamError
 from ..schemas import ChatCompletionRequest
-from .base import UpstreamEvent, usage_from_counts
+from .base import UpstreamEvent, connection_limits, usage_from_counts
 
 
 class OllamaAdapter:
@@ -23,6 +23,7 @@ class OllamaAdapter:
                 write=10.0,
                 pool=cfg.connect_timeout_s,
             ),
+            limits=connection_limits(cfg),
             headers=cfg.extra_headers,
         )
 

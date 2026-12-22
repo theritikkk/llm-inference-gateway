@@ -297,7 +297,9 @@ class Pipeline:
                         headers={"retry-after": "60"},
                     ) from None
                 raise
-            except Exception:
+            except BaseException:
+                # Also on cancellation (the client left while queued): give
+                # back the paid-call reservation and the single-flight lead.
                 if reserved:
                     await self.hosted.refund(tenant.tenant)
                 if ticket is not None:
