@@ -219,6 +219,7 @@ class StreamHandle:
         self.queue_wait_s = queue_wait_s
         self.slot_t0 = time.perf_counter()
         self._finalized = False
+        self._succeeded = False
         self._released = False
         self.backend = runtime.cfg.name
         self.hosted = bool(runtime.cfg.hosted)
@@ -235,6 +236,7 @@ class StreamHandle:
         if self._finalized:
             return
         self._finalized = True
+        self._succeeded = True
         self.runtime.breaker.on_success(self.permit)
         self.runtime.stats["success"] = self.runtime.stats.get("success", 0) + 1
         self._router.metrics.upstream_requests.labels(backend=self.backend, outcome="success").inc()
@@ -263,7 +265,14 @@ class StreamHandle:
         if not self._released:
             self._released = True
             self.runtime.running.discard(self)
-            self.runtime.admission.observe_service(time.perf_counter() - self.slot_t0)
+            if self._succeeded:
+                # Only a request that ran to the end says how long requests
+                # take. One cut short by its client says how long the client
+                # waited; learning from those under overload (when clients
+                # give up the most) makes requests look short, the waits look
+                # short, and the gateway admit more requests that will be
+                # given up on.
+                self.runtime.admission.observe_service(time.perf_counter() - self.slot_t0)
             await self.runtime.admission.release()
             self._router.dec_inflight(self.backend)
 
@@ -397,7 +406,12 @@ class Router:
                 break
             # Do not join a queue we would not get through in time: refusing
             # now costs the client nothing, waiting costs it the whole wait.
-            limit = min(rt.cfg.max_wait_s or remaining, remaining)
+            # Without max_wait_s, "in time" means finishing, not just
+            # starting, before the queue timeout runs out.
+            if rt.cfg.max_wait_s:
+                limit = min(rt.cfg.max_wait_s, remaining)
+            else:
+                limit = remaining - self.service_estimate_s(rt)
             if self.expected_wait_s(rt) > limit:
                 self._refuse(rt, "wait_too_long", reasons)
                 continue

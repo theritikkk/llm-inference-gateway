@@ -128,13 +128,17 @@ Rules (experiment 1, `experiments/overload_queue/`):
   waiting shares one deadline; it never waits out one timeout per backend.
 - The queue is first-in first-out with direct hand-off: a freed slot goes to
   the oldest waiter, so a newcomer cannot overtake it.
-- A request whose expected wait is longer than `max_wait_s` (default: the
-  queue timeout) is refused at once (`wait_too_long`) instead of joining: it
-  would finish after its client gave up, so serving it only costs a slot.
+- A request whose expected wait is longer than `max_wait_s` is refused at
+  once (`wait_too_long`) instead of joining: it would finish after its client
+  gave up, so serving it only costs a slot. Without `max_wait_s`, a request
+  is refused when it is not expected to finish (wait + its own service time)
+  within `queue_timeout_s` of arriving.
   Set `max_wait_s` to the clients' deadline minus a normal request's duration.
 - Before any request has completed, the expected wait uses
   `expected_service_s` (default queue_timeout_s / 10), raised to the age of the
-  oldest running request; after that, the measured average.
+  oldest running request; after that, the average of requests that ran to the
+  end. Streams cut short by their client are not counted: under overload they
+  would teach the gateway that requests are short.
 - A backend that answers 429 or 503 is busy, not broken: one retry on the same
   slot after about 0.1 s, and it never counts against the circuit breaker
   (`backend_busy` if it is still busy). Connection errors, timeouts and other

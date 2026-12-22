@@ -430,6 +430,7 @@ async def test_cold_start_estimate_uses_the_guess_then_the_oldest_running_reques
     h = await r.open(_req(), "local")
     h.slot_t0 -= 7.0  # it has been running 7 s: service is at least that
     assert 7.0 <= r.service_estimate_s(rt) < 7.5
+    await h.success()
     await h.aclose()
     assert not rt.running
     assert rt.admission.service_s is not None  # measured from now on
@@ -451,3 +452,43 @@ async def test_wait_estimate_uses_the_ages_of_running_requests():
     assert a.estimated_wait_s(ages=[12, 1, 1, 1]) == 0.0  # overdue: could free any moment
     a.active = 3
     assert a.estimated_wait_s(ages=[1, 1, 1]) == 0.0  # a slot is free
+
+
+# --- round 3: learn only from finished requests; default limit = finish in time ---
+
+
+async def test_streams_cut_short_by_the_client_do_not_teach_the_service_time():
+    r, rts = _router(qbackend("a", limit=1, timeout=60))
+    rt = rts["a"]
+    rt.adapter = FakeAdapter(OK)
+    h = await r.open(_req(), "local")
+    await h.aclose()  # client left before the end
+    assert rt.admission.service_s is None
+    h = await r.open(_req(), "local")
+    await h.failure("stall")
+    await h.aclose()
+    assert rt.admission.service_s is None
+    h = await r.open(_req(), "local")
+    h.slot_t0 -= 4.0
+    await h.success()
+    await h.aclose()
+    assert rt.admission.service_s == pytest.approx(4.0, abs=0.5)
+
+
+async def test_default_limit_is_to_finish_within_the_queue_timeout():
+    r, rts = _router(qbackend("a", limit=1, timeout=25))
+    rt = rts["a"]
+    rt.adapter = FakeAdapter(OK)
+    rt.admission.service_s = 10.0
+    h = await r.open(_req(), "local")
+    # 1st waiter: wait 10 s + 10 s of its own = 20 s <= 25 s: joins.
+    w = asyncio.create_task(r.open(_req(), "local"))
+    await asyncio.sleep(0.01)
+    assert rt.admission.waiting == 1
+    # 2nd: 20 s + 10 s = 30 s > 25 s: refused, although it would start in time.
+    with pytest.raises(NoBackendAvailable) as info:
+        await r.open(_req(), "local")
+    assert info.value.headers["x-gateway-refusal"] == "wait_too_long"
+    w.cancel()
+    await asyncio.gather(w, return_exceptions=True)
+    await h.aclose()

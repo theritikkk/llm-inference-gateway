@@ -81,9 +81,10 @@ class BackendConfig:
     max_queue: int = 0
     queue_timeout_s: float = 30.0
     # `queue` only: refuse at once, instead of joining, when the expected wait
-    # is longer than this (0 = queue_timeout_s). Set it to the clients'
-    # deadline minus a normal request's duration, so that the gateway turns
-    # away requests that could only finish after their client has given up.
+    # is longer than this. Set it to the clients' deadline minus a normal
+    # request's duration, so that the gateway turns away requests that could
+    # only finish after their client has given up. 0 = refuse when the request
+    # is not expected to finish within queue_timeout_s of arriving.
     max_wait_s: float = 0.0
     # Starting guess for how long a request holds a slot, used for the wait
     # estimate (and Retry-After) until requests have completed and the gateway
