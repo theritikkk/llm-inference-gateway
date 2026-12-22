@@ -4,6 +4,17 @@
 can serve only 100 at a time? And under steady load from half to ten times
 capacity?
 
+**Short answer (after round 3).** Set `max_wait_s` from the clients'
+deadline and the gateway runs at capacity under any overload with no missed
+deadlines (round 2 below). Since round 3 the defaults are also safe: no
+feedback loop, 0 work for departed clients, misses down from about 13,000 to
+about 750 per steady run, more requests served in total than the original code
+(4,157-4,224 vs 3,446-3,672), but at 10x still fewer than the original
+(5.2-6.2 vs 6.6-7.3 req/s), because the default budget (the 30 s queue
+timeout) equals the clients' deadline exactly. Recommended config:
+`max_wait_s` = client deadline - typical request time - margin, and
+`expected_service_s` = typical request time.
+
 **Short answer (after round 2).** With the gateway told how long clients
 will wait (`max_wait_s` 15 = 30 s deadline - 10 s request - 5 s margin), it
 holds goodput at capacity under 2x and 10x load (10.9 and 9.8 req/s against
@@ -264,6 +275,40 @@ Changes, each answering a round-1 finding:
 - The gateway cannot know the client deadline unless told. `max_wait_s` is
   that knowledge in config; a per-request deadline header would be the general
   form.
+
+## Round 3 (commit `f7aa5e9`)
+
+Changes, answering the round-2 finding:
+
+- The service time is learned only from requests that ran to the end
+  (`success`). A stream cut short by its client, or one that failed, is no
+  longer counted.
+- Without `max_wait_s`, a request is refused unless it is expected to
+  *finish* (wait + its own service time) within `queue_timeout_s` of
+  arriving; before, it only had to *start* in time.
+- Tests: 398 pass (2 new).
+
+Runs: defaults only (`burst_unlimited`, `steady`), 3 each.
+
+| steady, defaults | 2x goodput | 10x goodput | ok, all phases | missed the deadline | refused | Retry-After at 10x p50 (max) | departed-client slot-s |
+|---|---|---|---|---|---|---|---|
+| baseline | 2.1-3.7 | 6.6-7.3 | 3,446-3,672 | 13,099-13,345 | 7-29 | - | 259-355 |
+| round 2 | 4.5-6.7 | 3.6-4.1 | 3,336-3,644 | 5,413-5,769 | 7,695-7,770 | 69 (242) s | 35-44 |
+| **round 3** | **8.9-9.5** | **5.2-6.2** | **4,157-4,224** | **718-783** | 11,853-11,864 | 23 (26) s | **1.2-1.3** |
+| round 2, `max_wait_s` 15 | 10.9-11.0 | 9.8 | 4,887-4,902 | 0 | 11,898-11,913 | 17 (20) s | 0 |
+
+- The feedback loop is gone: Retry-After is 23-26 s (it was up to 242 s), the
+  backend did 1.2-1.3 slot-seconds of work for departed clients, and there
+  were no busy 503s.
+- **As predicted before the run, the default sits on the edge:** admitted
+  requests finish at p50 29.95 s against a 30 s client deadline, so 435-563
+  per run at 10x still miss it. At 10x the defaults therefore serve fewer
+  than the original code (5.2-6.2 vs 6.6-7.3 req/s), though more over the
+  whole run. The gateway cannot know the client's deadline unless it is told;
+  `max_wait_s` (or, in future, a per-request deadline header) is how.
+- The burst with defaults is unchanged (200 ok, 800 missed): with no request
+  finished yet, the default guess (3 s) admits everyone. A burst needs
+  `expected_service_s` (round 2).
 
 ### Graphs
 

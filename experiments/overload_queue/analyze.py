@@ -275,7 +275,7 @@ def plots(root: Path, summary: dict) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    order = ["baseline", "after", "after_nocancel", "round2"]
+    order = ["baseline", "after", "after_nocancel", "round2", "round3"]
     variants = sorted(summary, key=lambda v: (order.index(v) if v in order else len(order), v))
     colors = {"ok": "#2a9d8f", "refused": "#e9c46a", "deadline": "#e76f51", "error": "#264653"}
 

@@ -5587,5 +5587,908 @@
     "queue_drained_s_after_overload": 30.4
    }
   }
+ },
+ "round3": {
+  "burst_unlimited": {
+   "rep1": {
+    "sender": {
+     "send_late_max_s": 0.0922,
+     "sends_late_over_100ms": 0,
+     "loop_lag_max_s": 0.101,
+     "connection_errors": 0
+    },
+    "phases": {
+     "burst": {
+      "requests": 1000,
+      "outcomes": {
+       "ok": 200,
+       "deadline": 800
+      },
+      "statuses": {
+       "200": 300,
+       "None": 700
+      },
+      "refusal_reasons": {},
+      "ok_rate": 0.2,
+      "goodput_rps": null,
+      "e2e_ok_s": {
+       "n": 200,
+       "p50": 10.91239595413208,
+       "p95": 21.11082696914673,
+       "p99": 21.11236000061035,
+       "max": 21.1124050617218
+      },
+      "ttft_ok_s": {
+       "n": 200,
+       "p50": 0.8265118598937988,
+       "p95": 11.042137861251831,
+       "p99": 11.0432448387146,
+       "max": 11.043270826339722
+      },
+      "time_to_refusal_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      },
+      "retry_after_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      }
+     }
+    },
+    "departed": {
+     "slot_seconds_after_client_left": 22.91,
+     "tokens_after_client_left": 159,
+     "requests_started_after_client_left": 1,
+     "total_backend_slot_seconds": 2942.16
+    },
+    "queue": {
+     "source": "gauge",
+     "max": 900.0
+    }
+   },
+   "rep2": {
+    "sender": {
+     "send_late_max_s": 0.1082,
+     "sends_late_over_100ms": 120,
+     "loop_lag_max_s": 0.091,
+     "connection_errors": 0
+    },
+    "phases": {
+     "burst": {
+      "requests": 1000,
+      "outcomes": {
+       "ok": 200,
+       "deadline": 800
+      },
+      "statuses": {
+       "200": 300,
+       "None": 700
+      },
+      "refusal_reasons": {},
+      "ok_rate": 0.2,
+      "goodput_rps": null,
+      "e2e_ok_s": {
+       "n": 200,
+       "p50": 10.890297889709473,
+       "p95": 21.176792860031128,
+       "p99": 21.18082094192505,
+       "max": 21.180953979492188
+      },
+      "ttft_ok_s": {
+       "n": 200,
+       "p50": 0.9152519702911377,
+       "p95": 11.007856845855713,
+       "p99": 11.008578062057495,
+       "max": 11.00859808921814
+      },
+      "time_to_refusal_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      },
+      "retry_after_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      }
+     }
+    },
+    "departed": {
+     "slot_seconds_after_client_left": 7.26,
+     "tokens_after_client_left": 0,
+     "requests_started_after_client_left": 1,
+     "total_backend_slot_seconds": 2923.08
+    },
+    "queue": {
+     "source": "gauge",
+     "max": 900.0
+    }
+   },
+   "rep3": {
+    "sender": {
+     "send_late_max_s": 0.0928,
+     "sends_late_over_100ms": 0,
+     "loop_lag_max_s": 0.075,
+     "connection_errors": 0
+    },
+    "phases": {
+     "burst": {
+      "requests": 1000,
+      "outcomes": {
+       "ok": 200,
+       "deadline": 800
+      },
+      "statuses": {
+       "200": 300,
+       "None": 700
+      },
+      "refusal_reasons": {},
+      "ok_rate": 0.2,
+      "goodput_rps": null,
+      "e2e_ok_s": {
+       "n": 200,
+       "p50": 10.850182056427002,
+       "p95": 21.069223880767822,
+       "p99": 21.0695378780365,
+       "max": 21.069577932357788
+      },
+      "ttft_ok_s": {
+       "n": 200,
+       "p50": 0.9065849781036377,
+       "p95": 10.98317575454712,
+       "p99": 10.983850955963135,
+       "max": 10.983878135681152
+      },
+      "time_to_refusal_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      },
+      "retry_after_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      }
+     }
+    },
+    "departed": {
+     "slot_seconds_after_client_left": 34.11,
+     "tokens_after_client_left": 275,
+     "requests_started_after_client_left": 1,
+     "total_backend_slot_seconds": 2949.7
+    },
+    "queue": {
+     "source": "gauge",
+     "max": 900.0
+    }
+   }
+  },
+  "steady": {
+   "rep1": {
+    "sender": {
+     "send_late_max_s": 0.0252,
+     "sends_late_over_100ms": 0,
+     "loop_lag_max_s": 0.114,
+     "connection_errors": 0
+    },
+    "phases": {
+     "p0_5rps": {
+      "requests": 600,
+      "outcomes": {
+       "ok": 600
+      },
+      "statuses": {
+       "200": 600
+      },
+      "refusal_reasons": {},
+      "ok_rate": 1.0,
+      "goodput_rps": 5.008,
+      "e2e_ok_s": {
+       "n": 600,
+       "p50": 10.100627899169922,
+       "p95": 10.119117021560669,
+       "p99": 10.125316143035889,
+       "max": 10.153949975967407
+      },
+      "ttft_ok_s": {
+       "n": 600,
+       "p50": 0.11241030693054199,
+       "p95": 0.11821699142456055,
+       "p99": 0.12123608589172363,
+       "max": 0.16707420349121094
+      },
+      "time_to_refusal_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      },
+      "retry_after_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      }
+     },
+     "p1_10rps": {
+      "requests": 1200,
+      "outcomes": {
+       "ok": 1200
+      },
+      "statuses": {
+       "200": 1200
+      },
+      "refusal_reasons": {},
+      "ok_rate": 1.0,
+      "goodput_rps": 10.008,
+      "e2e_ok_s": {
+       "n": 1200,
+       "p50": 10.694368124008179,
+       "p95": 11.575371980667114,
+       "p99": 11.621210813522339,
+       "max": 11.69913911819458
+      },
+      "ttft_ok_s": {
+       "n": 1200,
+       "p50": 0.7066090106964111,
+       "p95": 1.488656759262085,
+       "p99": 1.5394928455352783,
+       "max": 1.6086249351501465
+      },
+      "time_to_refusal_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      },
+      "retry_after_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      }
+     },
+     "p2_20rps": {
+      "requests": 2400,
+      "outcomes": {
+       "ok": 1086,
+       "refused": 1041,
+       "deadline": 273
+      },
+      "statuses": {
+       "200": 1359,
+       "503": 1041
+      },
+      "refusal_reasons": {
+       "wait_too_long": 1041
+      },
+      "ok_rate": 0.4525,
+      "goodput_rps": 9.054,
+      "e2e_ok_s": {
+       "n": 1086,
+       "p50": 29.834079027175903,
+       "p95": 29.981061935424805,
+       "p99": 29.995079040527344,
+       "max": 29.998565912246704
+      },
+      "ttft_ok_s": {
+       "n": 1086,
+       "p50": 19.780308961868286,
+       "p95": 19.94394588470459,
+       "p99": 19.971536874771118,
+       "max": 19.976136922836304
+      },
+      "time_to_refusal_s": {
+       "n": 1041,
+       "p50": 0.006013154983520508,
+       "p95": 0.0209810733795166,
+       "p99": 0.028382062911987305,
+       "max": 0.07745504379272461
+      },
+      "retry_after_s": {
+       "n": 1041,
+       "p50": 23.0,
+       "p95": 25.0,
+       "p99": 25.0,
+       "max": 25.0
+      }
+     },
+     "p3_100rps": {
+      "requests": 12000,
+      "outcomes": {
+       "refused": 10811,
+       "ok": 739,
+       "deadline": 450
+      },
+      "statuses": {
+       "503": 10811,
+       "200": 1189
+      },
+      "refusal_reasons": {
+       "wait_too_long": 10811
+      },
+      "ok_rate": 0.0616,
+      "goodput_rps": 6.159,
+      "e2e_ok_s": {
+       "n": 739,
+       "p50": 29.928148984909058,
+       "p95": 29.99560022354126,
+       "p99": 29.998717069625854,
+       "max": 29.999956846237183
+      },
+      "ttft_ok_s": {
+       "n": 739,
+       "p50": 19.877535104751587,
+       "p95": 19.9564847946167,
+       "p99": 19.980355978012085,
+       "max": 20.010301113128662
+      },
+      "time_to_refusal_s": {
+       "n": 10811,
+       "p50": 0.003570079803466797,
+       "p95": 0.013633966445922852,
+       "p99": 0.04597306251525879,
+       "max": 0.11220026016235352
+      },
+      "retry_after_s": {
+       "n": 10811,
+       "p50": 23.0,
+       "p95": 25.0,
+       "p99": 25.0,
+       "max": 26.0
+      }
+     },
+     "p4_5rps": {
+      "requests": 600,
+      "outcomes": {
+       "refused": 1,
+       "ok": 599
+      },
+      "statuses": {
+       "503": 1,
+       "200": 599
+      },
+      "refusal_reasons": {
+       "wait_too_long": 1
+      },
+      "ok_rate": 0.9983,
+      "goodput_rps": 5.0,
+      "e2e_ok_s": {
+       "n": 599,
+       "p50": 10.156943082809448,
+       "p95": 27.226053953170776,
+       "p99": 29.49857783317566,
+       "max": 29.98280096054077
+      },
+      "ttft_ok_s": {
+       "n": 599,
+       "p50": 0.11644124984741211,
+       "p95": 17.188807010650635,
+       "p99": 19.47225284576416,
+       "max": 19.96143102645874
+      },
+      "time_to_refusal_s": {
+       "n": 1,
+       "p50": 0.006412029266357422,
+       "p95": 0.006412029266357422,
+       "p99": 0.006412029266357422,
+       "max": 0.006412029266357422
+      },
+      "retry_after_s": {
+       "n": 1,
+       "p50": 25.0,
+       "p95": 25.0,
+       "p99": 25.0,
+       "max": 25.0
+      }
+     }
+    },
+    "departed": {
+     "slot_seconds_after_client_left": 1.28,
+     "tokens_after_client_left": 0,
+     "requests_started_after_client_left": 0,
+     "total_backend_slot_seconds": 50079.54
+    },
+    "queue": {
+     "source": "gauge",
+     "max": 198.0
+    },
+    "recovery_s": 40.41,
+    "recovery_ttft_bound_s": 0.236,
+    "queue_drained_s_after_overload": 39.4
+   },
+   "rep2": {
+    "sender": {
+     "send_late_max_s": 0.0214,
+     "sends_late_over_100ms": 0,
+     "loop_lag_max_s": 0.101,
+     "connection_errors": 0
+    },
+    "phases": {
+     "p0_5rps": {
+      "requests": 600,
+      "outcomes": {
+       "ok": 600
+      },
+      "statuses": {
+       "200": 600
+      },
+      "refusal_reasons": {},
+      "ok_rate": 1.0,
+      "goodput_rps": 5.008,
+      "e2e_ok_s": {
+       "n": 600,
+       "p50": 10.141014099121094,
+       "p95": 10.1688232421875,
+       "p99": 10.181215047836304,
+       "max": 10.19034719467163
+      },
+      "ttft_ok_s": {
+       "n": 600,
+       "p50": 0.11407613754272461,
+       "p95": 0.12013411521911621,
+       "p99": 0.12306714057922363,
+       "max": 0.16455793380737305
+      },
+      "time_to_refusal_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      },
+      "retry_after_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      }
+     },
+     "p1_10rps": {
+      "requests": 1200,
+      "outcomes": {
+       "ok": 1200
+      },
+      "statuses": {
+       "200": 1200
+      },
+      "refusal_reasons": {},
+      "ok_rate": 1.0,
+      "goodput_rps": 10.008,
+      "e2e_ok_s": {
+       "n": 1200,
+       "p50": 11.217048168182373,
+       "p95": 12.247380018234253,
+       "p99": 12.29425311088562,
+       "max": 12.346403121948242
+      },
+      "ttft_ok_s": {
+       "n": 1200,
+       "p50": 1.1263070106506348,
+       "p95": 2.194675922393799,
+       "p99": 2.232917070388794,
+       "max": 2.277729034423828
+      },
+      "time_to_refusal_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      },
+      "retry_after_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      }
+     },
+     "p2_20rps": {
+      "requests": 2400,
+      "outcomes": {
+       "ok": 1135,
+       "refused": 1045,
+       "deadline": 220
+      },
+      "statuses": {
+       "200": 1355,
+       "503": 1045
+      },
+      "refusal_reasons": {
+       "wait_too_long": 1045
+      },
+      "ok_rate": 0.4729,
+      "goodput_rps": 9.462,
+      "e2e_ok_s": {
+       "n": 1135,
+       "p50": 29.90566396713257,
+       "p95": 29.987609148025513,
+       "p99": 29.994936227798462,
+       "max": 29.996859073638916
+      },
+      "ttft_ok_s": {
+       "n": 1135,
+       "p50": 19.85745620727539,
+       "p95": 19.945418119430542,
+       "p99": 19.970848083496094,
+       "max": 20.00705909729004
+      },
+      "time_to_refusal_s": {
+       "n": 1045,
+       "p50": 0.005719184875488281,
+       "p95": 0.022738218307495117,
+       "p99": 0.0314631462097168,
+       "max": 0.08107995986938477
+      },
+      "retry_after_s": {
+       "n": 1045,
+       "p50": 23.0,
+       "p95": 25.0,
+       "p99": 25.0,
+       "max": 25.0
+      }
+     },
+     "p3_100rps": {
+      "requests": 12000,
+      "outcomes": {
+       "refused": 10814,
+       "deadline": 563,
+       "ok": 623
+      },
+      "statuses": {
+       "503": 10814,
+       "200": 1186
+      },
+      "refusal_reasons": {
+       "wait_too_long": 10814
+      },
+      "ok_rate": 0.0519,
+      "goodput_rps": 5.192,
+      "e2e_ok_s": {
+       "n": 623,
+       "p50": 29.95139718055725,
+       "p95": 29.99622678756714,
+       "p99": 29.998656034469604,
+       "max": 30.0003981590271
+      },
+      "ttft_ok_s": {
+       "n": 623,
+       "p50": 19.894376039505005,
+       "p95": 19.9657621383667,
+       "p99": 19.981105089187622,
+       "max": 20.016679286956787
+      },
+      "time_to_refusal_s": {
+       "n": 10814,
+       "p50": 0.0034902095794677734,
+       "p95": 0.011324167251586914,
+       "p99": 0.0453801155090332,
+       "max": 0.1410832405090332
+      },
+      "retry_after_s": {
+       "n": 10814,
+       "p50": 23.0,
+       "p95": 25.0,
+       "p99": 25.0,
+       "max": 26.0
+      }
+     },
+     "p4_5rps": {
+      "requests": 600,
+      "outcomes": {
+       "refused": 1,
+       "ok": 599
+      },
+      "statuses": {
+       "503": 1,
+       "200": 599
+      },
+      "refusal_reasons": {
+       "wait_too_long": 1
+      },
+      "ok_rate": 0.9983,
+      "goodput_rps": 5.0,
+      "e2e_ok_s": {
+       "n": 599,
+       "p50": 10.156687021255493,
+       "p95": 27.01587724685669,
+       "p99": 29.391443014144897,
+       "max": 29.879693031311035
+      },
+      "ttft_ok_s": {
+       "n": 599,
+       "p50": 0.11670184135437012,
+       "p95": 16.963462114334106,
+       "p99": 19.371960163116455,
+       "max": 19.863975048065186
+      },
+      "time_to_refusal_s": {
+       "n": 1,
+       "p50": 0.0054531097412109375,
+       "p95": 0.0054531097412109375,
+       "p99": 0.0054531097412109375,
+       "max": 0.0054531097412109375
+      },
+      "retry_after_s": {
+       "n": 1,
+       "p50": 25.0,
+       "p95": 25.0,
+       "p99": 25.0,
+       "max": 25.0
+      }
+     }
+    },
+    "departed": {
+     "slot_seconds_after_client_left": 1.31,
+     "tokens_after_client_left": 0,
+     "requests_started_after_client_left": 0,
+     "total_backend_slot_seconds": 50076.99
+    },
+    "queue": {
+     "source": "gauge",
+     "max": 198.0
+    },
+    "recovery_s": 40.01,
+    "recovery_ttft_bound_s": 0.24,
+    "queue_drained_s_after_overload": 39.4
+   },
+   "rep3": {
+    "sender": {
+     "send_late_max_s": 0.0311,
+     "sends_late_over_100ms": 0,
+     "loop_lag_max_s": 0.1,
+     "connection_errors": 0
+    },
+    "phases": {
+     "p0_5rps": {
+      "requests": 600,
+      "outcomes": {
+       "ok": 600
+      },
+      "statuses": {
+       "200": 600
+      },
+      "refusal_reasons": {},
+      "ok_rate": 1.0,
+      "goodput_rps": 5.008,
+      "e2e_ok_s": {
+       "n": 600,
+       "p50": 10.141906976699829,
+       "p95": 10.168860912322998,
+       "p99": 10.186267852783203,
+       "max": 10.224185705184937
+      },
+      "ttft_ok_s": {
+       "n": 600,
+       "p50": 0.11389994621276855,
+       "p95": 0.11974000930786133,
+       "p99": 0.12349700927734375,
+       "max": 0.1660017967224121
+      },
+      "time_to_refusal_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      },
+      "retry_after_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      }
+     },
+     "p1_10rps": {
+      "requests": 1200,
+      "outcomes": {
+       "ok": 1200
+      },
+      "statuses": {
+       "200": 1200
+      },
+      "refusal_reasons": {},
+      "ok_rate": 1.0,
+      "goodput_rps": 10.008,
+      "e2e_ok_s": {
+       "n": 1200,
+       "p50": 11.190701723098755,
+       "p95": 12.140132904052734,
+       "p99": 12.206256866455078,
+       "max": 12.288320064544678
+      },
+      "ttft_ok_s": {
+       "n": 1200,
+       "p50": 1.0910148620605469,
+       "p95": 2.059292793273926,
+       "p99": 2.127645969390869,
+       "max": 2.219851016998291
+      },
+      "time_to_refusal_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      },
+      "retry_after_s": {
+       "n": 0,
+       "p50": null,
+       "p95": null,
+       "p99": null,
+       "max": null
+      }
+     },
+     "p2_20rps": {
+      "requests": 2400,
+      "outcomes": {
+       "ok": 1072,
+       "refused": 1045,
+       "deadline": 283
+      },
+      "statuses": {
+       "200": 1355,
+       "503": 1045
+      },
+      "refusal_reasons": {
+       "wait_too_long": 1045
+      },
+      "ok_rate": 0.4467,
+      "goodput_rps": 8.937,
+      "e2e_ok_s": {
+       "n": 1072,
+       "p50": 29.917492866516113,
+       "p95": 29.99176573753357,
+       "p99": 29.998337745666504,
+       "max": 29.999237775802612
+      },
+      "ttft_ok_s": {
+       "n": 1072,
+       "p50": 19.84867787361145,
+       "p95": 19.941468715667725,
+       "p99": 19.960427045822144,
+       "max": 20.03704595565796
+      },
+      "time_to_refusal_s": {
+       "n": 1045,
+       "p50": 0.00642704963684082,
+       "p95": 0.023499011993408203,
+       "p99": 0.028622865676879883,
+       "max": 0.06992101669311523
+      },
+      "retry_after_s": {
+       "n": 1045,
+       "p50": 23.0,
+       "p95": 25.0,
+       "p99": 25.0,
+       "max": 25.0
+      }
+     },
+     "p3_100rps": {
+      "requests": 12000,
+      "outcomes": {
+       "refused": 10818,
+       "deadline": 435,
+       "ok": 747
+      },
+      "statuses": {
+       "503": 10818,
+       "200": 1182
+      },
+      "refusal_reasons": {
+       "wait_too_long": 10818
+      },
+      "ok_rate": 0.0622,
+      "goodput_rps": 6.226,
+      "e2e_ok_s": {
+       "n": 747,
+       "p50": 29.947309732437134,
+       "p95": 29.995401859283447,
+       "p99": 29.99893569946289,
+       "max": 29.9997239112854
+      },
+      "ttft_ok_s": {
+       "n": 747,
+       "p50": 19.896719932556152,
+       "p95": 19.96593976020813,
+       "p99": 19.98563265800476,
+       "max": 20.06117296218872
+      },
+      "time_to_refusal_s": {
+       "n": 10818,
+       "p50": 0.004162788391113281,
+       "p95": 0.01554107666015625,
+       "p99": 0.04845476150512695,
+       "max": 0.12250590324401855
+      },
+      "retry_after_s": {
+       "n": 10818,
+       "p50": 23.0,
+       "p95": 25.0,
+       "p99": 25.0,
+       "max": 26.0
+      }
+     },
+     "p4_5rps": {
+      "requests": 600,
+      "outcomes": {
+       "refused": 1,
+       "ok": 599
+      },
+      "statuses": {
+       "503": 1,
+       "200": 599
+      },
+      "refusal_reasons": {
+       "wait_too_long": 1
+      },
+      "ok_rate": 0.9983,
+      "goodput_rps": 5.0,
+      "e2e_ok_s": {
+       "n": 599,
+       "p50": 10.15509295463562,
+       "p95": 26.928473711013794,
+       "p99": 29.18912386894226,
+       "max": 29.8401837348938
+      },
+      "ttft_ok_s": {
+       "n": 599,
+       "p50": 0.11631989479064941,
+       "p95": 16.869609832763672,
+       "p99": 19.121747970581055,
+       "max": 19.797333002090454
+      },
+      "time_to_refusal_s": {
+       "n": 1,
+       "p50": 0.057312965393066406,
+       "p95": 0.057312965393066406,
+       "p99": 0.057312965393066406,
+       "max": 0.057312965393066406
+      },
+      "retry_after_s": {
+       "n": 1,
+       "p50": 24.0,
+       "p95": 24.0,
+       "p99": 24.0,
+       "max": 24.0
+      }
+     }
+    },
+    "departed": {
+     "slot_seconds_after_client_left": 1.16,
+     "tokens_after_client_left": 0,
+     "requests_started_after_client_left": 0,
+     "total_backend_slot_seconds": 50055.17
+    },
+    "queue": {
+     "source": "gauge",
+     "max": 197.0
+    },
+    "recovery_s": 39.81,
+    "recovery_ttft_bound_s": 0.239,
+    "queue_drained_s_after_overload": 39.4
+   }
+  }
  }
 }

@@ -144,3 +144,26 @@ Sender: max send lateness 0.0487, 0.0669, 0.0395 s; max event-loop lag 0.103, 0.
 Backend work after the client left (per run): slot-seconds 0.0, 0.0, 0.0; requests started after the client left 0, 0, 0; tokens 0, 0, 0.
 Recovery after 10x (s, per run): 30.21, 30.01, 30.41.
 Sender: max send lateness 0.0258, 0.0641, 0.0177 s; max event-loop lag 0.105, 0.118, 0.092 s; connection errors 0, 0, 0.
+
+## round3 / burst_unlimited (3 runs)
+
+| phase | requests | ok within 30 s | refused | client gave up | goodput req/s | ok e2e p50/p95/p99 s | time to refusal p50/p95/p99 s |
+|---|---|---|---|---|---|---|---|
+| burst | 1000 | 200 | 0 | 800 | - | 10.89/21.11/21.11 | -/-/- |
+
+Backend work after the client left (per run): slot-seconds 22.91, 7.26, 34.11; requests started after the client left 1, 1, 1; tokens 159, 0, 275.
+Sender: max send lateness 0.0922, 0.1082, 0.0928 s; max event-loop lag 0.101, 0.091, 0.075 s; connection errors 0, 0, 0.
+
+## round3 / steady (3 runs)
+
+| phase | requests | ok within 30 s | refused | client gave up | goodput req/s | ok e2e p50/p95/p99 s | time to refusal p50/p95/p99 s |
+|---|---|---|---|---|---|---|---|
+| p0_5rps | 600 | 600 | 0 | 0 | 5.008 | 10.14/10.17/10.18 | -/-/- |
+| p1_10rps | 1200 | 1200 | 0 | 0 | 10.008 | 11.19/12.14/12.21 | -/-/- |
+| p2_20rps | 2400 | 1072-1135 | 1041-1045 | 220-283 | 8.937-9.462 | 29.91/29.99/30.00 | 0.01/0.02/0.03 |
+| p3_100rps | 12000 | 623-747 | 10811-10818 | 435-563 | 5.192-6.226 | 29.95/30.00/30.00 | 0.00/0.01/0.05 |
+| p4_5rps | 600 | 599 | 1 | 0 | 5 | 10.16/27.02/29.39 | 0.01/0.01/0.01 |
+
+Backend work after the client left (per run): slot-seconds 1.28, 1.31, 1.16; requests started after the client left 0, 0, 0; tokens 0, 0, 0.
+Recovery after 10x (s, per run): 40.41, 40.01, 39.81.
+Sender: max send lateness 0.0252, 0.0214, 0.0311 s; max event-loop lag 0.114, 0.101, 0.1 s; connection errors 0, 0, 0.
