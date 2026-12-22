@@ -1,0 +1,223 @@
+# HELP gateway_ttft_seconds Time from request admission to first content token delivered
+# TYPE gateway_ttft_seconds histogram
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="0.002"} 0.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="0.005"} 0.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="0.01"} 0.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="0.02"} 0.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="0.035"} 0.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="0.05"} 0.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="0.075"} 0.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="0.1"} 0.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="0.15"} 1050.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="0.2"} 1051.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="0.3"} 1183.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="0.5"} 1286.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="0.75"} 1398.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="1.0"} 1547.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="1.5"} 1850.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="2.0"} 2147.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="3.0"} 2231.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="5.0"} 2282.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="8.0"} 2354.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="13.0"} 2525.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="21.0"} 2724.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="34.0"} 16796.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="60.0"} 16796.0
+gateway_ttft_seconds_bucket{backend="fake",cache="miss",le="+Inf"} 16796.0
+gateway_ttft_seconds_count{backend="fake",cache="miss"} 16796.0
+gateway_ttft_seconds_sum{backend="fake",cache="miss"} 408329.61104667594
+# HELP gateway_ttft_seconds_created Time from request admission to first content token delivered
+# TYPE gateway_ttft_seconds_created gauge
+gateway_ttft_seconds_created{backend="fake",cache="miss"} 1.7979399300828888e+09
+# HELP gateway_request_duration_seconds End-to-end request duration
+# TYPE gateway_request_duration_seconds histogram
+gateway_request_duration_seconds_bucket{cache="miss",le="0.01",stream="true"} 0.0
+gateway_request_duration_seconds_bucket{cache="miss",le="0.025",stream="true"} 0.0
+gateway_request_duration_seconds_bucket{cache="miss",le="0.05",stream="true"} 0.0
+gateway_request_duration_seconds_bucket{cache="miss",le="0.1",stream="true"} 0.0
+gateway_request_duration_seconds_bucket{cache="miss",le="0.25",stream="true"} 0.0
+gateway_request_duration_seconds_bucket{cache="miss",le="0.5",stream="true"} 0.0
+gateway_request_duration_seconds_bucket{cache="miss",le="1.0",stream="true"} 0.0
+gateway_request_duration_seconds_bucket{cache="miss",le="2.0",stream="true"} 0.0
+gateway_request_duration_seconds_bucket{cache="miss",le="5.0",stream="true"} 0.0
+gateway_request_duration_seconds_bucket{cache="miss",le="10.0",stream="true"} 0.0
+gateway_request_duration_seconds_bucket{cache="miss",le="20.0",stream="true"} 2404.0
+gateway_request_duration_seconds_bucket{cache="miss",le="40.0",stream="true"} 16795.0
+gateway_request_duration_seconds_bucket{cache="miss",le="80.0",stream="true"} 16796.0
+gateway_request_duration_seconds_bucket{cache="miss",le="160.0",stream="true"} 16796.0
+gateway_request_duration_seconds_bucket{cache="miss",le="+Inf",stream="true"} 16796.0
+gateway_request_duration_seconds_count{cache="miss",stream="true"} 16796.0
+gateway_request_duration_seconds_sum{cache="miss",stream="true"} 456790.00509953
+# HELP gateway_request_duration_seconds_created End-to-end request duration
+# TYPE gateway_request_duration_seconds_created gauge
+gateway_request_duration_seconds_created{cache="miss",stream="true"} 1.797939930082956e+09
+# HELP gateway_requests_total Requests handled
+# TYPE gateway_requests_total counter
+gateway_requests_total{status="200",stream="true",tenant="exp"} 2697.0
+gateway_requests_total{status="499",stream="true",tenant="exp"} 14099.0
+# HELP gateway_requests_created Requests handled
+# TYPE gateway_requests_created gauge
+gateway_requests_created{status="200",stream="true",tenant="exp"} 1.797939930083023e+09
+gateway_requests_created{status="499",stream="true",tenant="exp"} 1.797940207156375e+09
+# HELP gateway_tokens_total Tokens accounted
+# TYPE gateway_tokens_total counter
+gateway_tokens_total{direction="prompt"} 461107.0
+gateway_tokens_total{direction="completion"} 453798.0
+# HELP gateway_tokens_created Tokens accounted
+# TYPE gateway_tokens_created gauge
+gateway_tokens_created{direction="prompt"} 1.797939930082997e+09
+gateway_tokens_created{direction="completion"} 1.797939930083006e+09
+# HELP gateway_cache_events_total Semantic cache lookups by outcome
+# TYPE gateway_cache_events_total counter
+# HELP gateway_cache_similarity Best candidate cosine similarity per lookup
+# TYPE gateway_cache_similarity histogram
+# HELP gateway_cache_lookup_seconds Cache lookup latency including embedding
+# TYPE gateway_cache_lookup_seconds histogram
+gateway_cache_lookup_seconds_bucket{le="0.001"} 0.0
+gateway_cache_lookup_seconds_bucket{le="0.0025"} 0.0
+gateway_cache_lookup_seconds_bucket{le="0.005"} 0.0
+gateway_cache_lookup_seconds_bucket{le="0.01"} 0.0
+gateway_cache_lookup_seconds_bucket{le="0.02"} 0.0
+gateway_cache_lookup_seconds_bucket{le="0.04"} 0.0
+gateway_cache_lookup_seconds_bucket{le="0.08"} 0.0
+gateway_cache_lookup_seconds_bucket{le="0.15"} 0.0
+gateway_cache_lookup_seconds_bucket{le="0.3"} 0.0
+gateway_cache_lookup_seconds_bucket{le="1.0"} 0.0
+gateway_cache_lookup_seconds_bucket{le="+Inf"} 0.0
+gateway_cache_lookup_seconds_count 0.0
+gateway_cache_lookup_seconds_sum 0.0
+# HELP gateway_cache_lookup_seconds_created Cache lookup latency including embedding
+# TYPE gateway_cache_lookup_seconds_created gauge
+gateway_cache_lookup_seconds_created 1.797939917158824e+09
+# HELP gateway_cache_entries Entries in the semantic cache namespace
+# TYPE gateway_cache_entries gauge
+# HELP gateway_upstream_requests_total Attempts per backend
+# TYPE gateway_upstream_requests_total counter
+gateway_upstream_requests_total{backend="fake",outcome="attempt"} 16800.0
+gateway_upstream_requests_total{backend="fake",outcome="success"} 2697.0
+gateway_upstream_requests_total{backend="fake",outcome="error"} 12263.0
+# HELP gateway_upstream_requests_created Attempts per backend
+# TYPE gateway_upstream_requests_created gauge
+gateway_upstream_requests_created{backend="fake",outcome="attempt"} 1.797939919907361e+09
+gateway_upstream_requests_created{backend="fake",outcome="success"} 1.7979399300820868e+09
+gateway_upstream_requests_created{backend="fake",outcome="error"} 1.797940207154151e+09
+# HELP gateway_upstream_errors_total Upstream failures
+# TYPE gateway_upstream_errors_total counter
+gateway_upstream_errors_total{backend="fake",kind="client_disconnect"} 12259.0
+gateway_upstream_errors_total{backend="fake",kind="upstream_5xx"} 4.0
+# HELP gateway_upstream_errors_created Upstream failures
+# TYPE gateway_upstream_errors_created gauge
+gateway_upstream_errors_created{backend="fake",kind="client_disconnect"} 1.79794020715412e+09
+gateway_upstream_errors_created{backend="fake",kind="upstream_5xx"} 1.797940320883498e+09
+# HELP gateway_circuit_open Circuit breaker state per backend (1=open/half-open)
+# TYPE gateway_circuit_open gauge
+# HELP gateway_backend_healthy Passive health check result
+# TYPE gateway_backend_healthy gauge
+gateway_backend_healthy{backend="fake"} 1.0
+# HELP gateway_backend_inflight In-flight requests per backend
+# TYPE gateway_backend_inflight gauge
+gateway_backend_inflight{backend="fake"} 0.0
+# HELP gateway_ratelimit_rejections_total Rejected requests by limiter dimension
+# TYPE gateway_ratelimit_rejections_total counter
+# HELP gateway_ratelimit_errors_total Limiter backend errors (fail-open path)
+# TYPE gateway_ratelimit_errors_total counter
+gateway_ratelimit_errors_total 0.0
+# HELP gateway_ratelimit_errors_created Limiter backend errors (fail-open path)
+# TYPE gateway_ratelimit_errors_created gauge
+gateway_ratelimit_errors_created 1.797939917159028e+09
+# HELP gateway_stream_truncations_total Streams that ended before a terminal event
+# TYPE gateway_stream_truncations_total counter
+# HELP gateway_singleflight_total Request coalescing outcomes
+# TYPE gateway_singleflight_total counter
+# HELP gateway_embedding_batch_size Texts per embedding provider call
+# TYPE gateway_embedding_batch_size histogram
+gateway_embedding_batch_size_bucket{le="1.0"} 0.0
+gateway_embedding_batch_size_bucket{le="2.0"} 0.0
+gateway_embedding_batch_size_bucket{le="4.0"} 0.0
+gateway_embedding_batch_size_bucket{le="8.0"} 0.0
+gateway_embedding_batch_size_bucket{le="16.0"} 0.0
+gateway_embedding_batch_size_bucket{le="32.0"} 0.0
+gateway_embedding_batch_size_bucket{le="64.0"} 0.0
+gateway_embedding_batch_size_bucket{le="+Inf"} 0.0
+gateway_embedding_batch_size_count 0.0
+gateway_embedding_batch_size_sum 0.0
+# HELP gateway_embedding_batch_size_created Texts per embedding provider call
+# TYPE gateway_embedding_batch_size_created gauge
+gateway_embedding_batch_size_created 1.797939917159049e+09
+# HELP gateway_embedding_queue_seconds Time spent waiting for an embedding micro-batch
+# TYPE gateway_embedding_queue_seconds histogram
+gateway_embedding_queue_seconds_bucket{le="0.001"} 0.0
+gateway_embedding_queue_seconds_bucket{le="0.002"} 0.0
+gateway_embedding_queue_seconds_bucket{le="0.005"} 0.0
+gateway_embedding_queue_seconds_bucket{le="0.01"} 0.0
+gateway_embedding_queue_seconds_bucket{le="0.02"} 0.0
+gateway_embedding_queue_seconds_bucket{le="0.05"} 0.0
+gateway_embedding_queue_seconds_bucket{le="0.1"} 0.0
+gateway_embedding_queue_seconds_bucket{le="+Inf"} 0.0
+gateway_embedding_queue_seconds_count 0.0
+gateway_embedding_queue_seconds_sum 0.0
+# HELP gateway_embedding_queue_seconds_created Time spent waiting for an embedding micro-batch
+# TYPE gateway_embedding_queue_seconds_created gauge
+gateway_embedding_queue_seconds_created 1.797939917159065e+09
+# HELP gateway_embedding_queue_depth Texts waiting in the embedding micro-batch queue
+# TYPE gateway_embedding_queue_depth gauge
+gateway_embedding_queue_depth 0.0
+# HELP gateway_embedding_errors_total Embedding provider failures (cache bypasses on these)
+# TYPE gateway_embedding_errors_total counter
+gateway_embedding_errors_total 0.0
+# HELP gateway_embedding_errors_created Embedding provider failures (cache bypasses on these)
+# TYPE gateway_embedding_errors_created gauge
+gateway_embedding_errors_created 1.7979399171590881e+09
+# HELP gateway_embedding_dropped_total Texts dropped from a micro-batch because the caller timed out
+# TYPE gateway_embedding_dropped_total counter
+gateway_embedding_dropped_total 0.0
+# HELP gateway_embedding_dropped_created Texts dropped from a micro-batch because the caller timed out
+# TYPE gateway_embedding_dropped_created gauge
+gateway_embedding_dropped_created 1.797939917159094e+09
+# HELP gateway_cache_lookup_budget_exceeded_total Lookups abandoned because the embedder exceeded the time budget
+# TYPE gateway_cache_lookup_budget_exceeded_total counter
+gateway_cache_lookup_budget_exceeded_total 0.0
+# HELP gateway_cache_lookup_budget_exceeded_created Lookups abandoned because the embedder exceeded the time budget
+# TYPE gateway_cache_lookup_budget_exceeded_created gauge
+gateway_cache_lookup_budget_exceeded_created 1.797939917159101e+09
+# HELP gateway_hosted_cap_rejections_total Requests rejected by the in-process paid-call ceiling
+# TYPE gateway_hosted_cap_rejections_total counter
+# HELP gateway_cost_usd_total Estimated spend
+# TYPE gateway_cost_usd_total counter
+# HELP gateway_backend_queue_length Requests waiting for a slot on a backend
+# TYPE gateway_backend_queue_length gauge
+gateway_backend_queue_length{backend="fake"} 0.0
+# HELP gateway_backend_queue_wait_seconds Time spent waiting for a backend slot, by how the wait ended
+# TYPE gateway_backend_queue_wait_seconds histogram
+gateway_backend_queue_wait_seconds_bucket{backend="fake",le="0.01",outcome="admitted"} 0.0
+gateway_backend_queue_wait_seconds_bucket{backend="fake",le="0.05",outcome="admitted"} 1.0
+gateway_backend_queue_wait_seconds_bucket{backend="fake",le="0.1",outcome="admitted"} 1.0
+gateway_backend_queue_wait_seconds_bucket{backend="fake",le="0.5",outcome="admitted"} 253.0
+gateway_backend_queue_wait_seconds_bucket{backend="fake",le="1.0",outcome="admitted"} 563.0
+gateway_backend_queue_wait_seconds_bucket{backend="fake",le="2.0",outcome="admitted"} 1157.0
+gateway_backend_queue_wait_seconds_bucket{backend="fake",le="5.0",outcome="admitted"} 1235.0
+gateway_backend_queue_wait_seconds_bucket{backend="fake",le="10.0",outcome="admitted"} 1369.0
+gateway_backend_queue_wait_seconds_bucket{backend="fake",le="15.0",outcome="admitted"} 1529.0
+gateway_backend_queue_wait_seconds_bucket{backend="fake",le="20.0",outcome="admitted"} 1652.0
+gateway_backend_queue_wait_seconds_bucket{backend="fake",le="30.0",outcome="admitted"} 15750.0
+gateway_backend_queue_wait_seconds_bucket{backend="fake",le="60.0",outcome="admitted"} 15750.0
+gateway_backend_queue_wait_seconds_bucket{backend="fake",le="+Inf",outcome="admitted"} 15750.0
+gateway_backend_queue_wait_seconds_count{backend="fake",outcome="admitted"} 15750.0
+gateway_backend_queue_wait_seconds_sum{backend="fake",outcome="admitted"} 406302.4857701609
+# HELP gateway_backend_queue_wait_seconds_created Time spent waiting for a backend slot, by how the wait ended
+# TYPE gateway_backend_queue_wait_seconds_created gauge
+gateway_backend_queue_wait_seconds_created{backend="fake",outcome="admitted"} 1.7979400498246021e+09
+# HELP gateway_admission_refusals_total Requests a backend could not take, by reason
+# TYPE gateway_admission_refusals_total counter
+# HELP gateway_client_gone_before_start_total Requests abandoned by the client before a backend started them
+# TYPE gateway_client_gone_before_start_total counter
+gateway_client_gone_before_start_total 0.0
+# HELP gateway_client_gone_before_start_created Requests abandoned by the client before a backend started them
+# TYPE gateway_client_gone_before_start_created gauge
+gateway_client_gone_before_start_created 1.7979399171591449e+09
+# HELP gateway_inflight_requests Concurrent requests at the gateway
+# TYPE gateway_inflight_requests gauge
+gateway_inflight_requests 1.0
+# HELP gateway_build_info Build and runtime configuration
+# TYPE gateway_build_info gauge
+gateway_build_info{cache_scope="tenant",cache_threshold="0.84",embedder="hashing:384:v1",version="0.1.0"} 1.0

@@ -1,0 +1,14 @@
+{
+ "schedule": "burst:1000",
+ "requests": 1000,
+ "deadline_s": 30.0,
+ "t0": 1797942528.64373,
+ "seed": 20261225,
+ "url": "http://127.0.0.1:8090",
+ "max_tokens": 100,
+ "outcomes": {
+  "late": 69,
+  "ok": 200,
+  "deadline": 800
+ }
+}

@@ -58,6 +58,8 @@ def dist(xs: list[float]) -> dict:
 
 
 def load_jsonl(path: Path) -> list[dict]:
+    if not path.exists() and path.with_name(path.name + ".gz").exists():
+        path = path.with_name(path.name + ".gz")
     op = gzip.open if path.suffix == ".gz" else open
     with op(path, "rt") as fh:
         return [json.loads(line) for line in fh if line.strip()]
@@ -325,16 +327,20 @@ def plots(root: Path, summary: dict) -> None:
     steadies = [(v, sc) for v in variants for sc in summary[v] if sc.startswith("steady")]
     if steadies:
         fig, ax = plt.subplots(figsize=(9, 4))
-        for v, sc in steadies:
+        palette = plt.get_cmap("tab10")
+        for k, (v, sc) in enumerate(steadies):
+            styles = iter(["-", "--", ":", "-."])
             for rep in sorted((root / v / sc).iterdir()):
-                if not (rep / "samples.jsonl").exists():
+                if not (rep / "loadgen_meta.json").exists():
                     continue
                 meta = json.loads((rep / "loadgen_meta.json").read_text())
                 q = queue_series(load_jsonl(rep / "samples.jsonl"), meta["t0"])
                 ax.plot(
                     [t for t, _, _ in q],
                     [v_ for _, v_, _ in q],
-                    lw=0.8,
+                    next(styles, "-"),
+                    color=palette(k % 10),
+                    lw=0.9,
                     label=f"{v}/{sc}/{rep.name}",
                 )
         for edge in (120, 240, 360, 480):
