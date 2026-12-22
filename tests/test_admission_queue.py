@@ -246,7 +246,7 @@ def test_wait_estimate_and_retry_after():
 
 
 async def test_retry_after_comes_from_the_queue_estimate():
-    r, rts = _router(qbackend("a", limit=2, max_queue=1))
+    r, rts = _router(qbackend("a", limit=2, max_queue=1, timeout=60))
     rt = rts["a"]
     rt.adapter = FakeAdapter(OK)
     rt.admission.service_s = 10.0
@@ -279,6 +279,10 @@ def test_config_validates_queue_fields():
         BackendConfig.from_dict({**raw, "max_queue": -1})
     with pytest.raises(ConfigError):
         BackendConfig.from_dict({**raw, "queue_timeout_s": 0})
+    with pytest.raises(ConfigError):
+        BackendConfig.from_dict({**raw, "max_wait_s": -1})
+    cfg = BackendConfig.from_dict({**raw, "max_wait_s": 15, "expected_service_s": 10})
+    assert (cfg.max_wait_s, cfg.expected_service_s) == (15.0, 10.0)
 
 
 def _fake_request(disconnect_after: float | None):
@@ -318,3 +322,132 @@ async def test_connected_client_gets_the_result():
         return "opened"
 
     assert await _unless_disconnected(_fake_request(None), opening()) == "opened"
+
+
+# --- round 2: busy backends, refusing waits that cannot finish, cold start ---
+
+
+class BusyThenOK(FakeAdapter):
+    """Answers busy (503) `busy` times, then streams normally."""
+
+    def __init__(self, busy: int, status: int = 503):
+        super().__init__(OK)
+        self.busy = busy
+        self.status = status
+        self.calls = 0
+
+    async def stream_chat(self, req, upstream_model):
+        self.calls += 1
+        if self.calls <= self.busy:
+            raise UpstreamError("all slots busy", kind="upstream_5xx", status_code=self.status)
+        for ev in self.script:
+            yield ev
+
+
+@pytest.mark.parametrize("status", [503, 429])
+async def test_busy_backend_is_retried_once_and_does_not_count_against_the_circuit(status):
+    r, rts = _router(qbackend("a", limit=1))
+    rt = rts["a"]
+    rt.adapter = BusyThenOK(1, status)
+    h = await r.open(_req(), "local")
+    assert rt.adapter.calls == 2
+    assert metric(r, "gateway_upstream_busy_total", backend="a", outcome="retried") == 1
+    await h.aclose()
+    assert rt.admission.active == 0
+
+
+async def test_busy_twice_refuses_without_opening_the_circuit():
+    r, rts = _router(qbackend("a", limit=1))
+    rt = rts["a"]
+    for i in range(10):
+        rt.adapter = BusyThenOK(2)
+        with pytest.raises(NoBackendAvailable) as info:
+            await r.open(_req(), "local")
+        assert info.value.headers["x-gateway-refusal"] == "backend_busy"
+    assert rt.breaker.state.value == "closed"
+    assert rt.admission.active == 0
+    assert metric(r, "gateway_upstream_busy_total", backend="a", outcome="gave_up") == 10
+
+
+async def test_real_5xx_still_opens_the_circuit():
+    r, rts = _router(qbackend("a", limit=1))
+    rt = rts["a"]
+    for _ in range(10):
+        rt.adapter = FakeAdapter([UpstreamError("boom", kind="upstream_5xx", status_code=500)])
+        with pytest.raises(NoBackendAvailable):
+            await r.open(_req(), "local")
+    assert rt.breaker.state.value != "closed"
+
+
+async def test_refuses_at_once_when_the_expected_wait_exceeds_max_wait():
+    b = qbackend("a", limit=2, timeout=60)
+    b.max_wait_s = 12.0
+    r, rts = _router(b)
+    rt = rts["a"]
+    rt.adapter = FakeAdapter(OK)
+    rt.admission.service_s = 10.0
+    hs = [await r.open(_req(), "local") for _ in range(2)]
+    # Both slots started together, so both free in 10 s: the 1st and 2nd
+    # waiters expect 10 s (<= 12 s) and join; the 3rd would wait 20 s.
+    ws = [asyncio.create_task(r.open(_req(), "local")) for _ in range(2)]
+    await asyncio.sleep(0.01)
+    assert rt.admission.waiting == 2
+    t = time.perf_counter()
+    with pytest.raises(NoBackendAvailable) as info:  # 3rd: 20 s > 12 s
+        await r.open(_req(), "local")
+    assert time.perf_counter() - t < 0.05
+    assert info.value.headers["x-gateway-refusal"] == "wait_too_long"
+    assert 20 <= int(info.value.headers["retry-after"]) <= 25
+    assert metric(r, "gateway_admission_refusals_total", backend="a", reason="wait_too_long") == 1
+    for w in ws:
+        w.cancel()
+    await asyncio.gather(*ws, return_exceptions=True)
+    for h in hs:
+        await h.aclose()
+
+
+async def test_without_max_wait_the_queue_timeout_is_the_limit():
+    r, rts = _router(qbackend("a", limit=1, timeout=5))
+    rt = rts["a"]
+    rt.adapter = FakeAdapter(OK)
+    rt.admission.service_s = 10.0  # one waiter would wait 10 s > 5 s
+    h = await r.open(_req(), "local")
+    with pytest.raises(NoBackendAvailable) as info:
+        await r.open(_req(), "local")
+    assert info.value.headers["x-gateway-refusal"] == "wait_too_long"
+    assert rt.admission.waiting == 0
+    await h.aclose()
+
+
+async def test_cold_start_estimate_uses_the_guess_then_the_oldest_running_request():
+    b = qbackend("a", limit=1, timeout=60)
+    r, rts = _router(b)
+    rt = rts["a"]
+    rt.adapter = FakeAdapter(OK)
+    assert r.service_estimate_s(rt) == 6.0  # queue_timeout_s / 10
+    b.expected_service_s = 2.0
+    assert r.service_estimate_s(rt) == 2.0
+    h = await r.open(_req(), "local")
+    h.slot_t0 -= 7.0  # it has been running 7 s: service is at least that
+    assert 7.0 <= r.service_estimate_s(rt) < 7.5
+    await h.aclose()
+    assert not rt.running
+    assert rt.admission.service_s is not None  # measured from now on
+    assert r.service_estimate_s(rt) == rt.admission.service_s
+
+
+async def test_wait_estimate_uses_the_ages_of_running_requests():
+    a = Admission(4, "queue")
+    a.active = 4
+    a.service_s = 10.0
+    # Started together (a burst): all four free at 10 s, then again at 20 s.
+    for _ in range(4):
+        a._waiters.append(asyncio.get_running_loop().create_future())
+    assert a.estimated_wait_s(ages=[0, 0, 0, 0]) == pytest.approx(20.0)
+    # Spread out by 2.5 s: one frees every 2.5 s, like (W + 1) * S / limit.
+    assert a.estimated_wait_s(ages=[0, 2.5, 5, 7.5]) == pytest.approx(12.5)
+    a._waiters.clear()
+    assert a.estimated_wait_s(ages=[9, 1, 1, 1]) == pytest.approx(1.0)  # the oldest is nearly done
+    assert a.estimated_wait_s(ages=[12, 1, 1, 1]) == 0.0  # overdue: could free any moment
+    a.active = 3
+    assert a.estimated_wait_s(ages=[1, 1, 1]) == 0.0  # a slot is free

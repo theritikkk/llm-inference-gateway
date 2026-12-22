@@ -80,6 +80,15 @@ class BackendConfig:
     # at once (503 + Retry-After) instead of joining it.
     max_queue: int = 0
     queue_timeout_s: float = 30.0
+    # `queue` only: refuse at once, instead of joining, when the expected wait
+    # is longer than this (0 = queue_timeout_s). Set it to the clients'
+    # deadline minus a normal request's duration, so that the gateway turns
+    # away requests that could only finish after their client has given up.
+    max_wait_s: float = 0.0
+    # Starting guess for how long a request holds a slot, used for the wait
+    # estimate (and Retry-After) until requests have completed and the gateway
+    # has measured it. 0 = queue_timeout_s / 10.
+    expected_service_s: float = 0.0
     connect_timeout_s: float = 5.0
     # httpx read timeout == max silence between SSE chunks.
     stream_idle_timeout_s: float = 30.0
@@ -117,6 +126,8 @@ class BackendConfig:
                 admission=raw.get("admission", "spill"),
                 max_queue=int(raw.get("max_queue", 0)),
                 queue_timeout_s=float(raw.get("queue_timeout_s", 30.0)),
+                max_wait_s=float(raw.get("max_wait_s", 0.0)),
+                expected_service_s=float(raw.get("expected_service_s", 0.0)),
                 connect_timeout_s=float(raw.get("connect_timeout_s", 5.0)),
                 stream_idle_timeout_s=float(raw.get("stream_idle_timeout_s", 30.0)),
                 first_token_timeout_s=float(raw.get("first_token_timeout_s", 30.0)),
@@ -133,6 +144,8 @@ class BackendConfig:
             raise ConfigError(f"backend {cfg.name}: admission must be spill|queue")
         if cfg.max_queue < 0 or cfg.queue_timeout_s <= 0:
             raise ConfigError(f"backend {cfg.name}: max_queue >= 0 and queue_timeout_s > 0")
+        if cfg.max_wait_s < 0 or cfg.expected_service_s < 0:
+            raise ConfigError(f"backend {cfg.name}: max_wait_s and expected_service_s >= 0")
         return cfg
 
 

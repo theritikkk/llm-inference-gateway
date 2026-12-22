@@ -6,7 +6,7 @@ import math
 import random
 import time
 from collections import deque
-from collections.abc import AsyncGenerator, AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator, Sequence
 from dataclasses import dataclass, field
 
 from .circuit import CircuitBreaker, CircuitState
@@ -19,6 +19,17 @@ from .upstream.ollama import OllamaAdapter
 from .upstream.openai import OpenAIAdapter
 
 log = logging.getLogger("gateway.router")
+
+# A backend that answers 429 or 503 is saying "busy", not "broken".
+BUSY_STATUS = frozenset({429, 503})
+# Pause before the one retry on the same slot after a busy answer. The usual
+# cause is a slot freed in the gateway a moment before the backend frees its
+# own (the previous client left mid-stream and the backend has not noticed).
+BUSY_RETRY_S = 0.1
+
+
+def is_busy(exc: UpstreamError) -> bool:
+    return exc.status_code in BUSY_STATUS
 
 
 class QueueFull(Exception):
@@ -135,19 +146,38 @@ class Admission:
         else:
             self.service_s += self.EWMA_ALPHA * (seconds - self.service_s)
 
-    def estimated_wait_s(self, fallback_service_s: float = 1.0) -> float:
+    def estimated_wait_s(
+        self, fallback_service_s: float = 1.0, ages: Sequence[float] = ()
+    ) -> float:
         """Expected wait for a request joining the back of the queue now.
 
-        With every slot busy and W requests waiting, a newcomer starts after
-        W + 1 slots free up; `limit` slots each free up about once per mean
-        service time, so the wait is about (W + 1) * service / limit.
+        Each busy slot frees when its request finishes: after about
+        service - age, where `ages` are how long the running requests have
+        held their slots (a slot with no known age counts as just started).
+        After that the slot serves one waiter per service time. With W
+        requests waiting, the newcomer gets the slot that frees
+        (W mod limit)-th soonest, on its (W div limit + 1)-th turn.
+
+        With requests started at spread-out times this is about
+        (W + 1) * service / limit. It differs when they started together, as
+        in a burst: then all slots free at once, every service time, and a
+        newcomer behind 100 waiters on 100 slots waits two service times,
+        not one.
         """
         if self.limit == 0:
             return 0.0
-        service = self.service_s if self.service_s is not None else fallback_service_s
         if self.active < self.limit and not self._waiters:
             return 0.0
-        return (len(self._waiters) + 1) * service / self.limit
+        service = self.service_s if self.service_s is not None else fallback_service_s
+        free = max(0, self.limit - self.active)
+        known = sorted(ages, reverse=True)[: self.active]
+        residual = sorted(
+            [0.0] * free
+            + [max(0.0, service - a) for a in known]
+            + [service] * (self.limit - free - len(known))
+        )
+        k = len(self._waiters)
+        return residual[k % self.limit] + (k // self.limit) * service
 
 
 @dataclass
@@ -159,6 +189,9 @@ class BackendRuntime:
     healthy: bool = True
     last_health_check: float = 0.0
     stats: dict[str, int] = field(default_factory=dict)
+    # Streams holding a slot now; their ages bound the service time from
+    # below before any request has completed.
+    running: set[StreamHandle] = field(default_factory=set)
 
 
 class StreamHandle:
@@ -191,6 +224,7 @@ class StreamHandle:
         self.hosted = bool(runtime.cfg.hosted)
         self.first = first
         self.fallback_from: list[str] = []
+        runtime.running.add(self)
 
     async def events(self) -> AsyncIterator[UpstreamEvent]:
         yield self._first
@@ -228,6 +262,7 @@ class StreamHandle:
             self._finalized = True
         if not self._released:
             self._released = True
+            self.runtime.running.discard(self)
             self.runtime.admission.observe_service(time.perf_counter() - self.slot_t0)
             await self.runtime.admission.release()
             self._router.dec_inflight(self.backend)
@@ -299,8 +334,12 @@ class Router:
         joins the wait queue of one `queue`-mode backend: the one with the
         shortest expected wait whose queue has room. All waiting shares one
         deadline (the first chosen backend's `queue_timeout_s`), so a request
-        never waits out one timeout per backend. When nothing can take the
-        request, NoBackendAvailable carries the reason and a Retry-After
+        never waits out one timeout per backend, and a request whose expected
+        wait is longer than `max_wait_s` (or the time left) is refused at once
+        instead of joining. A backend that failed this request in phase 1 is
+        not queued on again. A busy answer (429/503) is retried once on the
+        same slot and never counts against the circuit. When nothing can take
+        the request, NoBackendAvailable carries the reason and a Retry-After
         estimated from the queue.
         """
         cands = self.candidates(model, allow_hosted=allow_hosted)
@@ -309,6 +348,8 @@ class Router:
 
         errors: list[str] = []
         reasons: list[str] = []
+        last_busy = False
+        failed: set[str] = set()  # backends that already failed this request
         # Phase 1: a free slot anywhere, no waiting.
         for rt in cands:
             permit = rt.breaker.acquire()
@@ -318,18 +359,20 @@ class Router:
                 rt.breaker.release(permit)
                 continue
             try:
-                handle = await self._open_one(rt, req, model, permit, 0.0)
+                handle = await self._open_slot(rt, req, model, permit, 0.0)
                 handle.fallback_from = list(errors)
                 return handle
             except UpstreamError as exc:
                 errors.append(f"{rt.cfg.name}:{exc.kind}")
+                last_busy = is_busy(exc)
+                failed.add(rt.cfg.name)
                 await self._failed(rt, permit, exc)
                 continue
 
         # Phase 2: wait in one queue. The circuit permit is taken only once a
         # slot is ours, so a waiting request never holds a half-open probe.
         deadline: float | None = None
-        tried: set[str] = set()
+        tried: set[str] = set(failed)
         while True:
             queueable = [
                 rt
@@ -345,18 +388,19 @@ class Router:
                     self._refuse(rt, "queue_full", reasons)
             if not with_room:
                 break
-            rt = min(with_room, key=lambda b: b.admission.estimated_wait_s())
+            rt = min(with_room, key=self.expected_wait_s)
             tried.add(rt.cfg.name)
             if deadline is None:
-                timeout = (
-                    self.admission_timeout_s
-                    if self.admission_timeout_s is not None
-                    else rt.cfg.queue_timeout_s
-                )
-                deadline = time.perf_counter() + timeout
+                deadline = time.perf_counter() + self.queue_timeout_s(rt)
             remaining = deadline - time.perf_counter()
             if remaining <= 0:
                 break
+            # Do not join a queue we would not get through in time: refusing
+            # now costs the client nothing, waiting costs it the whole wait.
+            limit = min(rt.cfg.max_wait_s or remaining, remaining)
+            if self.expected_wait_s(rt) > limit:
+                self._refuse(rt, "wait_too_long", reasons)
+                continue
             name = rt.cfg.name
             started = time.perf_counter()
             try:
@@ -383,14 +427,17 @@ class Router:
                 self._refuse(rt, "circuit_open", reasons)
                 continue
             try:
-                handle = await self._open_one(rt, req, model, permit, waited)
+                handle = await self._open_slot(rt, req, model, permit, waited)
                 handle.fallback_from = list(errors)
                 return handle
             except UpstreamError as exc:
                 errors.append(f"{rt.cfg.name}:{exc.kind}")
+                last_busy = is_busy(exc)
                 await self._failed(rt, permit, exc)
                 continue
 
+        if not reasons and last_busy:
+            reasons.append("backend_busy")
         if not reasons:
             if all(not rt.breaker.available() for rt in cands):
                 reasons.append("circuit_open")
@@ -425,7 +472,7 @@ class Router:
         best: float | None = None
         for rt in cands:
             if rt.breaker.available():
-                est = rt.admission.estimated_wait_s(fallback_service_s=rt.cfg.queue_timeout_s / 10)
+                est = self.expected_wait_s(rt)
             else:
                 est = rt.breaker.seconds_until_retry()
             if est is not None and (best is None or est < best):
@@ -434,8 +481,61 @@ class Router:
             return None
         return max(1, math.ceil(best * random.uniform(1.0, 1.25)))
 
+    def service_estimate_s(self, rt: BackendRuntime) -> float:
+        """How long a request holds a slot on this backend, as best known.
+
+        The measured average once requests have completed. Before that, the
+        configured guess (`expected_service_s`, else queue_timeout_s / 10),
+        raised to the age of the oldest running request: that request has
+        held its slot at least that long already.
+        """
+        if rt.admission.service_s is not None:
+            return rt.admission.service_s
+        guess = rt.cfg.expected_service_s or self.queue_timeout_s(rt) / 10
+        if rt.running:
+            oldest = min(h.slot_t0 for h in rt.running)
+            return max(guess, time.perf_counter() - oldest)
+        return guess
+
+    def queue_timeout_s(self, rt: BackendRuntime) -> float:
+        if self.admission_timeout_s is not None:
+            return self.admission_timeout_s
+        return rt.cfg.queue_timeout_s
+
+    def expected_wait_s(self, rt: BackendRuntime) -> float:
+        now = time.perf_counter()
+        return rt.admission.estimated_wait_s(
+            fallback_service_s=self.service_estimate_s(rt),
+            ages=[now - h.slot_t0 for h in rt.running],
+        )
+
+    async def _open_slot(
+        self,
+        rt: BackendRuntime,
+        req: ChatCompletionRequest,
+        model: str,
+        permit: str | None,
+        queue_wait_s: float,
+    ) -> StreamHandle:
+        """Open a stream on a slot we hold, retrying once if the backend is busy."""
+        try:
+            return await self._open_one(rt, req, model, permit, queue_wait_s)
+        except UpstreamError as exc:
+            if not is_busy(exc):
+                raise
+            self.metrics.upstream_busy.labels(backend=rt.cfg.name, outcome="retried").inc()
+        await asyncio.sleep(BUSY_RETRY_S * random.uniform(0.5, 1.5))
+        return await self._open_one(rt, req, model, permit, queue_wait_s)
+
     async def _failed(self, rt: BackendRuntime, permit: str | None, exc: UpstreamError) -> None:
-        rt.breaker.on_failure(permit)
+        if is_busy(exc):
+            # Overloaded is not broken: give the permit back without counting
+            # a failure. A backend that is down fails its connects and health
+            # checks instead, and those still open the circuit.
+            rt.breaker.release(permit)
+            self.metrics.upstream_busy.labels(backend=rt.cfg.name, outcome="gave_up").inc()
+        else:
+            rt.breaker.on_failure(permit)
         await rt.admission.release()
         self.metrics.upstream_errors.labels(backend=rt.cfg.name, kind=exc.kind).inc()
         self.metrics.upstream_requests.labels(backend=rt.cfg.name, outcome="error").inc()

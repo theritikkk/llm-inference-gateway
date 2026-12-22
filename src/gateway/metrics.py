@@ -211,7 +211,15 @@ class GatewayMetrics:
         self.admission_refusals = Counter(
             "gateway_admission_refusals_total",
             "Requests a backend could not take, by reason",
-            ["backend", "reason"],  # queue_full | queue_timeout | circuit_open | all_busy
+            # queue_full | queue_timeout | wait_too_long | circuit_open | all_busy
+            ["backend", "reason"],
+            registry=self.registry,
+        )
+        self.upstream_busy = Counter(
+            "gateway_upstream_busy_total",
+            "Backend answered busy (429/503) when opening a stream; not counted "
+            "as a circuit-breaker failure",
+            ["backend", "outcome"],  # retried | gave_up
             registry=self.registry,
         )
         self.client_gone_waiting = Counter(

@@ -7,6 +7,8 @@
 #   burst_unlimited  max_queue unset (unlimited)       1,000 at once
 #   burst_q200       "max_queue":200                   1,000 at once
 #   steady           (QUEUE_JSON as given)             5, 10, 20, 100, 5 req/s x 120 s
+#   *_wait15         max_wait_s 15 (refuse when the expected wait is longer)
+#   *_hint10         expected_service_s 10 (cold-start guess)
 #   steady_q200      "max_queue":200                   same schedule
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -24,6 +26,9 @@ for sc in $SCENARIOS; do
     burst_q200) Q='"admission":"queue","max_queue":200'; SCHED="burst:1000" ;;
     steady) Q='"admission":"queue"'; SCHED="steady:5x120,10x120,20x120,100x120,5x120" ;;
     steady_q200) Q='"admission":"queue","max_queue":200'; SCHED="steady:5x120,10x120,20x120,100x120,5x120" ;;
+    burst_wait15) Q='"admission":"queue","max_wait_s":15'; SCHED="burst:1000" ;;
+    burst_wait15_hint10) Q='"admission":"queue","max_wait_s":15,"expected_service_s":10'; SCHED="burst:1000" ;;
+    steady_wait15) Q='"admission":"queue","max_wait_s":15'; SCHED="steady:5x120,10x120,20x120,100x120,5x120" ;;
     *) echo "unknown scenario $sc" >&2; exit 2 ;;
   esac
   for rep in $(seq 1 "$REPS"); do
