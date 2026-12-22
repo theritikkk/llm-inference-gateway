@@ -96,6 +96,12 @@ class BackendConfig:
     first_token_timeout_s: float = 30.0
     health_path: str | None = None
     extra_headers: dict[str, str] = field(default_factory=dict)
+    # Ollama only: model options sent with every request, under the
+    # request's own (temperature, top_p, ...). Set num_ctx here: without it
+    # Ollama uses its default context (4096 tokens on Ollama 0.40) and
+    # silently drops the start of a longer prompt. Every caller of the same
+    # model must use the same num_ctx, or Ollama reloads the model.
+    options: dict[str, Any] = field(default_factory=dict)
     enabled: bool = True
     # Hosted backends cost real money per token. The in-process spend cap in
     # `ratelimit.HostedBudget` only counts these, and it survives a Redis
@@ -134,6 +140,7 @@ class BackendConfig:
                 first_token_timeout_s=float(raw.get("first_token_timeout_s", 30.0)),
                 health_path=raw.get("health_path"),
                 extra_headers=dict(raw.get("extra_headers", {})),
+                options=dict(raw.get("options", {})),
                 enabled=bool(raw.get("enabled", True)),
                 # Default: an OpenAI-compatible backend is treated as paid
                 # unless the config explicitly says otherwise. Ollama is local.

@@ -28,7 +28,7 @@ class OllamaAdapter:
         )
 
     def _payload(self, req: ChatCompletionRequest, upstream_model: str) -> dict[str, Any]:
-        options: dict[str, Any] = {}
+        options: dict[str, Any] = dict(self.cfg.options)
         if req.temperature is not None:
             options["temperature"] = req.temperature
         if req.top_p is not None:

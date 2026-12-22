@@ -254,3 +254,28 @@ async def test_ollama_stall_and_health():
     healthy = _ollama(lambda r: httpx.Response(200, json={"models": []}))
     assert await healthy.health() is True
     await healthy.close()
+
+
+async def test_ollama_backend_options_are_sent_under_the_request_options():
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(200, content=_ndjson({"message": {"content": "x"}, "done": True}))
+
+    adapter = _ollama(handler)
+    adapter.cfg.options = {"num_ctx": 20480, "temperature": 0.9}
+    await _collect(adapter, chat_req("hello", temperature=0.2))
+    await adapter.close()
+    # num_ctx always goes; the request's own temperature wins over the backend's.
+    assert seen["body"]["options"]["num_ctx"] == 20480
+    assert seen["body"]["options"]["temperature"] == 0.2
+    assert adapter.cfg.options == {"num_ctx": 20480, "temperature": 0.9}  # not mutated
+
+
+def test_backend_options_parse_from_config():
+    from gateway.config import BackendConfig
+
+    raw = {"name": "o", "kind": "ollama", "base_url": "u", "options": {"num_ctx": 8192}}
+    assert BackendConfig.from_dict(raw).options == {"num_ctx": 8192}
+    assert BackendConfig.from_dict({**raw, "options": {}}).options == {}
