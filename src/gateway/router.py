@@ -6,7 +6,7 @@ import math
 import random
 import time
 from collections import deque
-from collections.abc import AsyncGenerator, AsyncIterator, Sequence
+from collections.abc import AsyncGenerator, AsyncIterator, Callable, Sequence
 from dataclasses import dataclass, field
 
 from .circuit import CircuitBreaker, CircuitState
@@ -180,6 +180,10 @@ class Admission:
         return residual[k % self.limit] + (k // self.limit) * service
 
 
+def _waiting_of(adm: Admission) -> Callable[[], float]:
+    return lambda: adm.waiting
+
+
 @dataclass
 class BackendRuntime:
     cfg: BackendConfig
@@ -306,9 +310,8 @@ class Router:
         if not self.metrics.enabled:
             return
         for rt in self.runtimes:
-            adm = rt.admission
             self.metrics.backend_queue_length.labels(backend=rt.cfg.name).set_function(
-                lambda adm=adm: adm.waiting
+                _waiting_of(rt.admission)
             )
 
     def _on_circuit_state(self, name: str, state: str) -> None:
@@ -463,12 +466,12 @@ class Router:
                             backend=rt.cfg.name, reason="all_busy"
                         ).inc()
         detail = ", ".join(errors[-4:]) or "all circuits open or saturated"
-        exc = NoBackendAvailable(model, detail)
+        refusal = NoBackendAvailable(model, detail)
         retry = self.retry_after_s(cands)
         if retry is not None:
-            exc.headers["retry-after"] = str(retry)
-        exc.headers["x-gateway-refusal"] = reasons[-1] if reasons else "upstream_error"
-        raise exc
+            refusal.headers["retry-after"] = str(retry)
+        refusal.headers["x-gateway-refusal"] = reasons[-1] if reasons else "upstream_error"
+        raise refusal
 
     def _refuse(self, rt: BackendRuntime, reason: str, reasons: list[str]) -> None:
         reasons.append(reason)
@@ -485,6 +488,7 @@ class Router:
         """
         best: float | None = None
         for rt in cands:
+            est: float | None
             if rt.breaker.available():
                 est = self.expected_wait_s(rt)
             else:

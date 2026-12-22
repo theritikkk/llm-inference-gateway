@@ -268,7 +268,7 @@ Changes, each answering a round-1 finding:
   about 1 s into the stream. The gateway learns the service time from slot
   hold times, so it learns that requests take about 1 s (median backend hold
   at 10x: 1.00 s, 2,620 of 3,312 cancelled; with `max_wait_s` 15: 10.15 s,
-  0 cancelled). It then expects short waits, admits more (queue up to 1,867),
+  0 cancelled). It then expects short waits, admits more (queue up to 1,938-1,961 in the 3 runs),
   and more clients give up: a feedback loop. The fix is to learn only from
   requests that finished normally, not from ones cut short by the client.
   **Not done in round 2**; the code and results here are as measured.
