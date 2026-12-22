@@ -4,6 +4,7 @@ These cover the failure contract the README makes claims about: status
 mapping, the stream_options fallback, truncation, stalls and connect errors.
 """
 
+import asyncio
 import json
 
 import httpx
@@ -279,3 +280,74 @@ def test_backend_options_parse_from_config():
     raw = {"name": "o", "kind": "ollama", "base_url": "u", "options": {"num_ctx": 8192}}
     assert BackendConfig.from_dict(raw).options == {"num_ctx": 8192}
     assert BackendConfig.from_dict({**raw, "options": {}}).options == {}
+
+
+# --- silence limits: a long prompt read is not a stall ----------------------
+
+
+class _Slow(httpx.AsyncByteStream):
+    """Yields chunks after the given delays (seconds)."""
+
+    def __init__(self, parts):
+        self.parts = parts
+
+    async def __aiter__(self):
+        for delay, chunk in self.parts:
+            await asyncio.sleep(delay)
+            yield chunk
+
+
+def _ollama_slow(parts, first_s=0.5, idle_s=0.05):
+    adapter = _ollama(lambda r: httpx.Response(200, stream=_Slow(parts)))
+    adapter.cfg.first_token_timeout_s = first_s
+    adapter.cfg.stream_idle_timeout_s = idle_s
+    return adapter
+
+
+def _line(content, done=False):
+    obj = {"message": {"content": content}, "done": done}
+    if done:
+        obj.update(done_reason="stop", prompt_eval_count=1, eval_count=2)
+    return (json.dumps(obj) + "\n").encode()
+
+
+async def test_long_prompt_read_longer_than_the_idle_limit_is_not_a_stall():
+    # 0.2 s of silence before the first token: over the 0.05 s idle limit,
+    # within the 0.5 s first-token limit.
+    adapter = _ollama_slow([(0.2, _line("a")), (0.01, _line("b", done=True))])
+    events = await _collect(adapter)
+    await adapter.close()
+    assert "".join(e.content or "" for e in events) == "ab"
+
+
+async def test_silence_after_the_first_token_is_a_stall():
+    adapter = _ollama_slow([(0.0, _line("a")), (0.2, _line("b", done=True))])
+    with pytest.raises(UpstreamError) as info:
+        await _collect(adapter)
+    await adapter.close()
+    assert info.value.kind == "stall"
+
+
+async def test_no_first_token_within_the_first_token_limit():
+    adapter = _ollama_slow([(1.0, _line("a", done=True))], first_s=0.1)
+    with pytest.raises(UpstreamError) as info:
+        await _collect(adapter)
+    await adapter.close()
+    assert info.value.kind == "ttft_timeout"
+
+
+async def test_openai_long_prompt_read_is_not_a_stall():
+    def sse(obj):
+        return f"data: {json.dumps(obj)}\n\n".encode()
+
+    parts = [
+        (0.2, sse({"choices": [{"delta": {"content": "a"}}]})),
+        (0.01, sse({"choices": [{"delta": {}, "finish_reason": "stop"}]})),
+        (0.0, b"data: [DONE]\n\n"),
+    ]
+    adapter = _openai(lambda r: httpx.Response(200, stream=_Slow(parts)))
+    adapter.cfg.first_token_timeout_s = 0.5
+    adapter.cfg.stream_idle_timeout_s = 0.05
+    events = await _collect(adapter)
+    await adapter.close()
+    assert "".join(e.content or "" for e in events) == "a"

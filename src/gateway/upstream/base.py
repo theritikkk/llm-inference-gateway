@@ -1,12 +1,14 @@
 from __future__ import annotations
 
-from collections.abc import AsyncGenerator
+import asyncio
+from collections.abc import AsyncGenerator, AsyncIterator
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 import httpx
 
 from ..config import BackendConfig
+from ..errors import UpstreamError
 from ..schemas import ChatCompletionRequest, Usage
 
 
@@ -69,3 +71,42 @@ def connection_limits(cfg: BackendConfig) -> httpx.Limits:
         return httpx.Limits(max_connections=None, max_keepalive_connections=100)
     n = cfg.max_concurrency + CONNECTION_HEADROOM
     return httpx.Limits(max_connections=n, max_keepalive_connections=n)
+
+
+def read_timeout_s(cfg: BackendConfig) -> float:
+    """httpx read timeout: a backstop only; StreamClock enforces the real limits."""
+    return max(cfg.stream_idle_timeout_s, cfg.first_token_timeout_s)
+
+
+class StreamClock:
+    """Silence limits for one upstream stream.
+
+    A model sends nothing while it reads the prompt, which for a long prompt
+    on a local model takes minutes. So the wait for the first event is bounded
+    by `first_token_timeout_s` and only the gaps after it by
+    `stream_idle_timeout_s`. With a single httpx read timeout (the idle one)
+    the prompt read itself was cut off as a "stall", however high the
+    first-token timeout was set.
+    """
+
+    def __init__(self, cfg: BackendConfig) -> None:
+        self.first_s = cfg.first_token_timeout_s
+        self.idle_s = cfg.stream_idle_timeout_s
+        self.started = False
+
+    async def lines(self, resp: httpx.Response) -> AsyncIterator[str]:
+        it = resp.aiter_lines().__aiter__()
+        while True:
+            limit = self.idle_s if self.started else self.first_s
+            try:
+                async with asyncio.timeout(limit):
+                    line = await it.__anext__()
+            except StopAsyncIteration:
+                return
+            except TimeoutError as exc:
+                if self.started:
+                    raise UpstreamError("upstream stalled mid-stream", kind="stall") from exc
+                raise UpstreamError(
+                    f"no first token within {self.first_s:.0f}s", kind="ttft_timeout"
+                ) from exc
+            yield line

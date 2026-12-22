@@ -9,7 +9,13 @@ import httpx
 from ..config import BackendConfig
 from ..errors import UpstreamError
 from ..schemas import ChatCompletionRequest
-from .base import UpstreamEvent, connection_limits, usage_from_counts
+from .base import (
+    StreamClock,
+    UpstreamEvent,
+    connection_limits,
+    read_timeout_s,
+    usage_from_counts,
+)
 
 
 class OpenAIAdapter:
@@ -24,7 +30,7 @@ class OpenAIAdapter:
             base_url=cfg.base_url,
             timeout=httpx.Timeout(
                 connect=cfg.connect_timeout_s,
-                read=cfg.stream_idle_timeout_s,
+                read=read_timeout_s(cfg),
                 write=10.0,
                 pool=cfg.connect_timeout_s,
             ),
@@ -95,9 +101,10 @@ class OpenAIAdapter:
                 raise self._http_error(status, body)
 
             assert resp is not None and cm is not None
+            clock = StreamClock(self.cfg)
             saw_finish = False
             saw_done = False
-            async for line in resp.aiter_lines():
+            async for line in clock.lines(resp):
                 if not line.startswith("data:"):
                     continue
                 data = line[5:].strip()
@@ -126,6 +133,7 @@ class OpenAIAdapter:
                     saw_finish = True
                 content = delta.get("content")
                 if content or delta.get("tool_calls") or finish or usage:
+                    clock.started = True
                     yield UpstreamEvent(
                         delta=delta,
                         content=content,

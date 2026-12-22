@@ -9,7 +9,13 @@ import httpx
 from ..config import BackendConfig
 from ..errors import UpstreamError
 from ..schemas import ChatCompletionRequest
-from .base import UpstreamEvent, connection_limits, usage_from_counts
+from .base import (
+    StreamClock,
+    UpstreamEvent,
+    connection_limits,
+    read_timeout_s,
+    usage_from_counts,
+)
 
 
 class OllamaAdapter:
@@ -19,7 +25,7 @@ class OllamaAdapter:
             base_url=cfg.base_url,
             timeout=httpx.Timeout(
                 connect=cfg.connect_timeout_s,
-                read=cfg.stream_idle_timeout_s,
+                read=read_timeout_s(cfg),
                 write=10.0,
                 pool=cfg.connect_timeout_s,
             ),
@@ -74,7 +80,8 @@ class OllamaAdapter:
                     body = (await resp.aread()).decode(errors="replace")[:500]
                     raise self._http_error(resp.status_code, body)
                 saw_done = False
-                async for line in resp.aiter_lines():
+                clock = StreamClock(self.cfg)
+                async for line in clock.lines(resp):
                     if not line.strip():
                         continue
                     try:
@@ -88,6 +95,8 @@ class OllamaAdapter:
                         delta["content"] = content
                     if msg.get("tool_calls"):
                         delta["tool_calls"] = msg["tool_calls"]
+                    if obj.get("done") or delta:
+                        clock.started = True
                     if obj.get("done"):
                         saw_done = True
                         usage = usage_from_counts(

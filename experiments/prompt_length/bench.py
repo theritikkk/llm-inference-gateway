@@ -189,6 +189,7 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=20261222)
     ap.add_argument("--lengths", default="128,256,512,1024,2048,4096,8192,16384")
     ap.add_argument("--n-out", type=int, default=128)
+    ap.add_argument("--arms", default="direct,gw_bypass,gw_cache", help="main mode only")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -249,7 +250,7 @@ def main() -> int:
 
     control_words = round((1024 - a) / b)
     if args.mode == "main":
-        arms = ["direct", "gw_bypass", "gw_cache"]
+        arms = args.arms.split(",")
         for rnd in range(1, args.reps + 1):
             run("control", "direct", 1024, control_words, args.n_out, rnd)
             cells = [(t, arm) for t in lengths for arm in arms]
