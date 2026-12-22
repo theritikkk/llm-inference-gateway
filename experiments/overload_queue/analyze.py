@@ -275,13 +275,14 @@ def plots(root: Path, summary: dict) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    variants = list(summary)
+    order = ["baseline", "after", "after_nocancel", "round2"]
+    variants = sorted(summary, key=lambda v: (order.index(v) if v in order else len(order), v))
     colors = {"ok": "#2a9d8f", "refused": "#e9c46a", "deadline": "#e76f51", "error": "#264653"}
 
     # 1. Burst outcomes per variant/scenario (mean of runs, min-max whiskers).
     bursts = [(v, sc) for v in variants for sc in summary[v] if sc.startswith("burst")]
     if bursts:
-        fig, ax = plt.subplots(figsize=(8, 4))
+        fig, ax = plt.subplots(figsize=(11, 4.2))
         x = range(len(bursts))
         bottom = [0.0] * len(bursts)
         for oc in ("ok", "refused", "deadline", "error"):
@@ -293,10 +294,12 @@ def plots(root: Path, summary: dict) -> None:
                 vals.append(statistics.mean(runs) if runs else 0)
             ax.bar(x, vals, bottom=bottom, label=oc, color=colors[oc])
             bottom = [b + v for b, v in zip(bottom, vals, strict=True)]
-        ax.set_xticks(list(x), [f"{v}\n{sc}" for v, sc in bursts], fontsize=8)
+        ax.set_xticks(
+            list(x), [f"{v}\n{sc.removeprefix('burst_')}" for v, sc in bursts], fontsize=8
+        )
         ax.set_ylabel("requests (mean of runs)")
         ax.set_title("1,000-request burst: outcome within the 30 s client deadline")
-        ax.legend()
+        ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
         fig.tight_layout()
         fig.savefig(root / "burst_outcomes.png", dpi=150)
         plt.close(fig)

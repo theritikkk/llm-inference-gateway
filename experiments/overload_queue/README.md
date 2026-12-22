@@ -1,8 +1,20 @@
-# Experiment 1: overload and the bounded queue (round 1)
+# Experiment 1: overload and the bounded queue
 
 **Question.** What happens when 1,000 requests arrive together and the backend
 can serve only 100 at a time? And under steady load from half to ten times
 capacity?
+
+**Short answer (after round 2).** With the gateway told how long clients
+will wait (`max_wait_s` 15 = 30 s deadline - 10 s request - 5 s margin), it
+holds goodput at capacity under 2x and 10x load (10.9 and 9.8 req/s against
+2.1-3.7 and 6.6-7.3 before), no admitted request misses its deadline, every
+other request is refused in 0.00-0.04 s with a Retry-After of 16-20 s, and the
+backend does no work for departed clients. A cold burst is handled perfectly
+only when the gateway is also given a starting guess of the request duration;
+without one it admits 400 requests that then miss the deadline. And with the
+defaults (no `max_wait_s`), goodput at 10x is still below the original code's,
+for a reason found in round 2 (abandoned streams teach the gateway that
+requests are short). Details below.
 
 **Short answer (round 1).** The original gateway never refuses: it keeps every
 client waiting until it gives up, and then the backend still starts work for
@@ -25,7 +37,7 @@ a 30 s deadline and 10 s requests. Round 2 (not run yet) addresses both.
 | Load | `loadgen.py`: open loop (send times fixed in advance), aiohttp with **no client connection limit**, uvloop. Unique prompt per request (`rid=<id>` plus a random nonce). Client deadline **30 s from the scheduled send time**; at the deadline the client closes the connection. |
 | Scenarios | `burst`: 1,000 requests at t = 0. `steady`: 5, 10, 20, 100, then 5 req/s, 120 s each (0.5x, 1x, 2x, 10x, 0.5x of the 10 req/s capacity; 16,800 requests). |
 | Repeats | 3 per scenario per variant, each on a freshly started backend and gateway, Redis db flushed. Seeds 20261223, 20261224, 20261225 (`--seed 20261222 + rep`). |
-| Variants | `baseline`: commit `441d35e` (gateway code unchanged). `after`: commit `cd8cf2c` (round-1 changes). `after_nocancel`: `cd8cf2c` with `GATEWAY_CANCEL_ON_DISCONNECT=0`. `_q200`: `"max_queue": 200`. |
+| Variants | `baseline`: commit `441d35e` (gateway code unchanged). `after`: commit `cd8cf2c` (round-1 changes). `after_nocancel`: `cd8cf2c` with `GATEWAY_CANCEL_ON_DISCONNECT=0`. `round2`: commit `fb79fab`. Scenario suffixes: `_q200` `"max_queue": 200`; `_wait15` `"max_wait_s": 15`; `_hint10` `"expected_service_s": 10`. |
 | Machine | Apple M3, 8 cores, 16 GB, macOS 27.2.1, on AC power. Python 3.11.11, FastAPI 0.166.0, Starlette 1.10.0, uvicorn 0.56.0, httpx 0.29.0, aiohttp 3.14.5, uvloop 0.24.0, redis-py 8.2.0. Load generator, gateway and backend all on this one machine. |
 | OS setting | `kern.ipc.somaxconn` raised from 128 to 4096 (`sudo sysctl -w`, reset at reboot). At 128 a control burst lost 133 of 1,000 connections in the kernel before any server saw them. |
 
@@ -45,6 +57,9 @@ VARIANT=after REPS=3 SCENARIOS="burst_unlimited burst_q200 steady steady_q200" \
   bash experiments/overload_queue/run_matrix.sh
 GATEWAY_CANCEL_ON_DISCONNECT=0 VARIANT=after_nocancel REPS=3 \
   SCENARIOS="burst_unlimited steady" bash experiments/overload_queue/run_matrix.sh
+# round 2 (commit fb79fab)
+VARIANT=round2 REPS=3 SCENARIOS="burst_unlimited burst_wait15 burst_wait15_hint10 steady steady_wait15" \
+  bash experiments/overload_queue/run_matrix.sh
 # tables and graphs
 python experiments/overload_queue/analyze.py experiments/overload_queue/results
 # the code-reading checks, on the router as it was
@@ -164,6 +179,92 @@ What this shows, including what goes against the hypothesis:
    every variant except one `nocancel` run (9 s, during an open circuit). It is
    dominated by draining what was already queued.
 
+## Round 2 (commit `fb79fab`)
+
+Changes, each answering a round-1 finding:
+
+- **Refuse waits that cannot finish in time** (finding 3-4): `max_wait_s`
+  (default: the queue timeout). A request whose expected wait is longer is
+  refused at once (`wait_too_long`) instead of joining.
+- **Busy is not broken** (finding 5): a 429/503 from the backend is retried
+  once on the same slot after about 0.1 s (0.05-0.15 s, random) and never
+  counts as a circuit-breaker failure; if still busy, 503 `backend_busy`.
+  Other 5xx, connection errors and timeouts still count.
+- **Cold-start estimate** (Retry-After 7-8 s vs a real 20 s): before any
+  request has completed, the service time is `expected_service_s` (default
+  queue_timeout_s / 10), raised to the age of the oldest running request.
+- **Wait estimate from slot ages** (found by a smoke test before the runs, not
+  in round 1): the round-1 formula (W + 1) x S / slots assumes requests finish
+  at spread-out times. In a burst they finish together, so waiter 101 on 100
+  slots waits 2 S, not 1.01 S; with the old formula a smoke run admitted 50
+  requests that missed the deadline. The estimate now works out when each
+  running request's slot frees (S - its age) and gives the newcomer the
+  (W mod slots)-th of those, W div slots turns later.
+- A backend that failed this request in phase 1 is not queued on again.
+- Tests: 396 pass (8 new).
+
+### Burst of 1,000 (3 runs each; identical counts in all 3)
+
+| variant | ok | refused | missed the deadline | time to refusal p50/p95/p99 | Retry-After p50 (max) | backend work for departed clients (slot-s) |
+|---|---|---|---|---|---|---|
+| baseline | 200 | 0 | 800 | - | - | 44-50 |
+| round 1, `max_queue` 200 | 200 | 700 | 100 | 0.99/1.10/1.10 s | 7 (8) s | 4-17 |
+| round 2, defaults | 200 | 0 | 800 | - | - | 10-38 |
+| round 2, `max_wait_s` 15 | 200 | 400 | **400** | 1.04/1.12/1.13 s | 20 (23) s | 6-8 |
+| round 2, `max_wait_s` 15 + `expected_service_s` 10 | 200 | **800** | **0** | 0.92/1.11/1.16 s | 22-23 (25) s | **0** |
+
+- With the starting guess the burst is handled as well as it can be: the 200
+  that can finish do, the other 800 hear no within about 1 s, and the backend
+  does no wasted work.
+- **Without a guess it is wrong at a cold start:** the gateway guesses 3 s
+  (queue_timeout_s / 10) and admits 400 waiters it expects to wait under 15 s;
+  they would have waited 20-30 s. No request has finished in the first second,
+  so nothing better is known. The guess is a number the operator knows (the
+  typical generation time); a gateway restarted under a burst needs it.
+- Retry-After is now 20-25 s; the next slot actually frees at about 20 s.
+- Defaults (no `max_wait_s`) behave as in round 1 in a burst.
+
+### Steady load, goodput (ok within 30 s per second; capacity 10)
+
+| variant | 0.5x | 1x | 2x | 10x | back to 0.5x | recovery after 10x |
+|---|---|---|---|---|---|---|
+| baseline | 5.0 | 9.9-10.0 | 2.1-3.7 | 6.6-7.3 | 4.6 | 40-48 s |
+| round 1, unlimited | 5.0 | 10.0 | 2.9-3.0 | 0-2.5 | 4.6 | 50 s |
+| round 1, `max_queue` 200 | 5.0 | 10.0 | 5.7-6.0 | 1.5-2.2 | 5.0 | 40 s |
+| round 2, defaults | 5.0 | 10.0 | 4.5-6.7 | 3.6-4.1 | 4.7 | 35 s |
+| round 2, `max_wait_s` 15 | 5.0 | 10.0 | **10.9-11.0** | **9.8** | **5.0** | **30 s** |
+
+| variant | missed the deadline (all phases) | refused | time to refusal p50/p99 at 10x | Retry-After at 10x p50 (max) | ok e2e p50/p99 at 10x | departed-client slot-s |
+|---|---|---|---|---|---|---|
+| round 2, defaults | 5,413-5,769 | 7,695-7,770 | 0.00/0.14 s | 69 (242) s | 21.1/30.0 s | 35-44 |
+| round 2, `max_wait_s` 15 | **0** | 11,898-11,913 | 0.00/0.04 s | 17 (20) s | 25.2/25.3 s | **0** |
+
+- **With `max_wait_s` 15 the gateway runs at capacity under any overload**
+  and nobody it admits misses the deadline: every admitted request waits about
+  15 s and finishes at about 25 s. Goodput at 2x reads 10.9 (above 10) because
+  phases are counted by send time: requests sent at the end of the 2x phase
+  are served from the queue during the next phase.
+- The queue held steady at 146-148 waiters at 2x and 10x, the size a
+  15 s wait allows on 100 slots of 10 s, worked out by the gateway rather than
+  configured.
+- **The circuit breaker never opened** (0 `circuit_open` in 6 runs, against 4
+  of 9 in round 1). The backend's busy 503 happened 4 times per default run and
+  each time the one retry succeeded; it did not happen in the `max_wait_s` runs.
+- **With the defaults, goodput at 10x (3.6-4.1) is still below the original
+  code's (6.6-7.3)**, and Retry-After reached 242 s. Cause, from the logs:
+  with the default limit (the 30 s queue timeout, equal to the client
+  deadline) admitted requests wait close to 30 s, so their clients give up
+  about 1 s into the stream. The gateway learns the service time from slot
+  hold times, so it learns that requests take about 1 s (median backend hold
+  at 10x: 1.00 s, 2,620 of 3,312 cancelled; with `max_wait_s` 15: 10.15 s,
+  0 cancelled). It then expects short waits, admits more (queue up to 1,867),
+  and more clients give up: a feedback loop. The fix is to learn only from
+  requests that finished normally, not from ones cut short by the client.
+  **Not done in round 2**; the code and results here are as measured.
+- The gateway cannot know the client deadline unless told. `max_wait_s` is
+  that knowledge in config; a per-request deadline header would be the general
+  form.
+
 ### Graphs
 
 - `results/burst_outcomes.png`: outcome per variant.
@@ -197,6 +298,13 @@ What this shows, including what goes against the hypothesis:
   clients. The cost: no GPU behaviour (no slowdown as batches grow).
 
 ## Limitations
+
+- `max_wait_s` 15 and `expected_service_s` 10 were chosen from the known
+  deadline (30 s) and request time (10 s) of this test. They are seconds, so
+  they stay right when slots or traffic change, but they still have to match
+  the real clients and model.
+- The fake backend's requests all take the same 10 s; real generation times
+  vary, which makes every wait estimate less accurate than here.
 
 - One machine: load generator, gateway and backend share 8 cores. The gateway
   is one process.

@@ -1,0 +1,15 @@
+{
+ "schedule": "steady:5x120,10x120,20x120,100x120,5x120",
+ "requests": 16800,
+ "deadline_s": 30.0,
+ "t0": 1797947994.1658728,
+ "seed": 20261223,
+ "url": "http://127.0.0.1:8090",
+ "max_tokens": 100,
+ "outcomes": {
+  "late": 0,
+  "ok": 3611,
+  "refused": 7770,
+  "deadline": 5419
+ }
+}

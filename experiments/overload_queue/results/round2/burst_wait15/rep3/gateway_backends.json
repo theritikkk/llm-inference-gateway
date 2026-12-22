@@ -1,0 +1,1 @@
+[{"name":"fake","kind":"openai","hosted":false,"base_url":"http://127.0.0.1:9200","models":{"*":"fake"},"max_concurrency":100,"admission":"queue","max_wait_s":15,"first_token_timeout_s":30,"stream_idle_timeout_s":30,"health_path":"/health"}]

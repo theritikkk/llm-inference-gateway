@@ -1,0 +1,9 @@
+{
+ "commit": "fb79fab256a31220086143472ebb385418a0093f",
+ "dirty": false,
+ "python": "3.11.11",
+ "machine": "Apple M3, 8 cores, 16 GB",
+ "macos": "27.2.1",
+ "somaxconn": "4096",
+ "on_ac_power": true
+}
