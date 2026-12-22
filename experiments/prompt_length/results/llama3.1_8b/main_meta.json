@@ -1,0 +1,29 @@
+{
+ "model": "llama3.1:8b",
+ "num_ctx": 20480,
+ "seed": 7,
+ "rng_seed": 20261225,
+ "commit": "c7ff57563f3d2d9d472c973c83e4cdce676ebfbc",
+ "dirty": true,
+ "ollama": "ollama version is 0.40.21",
+ "model_digest": "46e0c10c039e",
+ "python": "3.11.11",
+ "machine": "Apple M3, 8 cores, 16 GB",
+ "macos": "27.2.1",
+ "power": "Now drawing from 'AC Power'",
+ "mode": "main",
+ "tokens_per_word": 0.9994736842105263,
+ "token_offset": 52.10526315789474,
+ "words_for": {
+  "128": 76,
+  "256": 204,
+  "512": 460,
+  "1024": 972,
+  "2048": 1997,
+  "4096": 4046,
+  "8192": 8144,
+  "16384": 16340
+ },
+ "reps": 5,
+ "n_out": 128
+}

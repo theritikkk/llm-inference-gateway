@@ -1,0 +1,1 @@
+[{"name":"ollama","kind":"ollama","base_url":"http://127.0.0.1:11434","models":{"*":"llama3.1:8b"},"options":{"num_ctx":20480},"max_concurrency":1,"admission":"queue","queue_timeout_s":900,"first_token_timeout_s":900,"stream_idle_timeout_s":120}]
