@@ -2,7 +2,8 @@
 name = "llm-inference-gateway"
 version = "0.1.0"
 description = "OpenAI-compatible LLM inference gateway: streaming, semantic cache, per-tenant limits, circuit breaking"
-license = { text = "MIT" }
+license = { text = "Apache-2.0" }
+authors = [{ name = "Ritik Raj" }]
 requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.115",

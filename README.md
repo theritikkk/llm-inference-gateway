@@ -1,7 +1,7 @@
 # LLM Inference Gateway
 
 [![CI](https://github.com/theritikkk/llm-inference-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/theritikkk/llm-inference-gateway/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey.svg)](LICENSE-docs.md)
 
 An OpenAI-compatible streaming gateway in front of two model backends, with a
 measured semantic cache, per-tenant token buckets, circuit breaking, and
@@ -529,3 +529,14 @@ leader crash → TTL takeover, not a herd.
 ---
 
 *Ritik Raj — serving layer around small models, measured honestly.*
+
+## Licence and credit
+
+Created by **Ritik Raj** ([@theritikkk](https://github.com/theritikkk)).
+
+- **Code:** [Apache License 2.0](LICENSE). Use it, change it, sell it, but keep the [`NOTICE`](NOTICE)
+  file and say what you changed.
+- **Docs, write-ups and findings:** [CC BY 4.0](LICENSE-docs.md). Share and adapt them with credit.
+- **Citing:** use GitHub's "Cite this repository" button ([`CITATION.cff`](CITATION.cff)).
+
+Versions published before 2026-12-31 were released under the MIT licence and stay available under it.
