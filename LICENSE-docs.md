@@ -16,4 +16,9 @@ link to the licence, and indicate if changes were made. Credit may not
 suggest that the author endorses you or your use. See `CITATION.cff` for how
 to cite this work.
 
+Third-party material keeps its own licence: datasets, prompts and model
+outputs taken from other sources are listed with their licences where they
+are used (for example a `SOURCES.md` next to them), and are not covered by
+this licence or by `LICENSE`.
+
 Copyright 2026 Ritik Raj (github.com/theritikkk).
