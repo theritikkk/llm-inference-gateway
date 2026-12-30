@@ -3,7 +3,7 @@
 The code in this repository is licensed under the Apache License 2.0 (`LICENSE`).
 
 The documentation, experiment write-ups, findings, figures and article texts
-(everything under `docs/`, `research/` and `experiments/**/findings/`, and the
+(everything under `docs/`, `research/` and `experiments/`, other than code, and the
 README text) are licensed under the **Creative Commons Attribution 4.0
 International licence (CC BY 4.0)**: https://creativecommons.org/licenses/by/4.0/legalcode
 
