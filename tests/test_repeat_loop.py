@@ -69,13 +69,13 @@ async def test_penalties_are_sent_in_ollama_options():
 
 
 class Looper:
-    """Loops (error after some text) unless the request carries a frequency penalty."""
+    """Loops (error after some text) unless the request is sampled (temperature > 0)."""
 
     def __init__(self):
         self.penalties: list[float | None] = []
 
     async def stream_chat(self, req, upstream_model):
-        penalty = (req.model_extra or {}).get("frequency_penalty")
+        penalty = req.temperature or None
         self.penalties.append(penalty)
         if penalty:
             yield UpstreamEvent(delta={"content": "A clear answer."}, content="A clear answer.")
@@ -119,7 +119,7 @@ async def test_streamed_loop_says_why_and_the_next_request_gets_the_penalty():
     opened = await p.open(chat_req(PROMPT, stream=True), make_tenant(), "r2")
     out = await collect_sse(p, opened)
     assert "A clear answer." in json.dumps(out)
-    assert looper.penalties == [None, 0.5]
+    assert looper.penalties == [None, 0.7]
     assert _count(router, "remembered") == 1
 
 
@@ -130,7 +130,7 @@ async def test_not_streamed_loop_is_asked_again_at_once():
     assert resp.choices[0].message["content"] == "A clear answer."
     assert resp.choices[0].finish_reason == "stop"
     assert resp.gateway.upstream_calls == 2
-    assert looper.penalties == [None, 0.5]
+    assert looper.penalties == [None, 0.7]
     assert _count(router, "retried") == 1
 
 
@@ -144,12 +144,15 @@ async def test_switched_off():
     assert looper.penalties == [None, None]
 
 
-async def test_a_client_penalty_is_left_alone():
-    from gateway.router import with_loop_penalty
+async def test_retry_form_samples_reproducibly_and_respects_the_client():
+    from gateway.router import with_loop_retry
 
-    req = chat_req(PROMPT)
-    req.frequency_penalty = 0.2
-    assert with_loop_penalty(req, 0.5) is req
-    plain = chat_req(PROMPT)
-    assert with_loop_penalty(plain, 0.5).model_extra["frequency_penalty"] == 0.5
-    assert (plain.model_extra or {}).get("frequency_penalty") is None
+    plain = chat_req(PROMPT)  # temperature 0
+    out = with_loop_retry(plain, 0.7)
+    assert out.temperature == 0.7 and out.model_extra["seed"] == 1
+    assert plain.temperature == 0.0
+    hot = chat_req(PROMPT, temperature=0.9)
+    assert with_loop_retry(hot, 0.7) is hot
+    seeded = chat_req(PROMPT)
+    seeded.seed = 5
+    assert with_loop_retry(seeded, 0.7).model_extra["seed"] == 5

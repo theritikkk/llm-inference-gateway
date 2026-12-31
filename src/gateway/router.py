@@ -65,12 +65,17 @@ def nudged(req: ChatCompletionRequest) -> ChatCompletionRequest | None:
     return None
 
 
-def with_loop_penalty(req: ChatCompletionRequest, penalty: float) -> ChatCompletionRequest:
-    """The same request with a frequency penalty, unless it already sets one."""
-    if (req.model_extra or {}).get("frequency_penalty") is not None:
+def with_loop_retry(req: ChatCompletionRequest, temperature: float) -> ChatCompletionRequest:
+    """The same request sampled instead of greedy: temperature raised to at
+    least `temperature`, with a fixed seed when the client gave none, so the
+    retry is reproducible. A loop at temperature 0 repeats every time."""
+    current = req.temperature or 0.0
+    if current >= temperature:
         return req
     out = req.model_copy(deep=True)
-    out.frequency_penalty = penalty
+    out.temperature = temperature
+    if (out.model_extra or {}).get("seed") is None:
+        setattr(out, "seed", 1)  # noqa: B010 (an extra field: not declared on the model)
     return out
 
 
@@ -352,8 +357,8 @@ class Router:
         # Prompts that came back blank on a backend and needed the changed
         # form: sent in that form at once next time (bounded, oldest out).
         self._blank_memo: OrderedDict[str, None] = OrderedDict()
-        # Prompts whose answer a backend aborted in a repetition loop: sent with
-        # a frequency penalty from then on (bounded, oldest out).
+        # Prompts whose answer a backend aborted in a repetition loop: sampled at
+        # a higher temperature from then on (bounded, oldest out).
         self._loop_memo: OrderedDict[str, None] = OrderedDict()
         self._health_task: asyncio.Task | None = None
         for cfg in settings.backends:
@@ -651,7 +656,7 @@ class Router:
         if loop_known:
             self._loop_memo.move_to_end(key)
             self.metrics.repeat_loops.labels(backend=rt.cfg.name, outcome="remembered").inc()
-            req = with_loop_penalty(req, self.settings.loop_frequency_penalty)
+            req = with_loop_retry(req, self.settings.loop_temperature)
         retry = self.settings.blank_answer_retry
         changed = nudged(req) if retry else None
         remembered = retry and changed is not None and key in self._blank_memo
