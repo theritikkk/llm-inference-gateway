@@ -97,9 +97,12 @@ jobs:
           GATEWAY_ADMIN_TOKEN: ci-admin
           GATEWAY_API_KEYS: '[{"api_key":"sk-dev-acme","tenant":"acme","rpm":6000,"tpm":2000000}]'
         run: |
-          uv run python -m bench.mock_upstream --port 9101 --name local > mock-local.log 2>&1 &
-          uv run python -m bench.mock_upstream --port 9102 --name hosted > mock-hosted.log 2>&1 &
-          uv run uvicorn gateway.asgi:app --app-dir src --port 8080 > gateway.log 2>&1 &
+          # Started from .venv directly, not through `uv run`: a `uv run` left in the
+          # background keeps uv's cache lock, and setup-uv's post-job cache prune
+          # then waits 300 s for it and fails the job after the smoke test passed.
+          .venv/bin/python -m bench.mock_upstream --port 9101 --name local > mock-local.log 2>&1 &
+          .venv/bin/python -m bench.mock_upstream --port 9102 --name hosted > mock-hosted.log 2>&1 &
+          .venv/bin/python -m uvicorn gateway.asgi:app --app-dir src --port 8080 > gateway.log 2>&1 &
           for _ in $(seq 1 120); do
             curl -fsS localhost:8080/readyz >/dev/null 2>&1 && exit 0
             sleep 1
@@ -113,6 +116,9 @@ jobs:
       - name: Logs on failure
         if: failure()
         run: tail -n 100 gateway.log mock-local.log mock-hosted.log
+      - name: Stop the background servers
+        if: always()
+        run: pkill -f 'bench.mock_upstream|gateway.asgi:app' || true
 
   security:
     name: bandit and pip-audit
