@@ -161,6 +161,7 @@ class Pipeline:
         t0: float | None = None,
         bypass_cache: bool = False,
         cache_mode: str | None = None,
+        loop_check: bool = True,
     ) -> Opened:
         started = t0 if t0 is not None else time.perf_counter()
         # A deployment-level exact mode cannot be upgraded by a request header;
@@ -289,6 +290,10 @@ class Pipeline:
                     self.metrics.hosted_cap_rejections.labels(tenant=tenant.tenant).inc()
             try:
                 handle = await self.router.open(req, req.model, allow_hosted=allow_hosted)
+                handle.loop_check = loop_check
+                handle.request_id = request_id
+                if hasattr(self.router, "note_open"):
+                    self.router.note_open(tenant.tenant)
                 if reserved and not getattr(handle, "hosted", False):
                     # A free backend served it, so give the paid slot back.
                     await self.hosted.refund(tenant.tenant)
@@ -632,7 +637,8 @@ class Pipeline:
 
     async def _loop_retry(self, opened: Opened, error: UpstreamError) -> bool:
         """Not streamed, so nothing was sent yet: after a repetition loop, ask
-        once more. The router has remembered the prompt and adds the penalty.
+        once more. The router has remembered the prompt and samples it.
+        Within the router's loop-retry budget.
         Never on a paid backend (that would spend twice)."""
         old = opened.handle
         if (
@@ -642,6 +648,10 @@ class Pipeline:
             or getattr(old, "hosted", False)
         ):
             return False
+        allowed = getattr(self.router, "loop_retry_allowed", None)
+        if allowed is not None and not allowed(opened.tenant.tenant):
+            self.metrics.repeat_loops.labels(backend=old.backend, outcome="over_budget").inc()
+            return False
         await old.aclose()
         opened.loop_retries += 1
         try:
@@ -649,6 +659,8 @@ class Pipeline:
         except (NoBackendAvailable, UpstreamError):
             self.metrics.repeat_loops.labels(backend=old.backend, outcome="retried_failed").inc()
             return False
+        new.loop_check = old.loop_check
+        new.request_id = old.request_id
         opened.handle = new
         self.metrics.repeat_loops.labels(backend=new.backend, outcome="retried").inc()
         return True

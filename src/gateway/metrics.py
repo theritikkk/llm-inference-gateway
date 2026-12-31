@@ -225,9 +225,28 @@ class GatewayMetrics:
         )
         self.repeat_loops = Counter(
             "gateway_repeat_loops_total",
-            "A backend aborted an answer in a repetition loop",
-            # aborted | remembered | penalised_again | retried_ok | retried_failed
+            "An answer fell into a repetition loop",
+            # aborted (by the backend) | detected (stopped by the gateway) |
+            # remembered | penalised_again | retried | retried_failed | over_budget
             ["backend", "outcome"],
+            registry=self.registry,
+        )
+        self.loop_rate = Gauge(
+            "gateway_loop_rate",
+            "Share of a model's recent answers that fell into a repetition loop",
+            ["backend", "model"],
+            registry=self.registry,
+        )
+        self.loop_store_errors = Counter(
+            "gateway_loop_store_errors_total",
+            "Redis failed while reading or writing a loop marker (memory used instead)",
+            ["op"],
+            registry=self.registry,
+        )
+        self.loop_degraded = Gauge(
+            "gateway_loop_degraded",
+            "1 while a model's recent loop rate is above the alert level",
+            ["backend", "model"],
             registry=self.registry,
         )
         self.upstream_busy = Counter(

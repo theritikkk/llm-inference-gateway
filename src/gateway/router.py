@@ -2,18 +2,22 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import hmac
 import json
 import logging
 import math
 import random
+import secrets
 import time
 from collections import OrderedDict, deque
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 from .circuit import CircuitBreaker, CircuitState
 from .config import BackendConfig, Settings
 from .errors import NoBackendAvailable, UpstreamError
+from .loops import Loop, LoopWatch
 from .metrics import GatewayMetrics
 from .schemas import ChatCompletionRequest
 from .upstream.base import Adapter, UpstreamEvent
@@ -289,18 +293,51 @@ class StreamHandle:
         self.blank_retries = 0
         self.memo_key = ""
         self.loop_penalised = False
+        self.prompt_text = ""
+        self.loop_level = 0
+        self.request_id = ""
+        self.upstream_model = ""
+        self.temperature: float | None = None
+        self.loop_check = True  # the pipeline turns it off for x-gateway-loop-check: 0
+        self.loop_found: Loop | None = None
         runtime.running.add(self)
 
     async def events(self) -> AsyncIterator[UpstreamEvent]:
+        s = self._router.settings
+        watch = (
+            LoopWatch(self.prompt_text, min_repeats=s.loop_min_repeats, min_span=s.loop_min_span)
+            if s.loop_detect and self.loop_check
+            else None
+        )
         yield self._first
+        if watch is not None:
+            watch.feed(self._first.content or "")
         async for event in self._gen:
             yield event
+            if watch is not None and event.content and watch.feed(event.content):
+                # Stop generating: every further token would repeat the loop.
+                self.loop_found = watch.found
+                self._router.metrics.repeat_loops.labels(
+                    backend=self.backend, outcome="detected"
+                ).inc()
+                try:
+                    await self._gen.aclose()
+                except Exception:
+                    pass
+                found = watch.found
+                assert found is not None
+                raise UpstreamError(
+                    f"gateway: the answer repeats {found.unit.strip()[:40]!r} "
+                    f"{found.repeats} times; stopped as a repetition loop",
+                    kind="repeat_limit",
+                )
 
     async def success(self) -> None:
         if self._finalized:
             return
         self._finalized = True
         self._succeeded = True
+        self._router.loop_health(self.backend, self.upstream_model, looped=False)
         self.runtime.breaker.on_success(self.permit)
         self.runtime.stats["success"] = self.runtime.stats.get("success", 0) + 1
         self._router.metrics.upstream_requests.labels(backend=self.backend, outcome="success").inc()
@@ -315,6 +352,30 @@ class StreamHandle:
             outcome = "penalised_again" if self.loop_penalised else "aborted"
             self._router.metrics.repeat_loops.labels(backend=self.backend, outcome=outcome).inc()
             self._router.remember_loop(self.backend, self.memo_key)
+            self._router.loop_health(self.backend, self.upstream_model, looped=True)
+            # One line per loop, to find out later what makes them happen
+            # (model, backend, sampling, load, time of day, which prompt). No
+            # text: the prompt and the repeated piece are logged as keyed
+            # hashes (equal text -> equal hash, but the text cannot be read
+            # back or guessed offline), plus the request id to find the request.
+            found = self.loop_found
+            fp = self._router.fingerprint
+            log.warning(
+                "repetition loop: request_id=%s backend=%s model=%s found_by=%s "
+                "temperature=%s level=%s in_flight=%s unit_hash=%s unit_len=%s "
+                "repeats=%s prompt_hash=%s",
+                self.request_id,
+                self.backend,
+                self.upstream_model,
+                "gateway" if found else "backend",
+                self.temperature,
+                self.loop_level,
+                len(self.runtime.running),
+                fp(found.unit) if found else None,
+                len(found.unit) if found else None,
+                found.repeats if found else None,
+                fp(self.memo_key),
+            )
         if count_breaker:
             self.runtime.breaker.on_failure(self.permit)
         else:
@@ -359,7 +420,23 @@ class Router:
         self._blank_memo: OrderedDict[str, None] = OrderedDict()
         # Prompts whose answer a backend aborted in a repetition loop: sampled at
         # a higher temperature from then on (bounded, oldest out).
-        self._loop_memo: OrderedDict[str, None] = OrderedDict()
+        # prompt key -> how many times it looped (picks the retry temperature)
+        # (expires after loop_memo_ttl_s, so a prompt is not sampled forever)
+        self._loop_memo: OrderedDict[str, tuple[int, float]] = OrderedDict()
+        key = settings.log_hash_key
+        self._hash_key = key.encode() if key else secrets.token_bytes(32)
+        # per (backend, model): the last loop_health_window answers, looped or not
+        self._loop_samples: dict[tuple[str, str], deque[bool]] = {}
+        self.loop_store: Any = None  # a redis.asyncio client, set by the app
+        self._shared_hash_key: bytes | None = None
+        self._store_tasks: set[asyncio.Future[None]] = set()
+        # Markers that could not be written to Redis, re-sent once it answers
+        # again (an in-process outbox; bounded, oldest dropped).
+        self._loop_outbox: OrderedDict[str, int] = OrderedDict()
+        self._loop_degraded: set[tuple[str, str]] = set()
+        # per tenant: when requests were opened / loop retries made (budget)
+        self._recent_opens: dict[str, deque[float]] = {}
+        self._recent_loop_retries: dict[str, deque[float]] = {}
         self._health_task: asyncio.Task | None = None
         for cfg in settings.backends:
             if not cfg.enabled:
@@ -652,11 +729,13 @@ class Router:
         self.metrics.backend_inflight.labels(backend=rt.cfg.name).inc()
         self.metrics.upstream_requests.labels(backend=rt.cfg.name, outcome="attempt").inc()
         key = _blank_key(rt.cfg.name, upstream_model, req)
-        loop_known = self.settings.loop_retry and key in self._loop_memo
+        level = await self._shared_loop_level(key) if self.settings.loop_retry else 0
+        loop_known = level > 0
         if loop_known:
             self._loop_memo.move_to_end(key)
             self.metrics.repeat_loops.labels(backend=rt.cfg.name, outcome="remembered").inc()
-            req = with_loop_retry(req, self.settings.loop_temperature)
+            temps = self.settings.loop_temperatures or (self.settings.loop_temperature, 1.0)
+            req = with_loop_retry(req, temps[min(level, len(temps)) - 1])
         retry = self.settings.blank_answer_retry
         changed = nudged(req) if retry else None
         remembered = retry and changed is not None and key in self._blank_memo
@@ -701,14 +780,157 @@ class Router:
         handle.blank_retries = i  # extra upstream calls made on this slot
         handle.memo_key = key
         handle.loop_penalised = loop_known
+        handle.loop_level = level
+        handle.upstream_model = upstream_model
+        handle.temperature = req.temperature
+        handle.prompt_text = req.last_user_text()
         return handle
+
+    # Loop markers in Redis (exact prompt only, as a keyed hash, 24 h expiry):
+    # shared by every gateway copy and kept over restarts. The in-memory memo
+    # is always kept as well, so when Redis fails the gateway goes on with
+    # what this copy has seen (counted in gateway_loop_store_errors_total).
+    async def _redis_key(self, key: str) -> str:
+        if self._shared_hash_key is None:
+            assert self.loop_store is not None
+            k = self.settings.log_hash_key
+            if not k:
+                await self.loop_store.set("gw:loop:hashkey", secrets.token_hex(32), nx=True)
+                k = await self.loop_store.get("gw:loop:hashkey")
+                k = k.decode() if isinstance(k, bytes) else str(k)
+            self._shared_hash_key = k.encode()
+        return (
+            "gw:loop:" + hmac.new(self._shared_hash_key, key.encode(), hashlib.sha256).hexdigest()
+        )
+
+    async def _shared_loop_level(self, key: str) -> int:
+        level = self._loop_level(key)
+        if self.loop_store is None:
+            return level
+        try:
+            raw = await asyncio.wait_for(
+                self.loop_store.get(await self._redis_key(key)), timeout=0.2
+            )
+        except Exception:
+            self.metrics.loop_store_errors.labels(op="get").inc()
+            return level
+        self._flush_outbox()  # Redis answers again: send what it missed
+        if raw is None:
+            if level:  # read-repair: this copy knows a loop Redis lost
+                self._schedule_store(key, level)
+            return level
+        try:
+            level = int(raw)
+        except (TypeError, ValueError):
+            return 0
+        level = max(level, self._loop_level(key))
+        self._loop_memo[key] = (level, time.monotonic())
+        return level
+
+    def _schedule_store(self, key: str, level: int) -> None:
+        task = asyncio.ensure_future(self._store_loop(key, level))
+        self._store_tasks.add(task)
+        task.add_done_callback(self._store_tasks.discard)
+
+    def _flush_outbox(self) -> None:
+        while self._loop_outbox:
+            key, level = self._loop_outbox.popitem(last=False)
+            if self._loop_level(key):  # not expired meanwhile
+                self._schedule_store(key, level)
+
+    async def _store_loop(self, key: str, level: int) -> None:
+        assert self.loop_store is not None
+        try:
+            await asyncio.wait_for(
+                self.loop_store.set(
+                    await self._redis_key(key), level, ex=max(1, int(self.settings.loop_memo_ttl_s))
+                ),
+                timeout=0.5,
+            )
+        except Exception:
+            self.metrics.loop_store_errors.labels(op="set").inc()
+            self._loop_outbox[key] = level
+            self._loop_outbox.move_to_end(key)
+            while len(self._loop_outbox) > max(0, self.settings.loop_memo_size):
+                self._loop_outbox.popitem(last=False)
+
+    def _loop_level(self, key: str) -> int:
+        entry = self._loop_memo.get(key)
+        if entry is None:
+            return 0
+        if time.monotonic() - entry[1] > self.settings.loop_memo_ttl_s:
+            del self._loop_memo[key]
+            return 0
+        return entry[0]
+
+    def fingerprint(self, text: str) -> str:
+        """A keyed hash for logs: the same text gives the same value (within
+        this process, or across processes sharing GATEWAY_LOG_HASH_KEY), but
+        without the key it cannot be checked against guessed text."""
+        return hmac.new(self._hash_key, text.encode(), hashlib.sha256).hexdigest()[:16]
+
+    def loop_health(self, backend: str, model: str, *, looped: bool) -> None:
+        """A passive heartbeat for loops: the share of a model's recent
+        answers that looped. When it passes loop_health_alert (with enough
+        answers to tell), the model is marked degraded (a gauge and one
+        warning), and cleared again when it drops back below half of that.
+        Loops that sampling does not cure show up here."""
+        if not model:
+            return
+        s = self.settings
+        k = (backend, model)
+        q = self._loop_samples.setdefault(k, deque(maxlen=max(1, s.loop_health_window)))
+        q.append(looped)
+        rate = sum(q) / len(q)
+        self.metrics.loop_rate.labels(backend=backend, model=model).set(rate)
+        enough = len(q) >= min(20, q.maxlen or 1)
+        if k not in self._loop_degraded and enough and rate >= s.loop_health_alert:
+            self._loop_degraded.add(k)
+            self.metrics.loop_degraded.labels(backend=backend, model=model).set(1)
+            log.warning(
+                "model %s on %s loops in %.0f%% of its last %d answers",
+                model,
+                backend,
+                rate * 100,
+                len(q),
+            )
+        elif k in self._loop_degraded and rate < s.loop_health_alert / 2:
+            self._loop_degraded.discard(k)
+            self.metrics.loop_degraded.labels(backend=backend, model=model).set(0)
+            log.warning("model %s on %s: loops back to %.0f%%", model, backend, rate * 100)
+
+    def note_open(self, tenant: str) -> None:
+        """A request was opened for this tenant (the loop-retry budget's base)."""
+        q = self._recent_opens.setdefault(tenant, deque(maxlen=100_000))
+        q.append(time.monotonic())
+
+    def loop_retry_allowed(self, tenant: str) -> bool:
+        """Within this tenant's loop-retry budget: retries over the window at
+        most loop_retry_budget of its requests in it (one always allowed). Per
+        tenant, so one tenant sending looping prompts cannot use up the retries
+        of the others; the tenant's own rate limits apply to every call too."""
+        now = time.monotonic()
+        horizon = now - self.settings.loop_retry_window_s
+        opens = self._recent_opens.setdefault(tenant, deque(maxlen=100_000))
+        retries = self._recent_loop_retries.setdefault(tenant, deque(maxlen=100_000))
+        for q in (opens, retries):
+            while q and q[0] < horizon:
+                q.popleft()
+        allowed = max(1.0, self.settings.loop_retry_budget * len(opens))
+        if len(retries) + 1 > allowed:
+            return False
+        retries.append(now)
+        return True
 
     def remember_loop(self, backend: str, key: str) -> None:
         """A backend aborted this prompt's answer in a repetition loop."""
         if not (self.settings.loop_retry and key):
             return
-        self._loop_memo[key] = None
+        level = min(self._loop_level(key) + 1, 99)
+        self._loop_memo[key] = (level, time.monotonic())
         self._loop_memo.move_to_end(key)
+        if self.loop_store is not None:
+            self._schedule_store(key, level)
         while len(self._loop_memo) > max(0, self.settings.loop_memo_size):
             self._loop_memo.popitem(last=False)
 
