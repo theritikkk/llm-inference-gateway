@@ -85,7 +85,7 @@ class Opened:
     def upstream_calls(self) -> int:
         if self.handle is None:
             return 0
-        return 1 + len(self.fallback_from)
+        return 1 + len(self.fallback_from) + getattr(self.handle, "blank_retries", 0)
 
     def meta(self, usage: Usage, total_ms: float, truncated: bool = False) -> GatewayMeta:
         return GatewayMeta(

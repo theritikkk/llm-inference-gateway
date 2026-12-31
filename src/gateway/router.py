@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import json
 import logging
 import math
 import random
 import time
-from collections import deque
+from collections import OrderedDict, deque
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Sequence
 from dataclasses import dataclass, field
 
@@ -26,6 +28,47 @@ BUSY_STATUS = frozenset({429, 503})
 # cause is a slot freed in the gateway a moment before the backend frees its
 # own (the previous client left mid-stream and the backend has not noticed).
 BUSY_RETRY_S = 0.1
+
+
+def is_blank(event: UpstreamEvent) -> bool:
+    """An answer that ended normally with nothing in it: no text, no tool call."""
+    return (
+        event.finish_reason == "stop"
+        and not event.content
+        and not event.delta.get("content")
+        and not event.delta.get("tool_calls")
+    )
+
+
+def nudged(req: ChatCompletionRequest) -> ChatCompletionRequest | None:
+    """The same request with a line break after the last user message's text.
+
+    Some chat templates (falcon3's in Ollama's library) put the assistant tag
+    straight after the user's text with no line break; on some prompts the
+    model then emits that tag, a stop word, as its first token and the answer
+    is empty. A trailing line break avoids it and changes nothing else. None
+    when the last message is not user text.
+    """
+    last = req.messages[-1]
+    if last.role != "user":
+        return None
+    out = req.model_copy(deep=True)
+    msg = out.messages[-1]
+    if isinstance(msg.content, str):
+        msg.content = msg.content + "\n"
+        return out
+    if isinstance(msg.content, list):
+        for part in reversed(msg.content):
+            if isinstance(part, dict) and part.get("type") == "text":
+                part["text"] = str(part.get("text", "")) + "\n"
+                return out
+    return None
+
+
+def _blank_key(backend: str, upstream_model: str, req: ChatCompletionRequest) -> str:
+    msgs = [m.model_dump(exclude_none=True) for m in req.messages]
+    raw = json.dumps([backend, upstream_model, msgs], sort_keys=True, default=str)
+    return hashlib.sha256(raw.encode()).hexdigest()
 
 
 def is_busy(exc: UpstreamError) -> bool:
@@ -229,6 +272,7 @@ class StreamHandle:
         self.hosted = bool(runtime.cfg.hosted)
         self.first = first
         self.fallback_from: list[str] = []
+        self.blank_retries = 0
         runtime.running.add(self)
 
     async def events(self) -> AsyncIterator[UpstreamEvent]:
@@ -288,6 +332,9 @@ class Router:
         self.runtimes: list[BackendRuntime] = []
         # Test hook: when set, overrides every backend's queue_timeout_s.
         self.admission_timeout_s: float | None = None
+        # Prompts that came back blank on a backend and needed the changed
+        # form: sent in that form at once next time (bounded, oldest out).
+        self._blank_memo: OrderedDict[str, None] = OrderedDict()
         self._health_task: asyncio.Task | None = None
         for cfg in settings.backends:
             if not cfg.enabled:
@@ -546,7 +593,11 @@ class Router:
         return await self._open_one(rt, req, model, permit, queue_wait_s)
 
     async def _failed(self, rt: BackendRuntime, permit: str | None, exc: UpstreamError) -> None:
-        if is_busy(exc):
+        if exc.kind == "blank_answer":
+            # The backend works; the model gave an empty answer to this prompt.
+            # Not a reason to open its circuit.
+            rt.breaker.release(permit)
+        elif is_busy(exc):
             # Overloaded is not broken: give the permit back without counting
             # a failure. A backend that is down fails its connects and health
             # checks instead, and those still open the circuit.
@@ -575,6 +626,55 @@ class Router:
             raise NoBackendAvailable(model, f"{rt.cfg.name} has no mapping")
         self.metrics.backend_inflight.labels(backend=rt.cfg.name).inc()
         self.metrics.upstream_requests.labels(backend=rt.cfg.name, outcome="attempt").inc()
+        retry = self.settings.blank_answer_retry
+        key = _blank_key(rt.cfg.name, upstream_model, req) if retry else ""
+        changed = nudged(req) if retry else None
+        remembered = retry and changed is not None and key in self._blank_memo
+        attempts: list[ChatCompletionRequest] = [req]
+        if changed is not None:
+            if remembered:
+                self._blank_memo.move_to_end(key)
+                attempts = [changed]
+            else:
+                attempts.append(changed)
+        for i, attempt in enumerate(attempts):
+            gen, first = await self._first_event(rt, attempt, upstream_model)
+            if not (retry and is_blank(first)):
+                break
+            await gen.aclose()
+            if i + 1 < len(attempts):
+                self.metrics.upstream_requests.labels(backend=rt.cfg.name, outcome="attempt").inc()
+                log.info("backend %s gave a blank answer; asking once more", rt.cfg.name)
+                continue
+            self.metrics.backend_inflight.labels(backend=rt.cfg.name).dec()
+            outcome = (
+                "remembered_blank"
+                if remembered
+                else "retried_blank"
+                if len(attempts) > 1
+                else "not_retried"
+            )
+            self.metrics.blank_answers.labels(backend=rt.cfg.name, outcome=outcome).inc()
+            raise UpstreamError(
+                "the model gave an empty answer" + (" twice" if len(attempts) > 1 else ""),
+                kind="blank_answer",
+            )
+        if attempts[i] is not req:  # the changed form gave the answer
+            outcome = "remembered_ok" if remembered else "retried_ok"
+            self.metrics.blank_answers.labels(backend=rt.cfg.name, outcome=outcome).inc()
+            self._blank_memo[key] = None
+            self._blank_memo.move_to_end(key)
+            while len(self._blank_memo) > max(0, self.settings.blank_answer_memo_size):
+                self._blank_memo.popitem(last=False)
+        handle = StreamHandle(rt, permit, gen, first, self, queue_wait_s)
+        handle.slot_t0 = slot_t0
+        handle.blank_retries = i  # extra upstream calls made on this slot
+        return handle
+
+    async def _first_event(
+        self, rt: BackendRuntime, req: ChatCompletionRequest, upstream_model: str
+    ) -> tuple[AsyncGenerator[UpstreamEvent, None], UpstreamEvent]:
+        """Start a stream and read up to its first meaningful event."""
         gen = rt.adapter.stream_chat(req, upstream_model)
         try:
             async with asyncio.timeout(rt.cfg.first_token_timeout_s):
@@ -598,9 +698,7 @@ class Router:
             await gen.aclose()
             self.metrics.backend_inflight.labels(backend=rt.cfg.name).dec()
             raise UpstreamError(f"unexpected upstream error: {exc}", kind="internal") from exc
-        handle = StreamHandle(rt, permit, gen, first, self, queue_wait_s)
-        handle.slot_t0 = slot_t0
-        return handle
+        return gen, first
 
     @staticmethod
     async def _first_meaningful(gen: AsyncGenerator[UpstreamEvent, None]) -> UpstreamEvent:

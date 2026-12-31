@@ -236,6 +236,14 @@ class Settings:
     # A candidate this close to the hit threshold is used as the flight key,
     # so paraphrases coalesce too, not just byte-identical prompts.
     singleflight_window: float = 0.03
+    # A model that ends a normal answer with no text at all (finish "stop",
+    # nothing else) is treated as failed, never passed on as a success: the
+    # gateway asks once more with a line break after the last user message
+    # (falcon3's Ollama template has none before <|assistant|>, and the model
+    # then emits that stop word first). A prompt that needed it goes straight
+    # to the changed form next time; a second blank answer is an error.
+    blank_answer_retry: bool = True
+    blank_answer_memo_size: int = 4096
 
     embedding_provider: str = "auto"  # auto | remote | fastembed | ollama | hashing
     embedding_model: str = "BAAI/bge-small-en-v1.5"
@@ -357,6 +365,8 @@ class Settings:
             singleflight_enabled=_env_bool("GATEWAY_SINGLEFLIGHT", True),
             singleflight_timeout_s=_env_float("GATEWAY_SINGLEFLIGHT_TIMEOUT_S", 25.0),
             singleflight_window=_env_float("GATEWAY_SINGLEFLIGHT_WINDOW", 0.03),
+            blank_answer_retry=_env_bool("GATEWAY_BLANK_ANSWER_RETRY", True),
+            blank_answer_memo_size=_env_int("GATEWAY_BLANK_ANSWER_MEMO_SIZE", 4096),
             embedding_provider=_env("GATEWAY_EMBEDDING_PROVIDER", "auto") or "auto",
             embedding_model=_env("GATEWAY_EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5") or "",
             embedding_dim=_env_int("GATEWAY_EMBEDDING_DIM", 384),

@@ -215,6 +215,14 @@ class GatewayMetrics:
             ["backend", "reason"],
             registry=self.registry,
         )
+        self.blank_answers = Counter(
+            "gateway_blank_answers_total",
+            "A backend ended an answer with no text at all (finish 'stop', nothing "
+            "else); the gateway does not pass it on as a success",
+            # retried_ok | retried_blank | remembered_ok | remembered_blank | not_retried
+            ["backend", "outcome"],
+            registry=self.registry,
+        )
         self.upstream_busy = Counter(
             "gateway_upstream_busy_total",
             "Backend answered busy (429/503) when opening a stream; not counted "
