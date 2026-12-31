@@ -62,9 +62,9 @@ def conversation_text(messages: list) -> str:
 def system_fingerprint(messages: list, tools: list | None) -> str:
     parts = [m.text() for m in messages if getattr(m, "role", None) in {"system", "developer"}]
     if tools:
-        import orjson
+        from .. import jsonutil
 
-        parts.append(orjson.dumps(tools, option=orjson.OPT_SORT_KEYS).decode())
+        parts.append(jsonutil.dumps(tools, sort_keys=True).decode())
     blob = "\x00".join(parts).encode()
     return hashlib.sha256(blob).hexdigest()[:12]
 

@@ -14,8 +14,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from typing import Any
 
-import orjson
-
+from . import jsonutil
 from .auth import TenantContext
 from .cache import (
     CacheEntry,
@@ -510,7 +509,7 @@ class Pipeline:
                     truncated=True,
                 ).model_dump(),
             }
-            yield b"event: error\ndata: " + orjson.dumps(payload) + b"\n\n"
+            yield b"event: error\ndata: " + jsonutil.dumps(payload) + b"\n\n"
             await self._finalize(
                 opened,
                 content="".join(content),
@@ -755,9 +754,9 @@ def estimate_prompt_tokens(req: ChatCompletionRequest) -> int:
     for msg in req.messages:
         total += estimate_tokens(msg.text()) + 4
     if req.tools:
-        total += estimate_tokens(orjson.dumps(req.tools).decode())
+        total += estimate_tokens(jsonutil.dumps(req.tools).decode())
     return total
 
 
 def _sse(payload: dict[str, Any]) -> bytes:
-    return b"data: " + orjson.dumps(payload) + b"\n\n"
+    return b"data: " + jsonutil.dumps(payload) + b"\n\n"

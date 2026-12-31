@@ -16,8 +16,7 @@ except Exception:  # pragma: no cover
         pass
 
 
-import orjson
-
+from .. import jsonutil
 from ..errors import GatewayError
 
 
@@ -60,9 +59,7 @@ class CacheEntry:
     hits: int = 0
 
     def to_json(self) -> bytes:
-        import orjson
-
-        return orjson.dumps(
+        return jsonutil.dumps(
             {
                 "id": self.id,
                 "text": self.text,
@@ -80,9 +77,7 @@ class CacheEntry:
 
     @classmethod
     def from_json(cls, blob: bytes) -> CacheEntry:
-        import orjson
-
-        d = orjson.loads(blob)
+        d = jsonutil.loads(blob)
         return cls(**d)
 
 
@@ -480,9 +475,7 @@ return 1
     ) -> bool:
         """Store a query-id → source-id pointer. Never a second answer."""
         alias_key = self._alias_key(ns)
-        import orjson
-
-        blob = orjson.dumps({"source": pointer.source_id, "similarity": pointer.similarity})
+        blob = jsonutil.dumps({"source": pointer.source_id, "similarity": pointer.similarity})
         gen = generation if generation is not None else await self.generation(ns)
         result = await self.client.eval(
             self._ALIAS_PUT_SCRIPT,
@@ -504,7 +497,7 @@ return 1
         if not raw:
             return None
         try:
-            obj = orjson.loads(raw)
+            obj = jsonutil.loads(raw)
             return AliasPointer(source_id=str(obj["source"]), similarity=float(obj["similarity"]))
         except Exception:
             return None
