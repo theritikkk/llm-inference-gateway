@@ -488,3 +488,41 @@ async def _store(cache, ns, text, response):
     # Return the stored entry via exact lookup.
     r = await cache.lookup(ns, text)
     return r.entry
+
+
+async def test_store_keeps_exact_entry_when_embedding_fails():
+    """A failing embedder must not also turn off the exact cache."""
+    vecs = {"other prompt": unit(0.0)}
+    cache, store, _ = make_cache(vecs)
+
+    async def broken(text):
+        raise RuntimeError("embedder down")
+
+    cache.embed = broken
+    assert await _store(cache, "ns", "hello world", "hi")
+    hit = await cache.lookup_exact("ns", "hello world")
+    assert hit is not None and hit.reason == "exact" and hit.entry.response == "hi"
+    assert cache.stats.counters["cache_exact_only_stores"] == 1
+    # The entry has no vector, so it is never a semantic candidate.
+    assert await store.candidates("ns", unit(0.0), 10) == []
+
+
+async def test_store_exact_only_skips_the_embedder():
+    cache, store, _ = make_cache({})
+
+    async def must_not_embed(text):
+        raise AssertionError("embedded")
+
+    cache.embed = must_not_embed
+    ok = await cache.store(
+        "ns",
+        "q",
+        "a",
+        finish_reason="stop",
+        prompt_tokens=1,
+        completion_tokens=1,
+        backend="b",
+        model="m",
+        exact_only=True,
+    )
+    assert ok and (await cache.lookup_exact("ns", "q")) is not None

@@ -149,10 +149,11 @@ class MemoryStore:
         self,
         ns: str,
         entry: CacheEntry,
-        vec: np.ndarray,
+        vec: np.ndarray | None,
         *,
         generation: CacheGeneration | None = None,
     ) -> bool:
+        """``vec`` None stores an exact-match-only entry: never a semantic candidate."""
         if not self._is_current(ns, generation):
             return False
         bucket = self._data.setdefault(ns, {})
@@ -391,7 +392,7 @@ local g = redis.call('GET', KEYS[1]) or '0'
 local n = redis.call('GET', KEYS[2]) or '0'
 if g ~= ARGV[1] or n ~= ARGV[2] then return 0 end
 redis.call('HSET', KEYS[4], ARGV[3], ARGV[4])
-redis.call('HSET', KEYS[5], ARGV[3], ARGV[5])
+if ARGV[5] ~= '' then redis.call('HSET', KEYS[5], ARGV[3], ARGV[5]) end
 redis.call('ZADD', KEYS[6], ARGV[6], ARGV[3])
 redis.call('EXPIRE', KEYS[4], ARGV[7])
 redis.call('EXPIRE', KEYS[5], ARGV[7])
@@ -426,10 +427,13 @@ return 1
         self,
         ns: str,
         entry: CacheEntry,
-        vec: np.ndarray,
+        vec: np.ndarray | None,
         *,
         generation: CacheGeneration | None = None,
     ) -> bool:
+        """``vec`` None stores an exact-match-only entry. It is still indexed, so
+        it counts toward ``max_entries`` and is evicted like any other; a search
+        skips it because it has no vector."""
         idx_key, vec_key, doc_key = self._keys(ns)
         gen = generation if generation is not None else await self.generation(ns)
         ttl = max(self.ttl_s, int(entry.expires_at - time.time())) + 60
@@ -446,7 +450,7 @@ return 1
             gen.namespace_gen,
             entry.id,
             entry.to_json(),
-            vec.astype(np.float32).tobytes(),
+            b"" if vec is None else vec.astype(np.float32).tobytes(),
             entry.created_at,
             ttl,
         )

@@ -200,3 +200,21 @@ async def test_redis_generation_fence_is_atomic():
     assert await store.count(ns) == 1
     await store.flush(ns)
     await store.close()
+
+
+@pytest.mark.skipif(not redis_available(), reason="redis not running on 6390")
+async def test_redis_exact_only_entry_is_never_a_candidate():
+    from gateway.cache import RedisStore
+
+    store = RedisStore(REDIS_URL, max_entries=100, ttl_s=3600, socket_timeout_s=2.0)
+    ns = "test-ns-exact-only"
+    await store.flush(ns)
+    try:
+        assert await store.put(ns, entry("x1"), None)
+        assert await store.put(ns, entry("v1"), unit(0.0))
+        assert [e.id for e in await store.get_many(ns, ["x1"])] == ["x1"]
+        assert [i for i, _ in await store.candidates(ns, unit(0.0), 10)] == ["v1"]
+        assert await store.count(ns) == 2
+    finally:
+        await store.flush(ns)
+        await store.close()

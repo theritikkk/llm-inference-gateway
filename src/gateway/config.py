@@ -236,6 +236,49 @@ class Settings:
     # A candidate this close to the hit threshold is used as the flight key,
     # so paraphrases coalesce too, not just byte-identical prompts.
     singleflight_window: float = 0.03
+    # A model that ends a normal answer with no text at all (finish "stop",
+    # nothing else) is treated as failed, never passed on as a success: the
+    # gateway asks once more with a line break after the last user message
+    # (falcon3's Ollama template has none before <|assistant|>, and the model
+    # then emits that stop word first). A prompt that needed it goes straight
+    # to the changed form next time; a second blank answer is an error.
+    blank_answer_retry: bool = True
+    blank_answer_memo_size: int = 4096
+    # A backend that aborts an answer in a repetition loop (Ollama: "token
+    # repeat limit reached") has that prompt remembered and sampled at this
+    # temperature (seed 1 unless the client set one) from then on; a request
+    # that is not streamed is also asked again at once. In tests on
+    # qwen2.5:0.5b's loop, 0.7 gave a proper answer in 6/6 contexts;
+    # frequency_penalty 0.5 only shortened the loop, and a penalty on every
+    # request changes all answers.
+    loop_retry: bool = True
+    loop_temperature: float = 0.7
+    # A prompt that loops again at 0.7 is tried hotter the next time; at most
+    # one retry per request either way (cost). Taken from loop_temperature
+    # and 1.0 unless set.
+    loop_temperatures: tuple[float, ...] = ()
+    loop_memo_size: int = 4096
+    # The gateway also watches the streamed text itself (Ollama stops only
+    # some loops; most run on to max_tokens): one piece repeated back to back
+    # at least loop_min_repeats times over loop_min_span characters stops the
+    # answer, handled like Ollama's abort. Not when the prompt asks for that
+    # repetition, or the client sends x-gateway-loop-check: 0.
+    loop_detect: bool = True
+    loop_min_repeats: int = 8
+    loop_min_span: int = 300
+    # Cost limit: immediate loop retries (non-streamed requests) may be at
+    # most this share of requests over the last loop_retry_window_s seconds
+    # (at least one is always allowed); above it the loop is reported as is.
+    loop_retry_budget: float = 0.05
+    # Remembered looping prompts are forgotten after this long.
+    loop_memo_ttl_s: float = 86400.0
+    # Loop heartbeat: alert when this share of a model's last
+    # loop_health_window answers looped.
+    loop_health_window: int = 50
+    loop_health_alert: float = 0.2
+    # Key for the hashes in loop log lines; random per process if empty.
+    log_hash_key: str = ""
+    loop_retry_window_s: float = 300.0
 
     embedding_provider: str = "auto"  # auto | remote | fastembed | ollama | hashing
     embedding_model: str = "BAAI/bge-small-en-v1.5"
@@ -357,6 +400,25 @@ class Settings:
             singleflight_enabled=_env_bool("GATEWAY_SINGLEFLIGHT", True),
             singleflight_timeout_s=_env_float("GATEWAY_SINGLEFLIGHT_TIMEOUT_S", 25.0),
             singleflight_window=_env_float("GATEWAY_SINGLEFLIGHT_WINDOW", 0.03),
+            blank_answer_retry=_env_bool("GATEWAY_BLANK_ANSWER_RETRY", True),
+            blank_answer_memo_size=_env_int("GATEWAY_BLANK_ANSWER_MEMO_SIZE", 4096),
+            loop_retry=_env_bool("GATEWAY_LOOP_RETRY", True),
+            loop_temperature=_env_float("GATEWAY_LOOP_TEMPERATURE", 0.7),
+            loop_temperatures=tuple(
+                float(t)
+                for t in (_env("GATEWAY_LOOP_TEMPERATURES", "") or "").split(",")
+                if t.strip()
+            ),
+            loop_memo_size=_env_int("GATEWAY_LOOP_MEMO_SIZE", 4096),
+            loop_detect=_env_bool("GATEWAY_LOOP_DETECT", True),
+            loop_min_repeats=_env_int("GATEWAY_LOOP_MIN_REPEATS", 8),
+            loop_min_span=_env_int("GATEWAY_LOOP_MIN_SPAN", 300),
+            loop_retry_budget=_env_float("GATEWAY_LOOP_RETRY_BUDGET", 0.05),
+            loop_memo_ttl_s=_env_float("GATEWAY_LOOP_MEMO_TTL_S", 86400.0),
+            loop_health_window=_env_int("GATEWAY_LOOP_HEALTH_WINDOW", 50),
+            loop_health_alert=_env_float("GATEWAY_LOOP_HEALTH_ALERT", 0.2),
+            log_hash_key=_env("GATEWAY_LOG_HASH_KEY", "") or "",
+            loop_retry_window_s=_env_float("GATEWAY_LOOP_RETRY_WINDOW_S", 300.0),
             embedding_provider=_env("GATEWAY_EMBEDDING_PROVIDER", "auto") or "auto",
             embedding_model=_env("GATEWAY_EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5") or "",
             embedding_dim=_env_int("GATEWAY_EMBEDDING_DIM", 384),

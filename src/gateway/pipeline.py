@@ -64,6 +64,7 @@ class Opened:
     cache_scope: str = "tenant"
     cache_mode: str = "semantic"
     cache_generation: CacheGeneration | None = None
+    loop_retries: int = 0
 
     @property
     def cache_label(self) -> str:
@@ -85,7 +86,12 @@ class Opened:
     def upstream_calls(self) -> int:
         if self.handle is None:
             return 0
-        return 1 + len(self.fallback_from)
+        return (
+            1
+            + len(self.fallback_from)
+            + getattr(self.handle, "blank_retries", 0)
+            + self.loop_retries
+        )
 
     def meta(self, usage: Usage, total_ms: float, truncated: bool = False) -> GatewayMeta:
         return GatewayMeta(
@@ -155,6 +161,7 @@ class Pipeline:
         t0: float | None = None,
         bypass_cache: bool = False,
         cache_mode: str | None = None,
+        loop_check: bool = True,
     ) -> Opened:
         started = t0 if t0 is not None else time.perf_counter()
         # A deployment-level exact mode cannot be upgraded by a request header;
@@ -230,6 +237,11 @@ class Pipeline:
                         lookup.similarity,
                         generation=cache_generation,
                     )
+            elif lookup.result == "error" and lookup.reason == "embedding_error":
+                # The embedder failed but the store works: answer as a miss and
+                # keep the exact cache warm (stored without a vector at the end).
+                # No flight: there is no vector to recheck with.
+                result = LookupResult("miss", reason="embedding_error")
             elif lookup.result == "error":
                 result = LookupResult("bypass", reason="cache_error")
             elif skipped or effective_mode == "exact":
@@ -278,6 +290,10 @@ class Pipeline:
                     self.metrics.hosted_cap_rejections.labels(tenant=tenant.tenant).inc()
             try:
                 handle = await self.router.open(req, req.model, allow_hosted=allow_hosted)
+                handle.loop_check = loop_check
+                handle.request_id = request_id
+                if hasattr(self.router, "note_open"):
+                    self.router.note_open(tenant.tenant)
                 if reserved and not getattr(handle, "hosted", False):
                     # A free backend served it, so give the paid slot back.
                     await self.hosted.refund(tenant.tenant)
@@ -554,17 +570,24 @@ class Pipeline:
         error: UpstreamError | None = None
         truncated = False
         try:
-            async for event in self._iter(opened):
-                if event.content:
-                    content.append(event.content)
-                if event.usage:
-                    usage = event.usage
-                if event.finish_reason:
-                    finish_reason = event.finish_reason
-        except UpstreamError as exc:
-            error = exc
-            truncated = True
-            self.metrics.truncations.labels(reason=exc.kind).inc()
+            for attempt in range(2):
+                content, usage, finish_reason, error, truncated = [], None, None, None, False
+                try:
+                    async for event in self._iter(opened):
+                        if event.content:
+                            content.append(event.content)
+                        if event.usage:
+                            usage = event.usage
+                        if event.finish_reason:
+                            finish_reason = event.finish_reason
+                except UpstreamError as exc:
+                    error = exc
+                    truncated = True
+                    self.metrics.truncations.labels(reason=exc.kind).inc()
+                if not (
+                    attempt == 0 and error is not None and await self._loop_retry(opened, error)
+                ):
+                    break
         except asyncio.CancelledError:
             await self._finalize(
                 opened,
@@ -611,6 +634,36 @@ class Pipeline:
                 final_usage, (time.perf_counter() - opened.t0) * 1000, truncated=truncated
             ),
         )
+
+    async def _loop_retry(self, opened: Opened, error: UpstreamError) -> bool:
+        """Not streamed, so nothing was sent yet: after a repetition loop, ask
+        once more. The router has remembered the prompt and samples it.
+        Within the router's loop-retry budget.
+        Never on a paid backend (that would spend twice)."""
+        old = opened.handle
+        if (
+            error.kind != "repeat_limit"
+            or not self.settings.loop_retry
+            or old is None
+            or getattr(old, "hosted", False)
+        ):
+            return False
+        allowed = getattr(self.router, "loop_retry_allowed", None)
+        if allowed is not None and not allowed(opened.tenant.tenant):
+            self.metrics.repeat_loops.labels(backend=old.backend, outcome="over_budget").inc()
+            return False
+        await old.aclose()
+        opened.loop_retries += 1
+        try:
+            new = await self.router.open(opened.req, opened.req.model, allow_hosted=False)
+        except (NoBackendAvailable, UpstreamError):
+            self.metrics.repeat_loops.labels(backend=old.backend, outcome="retried_failed").inc()
+            return False
+        new.loop_check = old.loop_check
+        new.request_id = old.request_id
+        opened.handle = new
+        self.metrics.repeat_loops.labels(backend=new.backend, outcome="retried").inc()
+        return True
 
     def _usage(self, opened: Opened, content: list[str], usage: Usage | None) -> Usage:
         completion = (
@@ -684,11 +737,22 @@ class Pipeline:
                         vector=opened.cache_result.vector,
                         generation=opened.cache_generation,
                     )
+                elif opened.cache_result.reason == "embedding_error":
+                    # The embedder just failed: do not queue more work for it.
+                    stored = await self.cache.store(
+                        **job, generation=opened.cache_generation, exact_only=True
+                    )
                 else:
                     # Lookup was skipped by the budget (or semantic lookup is
                     # disabled): no vector yet. Compute it off the request path
                     # so the cache still warms, instead of never storing.
                     stored = await self.writer.enqueue(**job, generation=opened.cache_generation)
+                    if not stored:
+                        # The write queue is full, so the embedder is behind.
+                        # Keep at least the exact entry: it costs no embedding.
+                        stored = await self.cache.store(
+                            **job, generation=opened.cache_generation, exact_only=True
+                        )
         finally:
             # A cache write must never strand single-flight waiters.
             if opened.ticket is not None and opened.ticket.leader:

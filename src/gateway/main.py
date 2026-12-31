@@ -256,6 +256,7 @@ def create_app(
 
         limiter = RateLimiter(settings, metrics, redis_client)
         router = Router(settings, metrics)
+        router.loop_store = redis_client
         if start_health_loop:
             await router.start_health_loop()
         pipeline = Pipeline(
@@ -489,6 +490,8 @@ def create_app(
             t0=request.state.started_at if hasattr(request.state, "started_at") else None,
             bypass_cache=bypass,
             cache_mode=cache_mode or None,
+            loop_check=request.headers.get("x-gateway-loop-check", "").strip().lower()
+            not in {"0", "false", "no", "off"},
         )
         if request.app.state.settings.cancel_on_disconnect:
             opened = await _unless_disconnected(request, opening)

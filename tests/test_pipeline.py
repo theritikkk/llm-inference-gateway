@@ -225,3 +225,50 @@ async def test_cache_reason_on_bypass(vecs):
     opened = await pipeline.open(chat_req(PROMPT), make_tenant(), "r1", bypass_cache=True)
     assert opened.cache_result.result == "bypass"
     assert opened.cache_result.reason == "bypass_header"
+
+
+async def test_embedding_failure_still_caches_exact_repeat(vecs):
+    """Embedder down: the first request is a miss (not a bypass), and its answer
+    is stored for exact match, so the same prompt again is a hit."""
+    backend = ScriptedBackend([RESPONSE])
+    pipeline, store, batcher = make_pipeline(make_settings(), vecs, backend)
+
+    async def broken(text):
+        raise RuntimeError("embedder down")
+
+    pipeline.cache.embed = broken
+    opened = await pipeline.open(chat_req(PROMPT), make_tenant(), "r1")
+    assert opened.cache_result.result == "miss"
+    assert opened.cache_result.reason == "embedding_error"
+    await collect_sse(pipeline, opened)
+    opened2 = await pipeline.open(chat_req(PROMPT), make_tenant(), "r2")
+    assert opened2.cache_result.result == "hit"
+    assert opened2.cache_result.reason == "exact"
+    assert backend.calls == 1
+
+
+async def test_full_write_queue_still_caches_exact_repeat(vecs):
+    """Lookup over budget and the background queue full: keep the exact entry."""
+    import asyncio
+
+    backend = ScriptedBackend([RESPONSE])
+    pipeline, store, batcher = make_pipeline(
+        make_settings(cache_lookup_budget_ms=10.0), vecs, backend
+    )
+
+    async def slow(text):
+        await asyncio.sleep(1.0)
+        raise AssertionError("must not be awaited to completion")
+
+    async def full(**job):
+        return False
+
+    pipeline.cache.embed = slow
+    pipeline.writer.enqueue = full
+    opened = await pipeline.open(chat_req(PROMPT), make_tenant(), "r1")
+    assert opened.cache_result.reason == "lookup_budget"
+    await collect_sse(pipeline, opened)
+    opened2 = await pipeline.open(chat_req(PROMPT), make_tenant(), "r2")
+    assert opened2.cache_result.result == "hit"
+    assert opened2.cache_result.reason == "exact"
+    assert backend.calls == 1

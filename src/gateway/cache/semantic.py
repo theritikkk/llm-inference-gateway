@@ -391,7 +391,16 @@ class SemanticCache:
         model: str,
         vector=None,
         generation: CacheGeneration | None = None,
+        exact_only: bool = False,
     ) -> bool:
+        """Store a complete answer under its exact prompt, with a vector if possible.
+
+        When the embedding fails (or the caller knows the embedder is failing and
+        passes ``exact_only``), the entry is still stored without a vector: an
+        exact repeat of the prompt is then a hit, and only paraphrase matching is
+        lost for this entry. Without this, an embedder that is down or overloaded
+        would also turn off the exact cache, which needs no embedding at all.
+        """
         if finish_reason != "stop" or not response:
             return False
         if not (self.settings.cache_min_chars <= len(response) <= self.settings.cache_max_chars):
@@ -417,8 +426,16 @@ class SemanticCache:
             created_at=now,
             expires_at=now + self.settings.cache_ttl_s,
         )
+        vec = vector
+        if vec is None and not exact_only:
+            try:
+                vec = await self.embed(text)
+            except Exception as exc:
+                log.warning("embedding failed, storing for exact match only: %s", exc)
+                self.metrics.embedding_errors.inc()
+        if vec is None:
+            self.stats.incr("cache_exact_only_stores")
         try:
-            vec = vector if vector is not None else await self.embed(text)
             stored = await self.backend.put(namespace, entry, vec, generation=gen)
         except Exception as exc:
             log.warning("cache store failed: %s", exc)

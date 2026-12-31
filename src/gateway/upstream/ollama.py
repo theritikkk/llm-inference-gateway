@@ -43,6 +43,11 @@ class OllamaAdapter:
             options["num_predict"] = req.completion_limit
         if req.stop:
             options["stop"] = req.stop if isinstance(req.stop, list) else [req.stop]
+        extra = req.model_extra or {}
+        for name in ("frequency_penalty", "presence_penalty", "repeat_penalty"):
+            value = extra.get(name)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                options[name] = value
         payload: dict[str, Any] = {
             "model": upstream_model,
             "messages": [self._message(m) for m in req.messages],
@@ -88,6 +93,12 @@ class OllamaAdapter:
                         obj = json.loads(line)
                     except json.JSONDecodeError:
                         continue
+                    if obj.get("error"):
+                        # Ollama ends a failed generation with an error line and no
+                        # "done": say what it said instead of a bare "truncated".
+                        text = str(obj["error"])
+                        kind = "repeat_limit" if "repeat limit" in text else "upstream_error_event"
+                        raise UpstreamError(f"upstream: {text}", kind=kind)
                     msg = obj.get("message") or {}
                     content = msg.get("content") or ""
                     delta: dict[str, Any] = {}

@@ -215,6 +215,40 @@ class GatewayMetrics:
             ["backend", "reason"],
             registry=self.registry,
         )
+        self.blank_answers = Counter(
+            "gateway_blank_answers_total",
+            "A backend ended an answer with no text at all (finish 'stop', nothing "
+            "else); the gateway does not pass it on as a success",
+            # retried_ok | retried_blank | remembered_ok | remembered_blank | not_retried
+            ["backend", "outcome"],
+            registry=self.registry,
+        )
+        self.repeat_loops = Counter(
+            "gateway_repeat_loops_total",
+            "An answer fell into a repetition loop",
+            # aborted (by the backend) | detected (stopped by the gateway) |
+            # remembered | penalised_again | retried | retried_failed | over_budget
+            ["backend", "outcome"],
+            registry=self.registry,
+        )
+        self.loop_rate = Gauge(
+            "gateway_loop_rate",
+            "Share of a model's recent answers that fell into a repetition loop",
+            ["backend", "model"],
+            registry=self.registry,
+        )
+        self.loop_store_errors = Counter(
+            "gateway_loop_store_errors_total",
+            "Redis failed while reading or writing a loop marker (memory used instead)",
+            ["op"],
+            registry=self.registry,
+        )
+        self.loop_degraded = Gauge(
+            "gateway_loop_degraded",
+            "1 while a model's recent loop rate is above the alert level",
+            ["backend", "model"],
+            registry=self.registry,
+        )
         self.upstream_busy = Counter(
             "gateway_upstream_busy_total",
             "Backend answered busy (429/503) when opening a stream; not counted "
