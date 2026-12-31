@@ -65,6 +65,7 @@ docker run -d --name gw-redis -p 127.0.0.1:6379:6379 redis:7-alpine
 
 # 2. Python (locked deps via uv; `pip install -e '.[embeddings,dev]'` also works)
 uv sync --extra embeddings --extra dev && source .venv/bin/activate
+# optional: --extra fast-json adds orjson (faster streaming; see src/gateway/jsonutil.py for its open advisories)
 
 # 3. Backends — either real Ollama or the chaos mock
 ollama pull qwen2.5:0.5b

@@ -754,7 +754,7 @@ def estimate_prompt_tokens(req: ChatCompletionRequest) -> int:
     for msg in req.messages:
         total += estimate_tokens(msg.text()) + 4
     if req.tools:
-        total += estimate_tokens(jsonutil.dumps(req.tools).decode())
+        total += estimate_tokens(jsonutil.dumps_stable(req.tools).decode())
     return total
 
 

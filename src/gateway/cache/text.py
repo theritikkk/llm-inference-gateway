@@ -64,7 +64,7 @@ def system_fingerprint(messages: list, tools: list | None) -> str:
     if tools:
         from .. import jsonutil
 
-        parts.append(jsonutil.dumps(tools, sort_keys=True).decode())
+        parts.append(jsonutil.dumps_stable(tools, sort_keys=True).decode())
     blob = "\x00".join(parts).encode()
     return hashlib.sha256(blob).hexdigest()[:12]
 

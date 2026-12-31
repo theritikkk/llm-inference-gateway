@@ -17,6 +17,9 @@ dependencies = [
 
 [project.optional-dependencies]
 embeddings = ["fastembed>=0.4"]
+# Faster JSON for streaming and cache entries. Not in the default install: every
+# orjson release up to 3.13.0 has unfixed advisories (PYSEC-2026-4403..4406).
+fast-json = ["orjson>=3.10"]
 bench = ["aiohttp>=3.10", "uvloop>=0.20; sys_platform != 'win32'"]
 # Research-grade evaluation (bench/paper): statistics and public datasets.
 paper = ["scipy>=1.13", "datasets>=3.0", "schemathesis>=3.39", "mutmut>=3.2"]
