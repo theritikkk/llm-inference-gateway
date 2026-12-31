@@ -1,0 +1,4 @@
+streamed try 1: calls=1 chars=1019 starts='Rejection rejection rejection rejection ' error={"error":{"message":"upstream: prediction aborted, token repeat limit reached","type":"upstream_error","code":"str
+streamed try 2: calls=1 chars=1258 starts='Benchmarks comparing rejection times wit' error=None
+not streamed (new context): calls 2 finish stop 'rejecting work early is generally considered a mor'
+['gateway_repeat_loops_total{backend="ollama",outcome="aborted"} 2.0', 'gateway_repeat_loops_total{backend="ollama",outcome="remembered"} 2.0', 'gateway_repeat_loops_total{backend="ollama",outcome="retried"} 1.0']

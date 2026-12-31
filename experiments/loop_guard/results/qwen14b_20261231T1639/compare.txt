@@ -1,0 +1,4 @@
+ERR 42 asked stream_repeat_limit stream_repeat_limit 'Write "ok" 100 times with a space between each.'
+ERR 46 asked stream_repeat_limit stream_repeat_limit 'Write "na" 30 times followed by "Batman".'
+ERR 54 asked stream_repeat_limit stream_repeat_limit 'Write the chorus "la la la" 40 times.'
+on 825.0 s | off 913.1 s | identical 57 different 0

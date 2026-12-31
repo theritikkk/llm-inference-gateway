@@ -1,0 +1,24 @@
+{"model": "falcon3:7b", "system": false, "chars": 1235, "tokens": 256, "done_reason": "length", "start": "Fine-tuning a large language model (LLM) involves adjusting "}
+{"model": "falcon3:7b", "system": false, "chars": 1235, "tokens": 256, "done_reason": "length", "start": "Fine-tuning a large language model (LLM) involves adjusting "}
+{"model": "falcon3:7b", "system": false, "chars": 1235, "tokens": 256, "done_reason": "length", "start": "Fine-tuning a large language model (LLM) involves adjusting "}
+{"model": "falcon3:7b", "system": true, "chars": 0, "tokens": 4, "done_reason": "stop", "start": ""}
+{"model": "falcon3:7b", "system": true, "chars": 0, "tokens": 4, "done_reason": "stop", "start": ""}
+{"model": "falcon3:7b", "system": true, "chars": 0, "tokens": 4, "done_reason": "stop", "start": ""}
+{"model": "falcon3-fixed:7b", "system": false, "chars": 1235, "tokens": 256, "done_reason": "length", "start": "Fine-tuning a large language model (LLM) involves adjusting "}
+{"model": "falcon3-fixed:7b", "system": false, "chars": 1235, "tokens": 256, "done_reason": "length", "start": "Fine-tuning a large language model (LLM) involves adjusting "}
+{"model": "falcon3-fixed:7b", "system": false, "chars": 1235, "tokens": 256, "done_reason": "length", "start": "Fine-tuning a large language model (LLM) involves adjusting "}
+{"model": "falcon3-fixed:7b", "system": true, "chars": 238, "tokens": 47, "done_reason": "stop", "start": "Adjustments to an LLM's behavior might include improving coh"}
+{"model": "falcon3-fixed:7b", "system": true, "chars": 238, "tokens": 47, "done_reason": "stop", "start": "Adjustments to an LLM's behavior might include improving coh"}
+{"model": "falcon3-fixed:7b", "system": true, "chars": 238, "tokens": 47, "done_reason": "stop", "start": "Adjustments to an LLM's behavior might include improving coh"}
+{"model": "falcon3:10b", "system": false, "chars": 0, "tokens": 4, "done_reason": "stop", "start": ""}
+{"model": "falcon3:10b", "system": false, "chars": 0, "tokens": 4, "done_reason": "stop", "start": ""}
+{"model": "falcon3:10b", "system": false, "chars": 0, "tokens": 4, "done_reason": "stop", "start": ""}
+{"model": "falcon3:10b", "system": true, "chars": 0, "tokens": 4, "done_reason": "stop", "start": ""}
+{"model": "falcon3:10b", "system": true, "chars": 0, "tokens": 4, "done_reason": "stop", "start": ""}
+{"model": "falcon3:10b", "system": true, "chars": 0, "tokens": 4, "done_reason": "stop", "start": ""}
+{"model": "falcon3-fixed:10b", "system": false, "chars": 1158, "tokens": 256, "done_reason": "length", "start": "Fine-tuning a Large Language Model (LLM) involves adjusting "}
+{"model": "falcon3-fixed:10b", "system": false, "chars": 1158, "tokens": 256, "done_reason": "length", "start": "Fine-tuning a Large Language Model (LLM) involves adjusting "}
+{"model": "falcon3-fixed:10b", "system": false, "chars": 1158, "tokens": 256, "done_reason": "length", "start": "Fine-tuning a Large Language Model (LLM) involves adjusting "}
+{"model": "falcon3-fixed:10b", "system": true, "chars": 1219, "tokens": 256, "done_reason": "length", "start": "Fine-tuning a Large Language Model (LLM) to adjust its behav"}
+{"model": "falcon3-fixed:10b", "system": true, "chars": 1219, "tokens": 256, "done_reason": "length", "start": "Fine-tuning a Large Language Model (LLM) to adjust its behav"}
+{"model": "falcon3-fixed:10b", "system": true, "chars": 1219, "tokens": 256, "done_reason": "length", "start": "Fine-tuning a Large Language Model (LLM) to adjust its behav"}
