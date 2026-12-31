@@ -278,3 +278,32 @@ async def test_markers_missed_while_redis_was_down_are_sent_later():
         await asyncio.sleep(0)
     assert not router._loop_outbox
     assert [k for k in redis.data if k != "gw:loop:hashkey"]
+
+
+def test_numbered_list_repeating_one_item_is_a_loop():
+    item = (
+        "{n}. **Rate Limiting for External Services**: Limit the number of external "
+        "services that can be accessed to prevent injection attacks.\n\n"
+    )
+    text = "Here are some tips.\n\n" + "".join(item.format(n=n) for n in range(1, 40))
+    found = find_loop(text)
+    assert found is not None and found.repeats >= 5
+
+
+def test_numbered_list_of_different_items_is_not_a_loop():
+    topics = [
+        "Validate input before it reaches the database layer",
+        "Rotate keys on a schedule and after every incident",
+        "Log the request id with every error you return",
+        "Prefer short timeouts on calls to other services",
+        "Cap the size of request bodies at the edge proxy",
+        "Keep secrets out of environment dumps and crash logs",
+        "Give each tenant its own rate limit and quota",
+        "Return the same error shape from every endpoint",
+        "Test the restore path, not only the backup job",
+        "Alert on the error budget rather than on single errors",
+    ]
+    text = "".join(
+        f"{n}. **Tip**: {t}, so that problems show early.\n\n" for n, t in enumerate(topics, 1)
+    )
+    assert find_loop(text) is None

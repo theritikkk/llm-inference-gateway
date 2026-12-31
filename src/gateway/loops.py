@@ -18,6 +18,7 @@ from dataclasses import dataclass
 
 _SPACE = re.compile(r"\s+")
 _ALNUM = re.compile(r"[0-9a-z]")
+_DIGITS = re.compile(r"\d+")
 _ASKS_REPETITION = re.compile(
     r"\b(repeat\w*|again|times|copies|over and over)\b|\d+\s*(x|\u00d7)\b", re.IGNORECASE
 )
@@ -34,26 +35,9 @@ def normalise(text: str) -> str:
     return _SPACE.sub(" ", text.lower())
 
 
-def find_loop(
-    text: str,
-    *,
-    min_repeats: int = 8,
-    min_span: int = 300,
-    max_unit: int = 120,
-    window: int = 3000,
-) -> Loop | None:
-    """The loop the text ends in, or None.
-
-    For each piece length up to max_unit, counts how many copies of the text's
-    last piece sit back to back at its end. A loop needs min_repeats copies
-    covering min_span characters, and a piece with a letter or digit in it (so
-    a long rule of dashes or a run of blank lines does not count).
-    """
-    tail = normalise(text[-window:])
+def _ends_in_repeats(tail: str, lo: int, hi: int, min_repeats: int, min_span: int) -> Loop | None:
     n = len(tail)
-    if n < min_span:
-        return None
-    for p in range(1, min(max_unit, n // min_repeats) + 1):
+    for p in range(lo, min(hi, n // min_repeats) + 1):
         unit = tail[n - p :]
         k = 1
         while (k + 1) * p <= n and tail[n - (k + 1) * p : n - k * p] == unit:
@@ -61,6 +45,40 @@ def find_loop(
         if k >= min_repeats and k * p >= min_span and _ALNUM.search(unit):
             return Loop(unit=unit, repeats=k, span=k * p)  # the shortest period
     return None
+
+
+def find_loop(
+    text: str,
+    *,
+    min_repeats: int = 8,
+    min_span: int = 300,
+    max_unit: int = 120,
+    window: int = 3000,
+    long_unit: int = 400,
+    long_repeats: int = 5,
+    long_span: int = 600,
+) -> Loop | None:
+    """The loop the text ends in, or None.
+
+    For each piece length up to max_unit, counts how many copies of the text's
+    last piece sit back to back at its end. A loop needs min_repeats copies
+    covering min_span characters, and a piece with a letter or digit in it (so
+    a long rule of dashes or a run of blank lines does not count).
+
+    A second pass looks for longer pieces (up to long_unit characters, at least
+    long_repeats copies over long_span) with every run of digits read as the
+    same number, so that a numbered list repeating one item ("37. Rate
+    limiting ... 38. Rate limiting ...") counts as the loop it is.
+    """
+    tail = normalise(text[-window:])
+    if len(tail) < min_span:
+        return None
+    found = _ends_in_repeats(tail, 1, max_unit, min_repeats, min_span)
+    if found is None and long_unit > max_unit:
+        flat = _DIGITS.sub("0", tail)
+        if len(flat) >= long_span:
+            found = _ends_in_repeats(flat, max_unit + 1, long_unit, long_repeats, long_span)
+    return found
 
 
 def asked_for(loop: Loop, prompt: str) -> bool:
