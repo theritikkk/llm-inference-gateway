@@ -65,6 +65,15 @@ def nudged(req: ChatCompletionRequest) -> ChatCompletionRequest | None:
     return None
 
 
+def with_loop_penalty(req: ChatCompletionRequest, penalty: float) -> ChatCompletionRequest:
+    """The same request with a frequency penalty, unless it already sets one."""
+    if (req.model_extra or {}).get("frequency_penalty") is not None:
+        return req
+    out = req.model_copy(deep=True)
+    out.frequency_penalty = penalty
+    return out
+
+
 def _blank_key(backend: str, upstream_model: str, req: ChatCompletionRequest) -> str:
     msgs = [m.model_dump(exclude_none=True) for m in req.messages]
     raw = json.dumps([backend, upstream_model, msgs], sort_keys=True, default=str)
@@ -273,6 +282,8 @@ class StreamHandle:
         self.first = first
         self.fallback_from: list[str] = []
         self.blank_retries = 0
+        self.memo_key = ""
+        self.loop_penalised = False
         runtime.running.add(self)
 
     async def events(self) -> AsyncIterator[UpstreamEvent]:
@@ -293,6 +304,12 @@ class StreamHandle:
         if self._finalized:
             return
         self._finalized = True
+        if kind == "repeat_limit":
+            # The model looped; the backend is fine.
+            count_breaker = False
+            outcome = "penalised_again" if self.loop_penalised else "aborted"
+            self._router.metrics.repeat_loops.labels(backend=self.backend, outcome=outcome).inc()
+            self._router.remember_loop(self.backend, self.memo_key)
         if count_breaker:
             self.runtime.breaker.on_failure(self.permit)
         else:
@@ -335,6 +352,9 @@ class Router:
         # Prompts that came back blank on a backend and needed the changed
         # form: sent in that form at once next time (bounded, oldest out).
         self._blank_memo: OrderedDict[str, None] = OrderedDict()
+        # Prompts whose answer a backend aborted in a repetition loop: sent with
+        # a frequency penalty from then on (bounded, oldest out).
+        self._loop_memo: OrderedDict[str, None] = OrderedDict()
         self._health_task: asyncio.Task | None = None
         for cfg in settings.backends:
             if not cfg.enabled:
@@ -626,8 +646,13 @@ class Router:
             raise NoBackendAvailable(model, f"{rt.cfg.name} has no mapping")
         self.metrics.backend_inflight.labels(backend=rt.cfg.name).inc()
         self.metrics.upstream_requests.labels(backend=rt.cfg.name, outcome="attempt").inc()
+        key = _blank_key(rt.cfg.name, upstream_model, req)
+        loop_known = self.settings.loop_retry and key in self._loop_memo
+        if loop_known:
+            self._loop_memo.move_to_end(key)
+            self.metrics.repeat_loops.labels(backend=rt.cfg.name, outcome="remembered").inc()
+            req = with_loop_penalty(req, self.settings.loop_frequency_penalty)
         retry = self.settings.blank_answer_retry
-        key = _blank_key(rt.cfg.name, upstream_model, req) if retry else ""
         changed = nudged(req) if retry else None
         remembered = retry and changed is not None and key in self._blank_memo
         attempts: list[ChatCompletionRequest] = [req]
@@ -669,7 +694,18 @@ class Router:
         handle = StreamHandle(rt, permit, gen, first, self, queue_wait_s)
         handle.slot_t0 = slot_t0
         handle.blank_retries = i  # extra upstream calls made on this slot
+        handle.memo_key = key
+        handle.loop_penalised = loop_known
         return handle
+
+    def remember_loop(self, backend: str, key: str) -> None:
+        """A backend aborted this prompt's answer in a repetition loop."""
+        if not (self.settings.loop_retry and key):
+            return
+        self._loop_memo[key] = None
+        self._loop_memo.move_to_end(key)
+        while len(self._loop_memo) > max(0, self.settings.loop_memo_size):
+            self._loop_memo.popitem(last=False)
 
     async def _first_event(
         self, rt: BackendRuntime, req: ChatCompletionRequest, upstream_model: str

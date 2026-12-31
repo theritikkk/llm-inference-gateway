@@ -223,6 +223,13 @@ class GatewayMetrics:
             ["backend", "outcome"],
             registry=self.registry,
         )
+        self.repeat_loops = Counter(
+            "gateway_repeat_loops_total",
+            "A backend aborted an answer in a repetition loop",
+            # aborted | remembered | penalised_again | retried_ok | retried_failed
+            ["backend", "outcome"],
+            registry=self.registry,
+        )
         self.upstream_busy = Counter(
             "gateway_upstream_busy_total",
             "Backend answered busy (429/503) when opening a stream; not counted "

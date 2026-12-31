@@ -244,6 +244,14 @@ class Settings:
     # to the changed form next time; a second blank answer is an error.
     blank_answer_retry: bool = True
     blank_answer_memo_size: int = 4096
+    # A backend that aborts an answer in a repetition loop (Ollama: "token
+    # repeat limit reached") has that prompt remembered and sent with this
+    # frequency penalty from then on; a request that is not streamed is also
+    # asked again at once. 0.5 stopped qwen2.5:0.5b's loops in tests while
+    # keeping answers on topic; a penalty on every request changes all answers.
+    loop_retry: bool = True
+    loop_frequency_penalty: float = 0.5
+    loop_memo_size: int = 4096
 
     embedding_provider: str = "auto"  # auto | remote | fastembed | ollama | hashing
     embedding_model: str = "BAAI/bge-small-en-v1.5"
@@ -367,6 +375,9 @@ class Settings:
             singleflight_window=_env_float("GATEWAY_SINGLEFLIGHT_WINDOW", 0.03),
             blank_answer_retry=_env_bool("GATEWAY_BLANK_ANSWER_RETRY", True),
             blank_answer_memo_size=_env_int("GATEWAY_BLANK_ANSWER_MEMO_SIZE", 4096),
+            loop_retry=_env_bool("GATEWAY_LOOP_RETRY", True),
+            loop_frequency_penalty=_env_float("GATEWAY_LOOP_FREQUENCY_PENALTY", 0.5),
+            loop_memo_size=_env_int("GATEWAY_LOOP_MEMO_SIZE", 4096),
             embedding_provider=_env("GATEWAY_EMBEDDING_PROVIDER", "auto") or "auto",
             embedding_model=_env("GATEWAY_EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5") or "",
             embedding_dim=_env_int("GATEWAY_EMBEDDING_DIM", 384),

@@ -64,6 +64,7 @@ class Opened:
     cache_scope: str = "tenant"
     cache_mode: str = "semantic"
     cache_generation: CacheGeneration | None = None
+    loop_retries: int = 0
 
     @property
     def cache_label(self) -> str:
@@ -85,7 +86,12 @@ class Opened:
     def upstream_calls(self) -> int:
         if self.handle is None:
             return 0
-        return 1 + len(self.fallback_from) + getattr(self.handle, "blank_retries", 0)
+        return (
+            1
+            + len(self.fallback_from)
+            + getattr(self.handle, "blank_retries", 0)
+            + self.loop_retries
+        )
 
     def meta(self, usage: Usage, total_ms: float, truncated: bool = False) -> GatewayMeta:
         return GatewayMeta(
@@ -559,17 +565,24 @@ class Pipeline:
         error: UpstreamError | None = None
         truncated = False
         try:
-            async for event in self._iter(opened):
-                if event.content:
-                    content.append(event.content)
-                if event.usage:
-                    usage = event.usage
-                if event.finish_reason:
-                    finish_reason = event.finish_reason
-        except UpstreamError as exc:
-            error = exc
-            truncated = True
-            self.metrics.truncations.labels(reason=exc.kind).inc()
+            for attempt in range(2):
+                content, usage, finish_reason, error, truncated = [], None, None, None, False
+                try:
+                    async for event in self._iter(opened):
+                        if event.content:
+                            content.append(event.content)
+                        if event.usage:
+                            usage = event.usage
+                        if event.finish_reason:
+                            finish_reason = event.finish_reason
+                except UpstreamError as exc:
+                    error = exc
+                    truncated = True
+                    self.metrics.truncations.labels(reason=exc.kind).inc()
+                if not (
+                    attempt == 0 and error is not None and await self._loop_retry(opened, error)
+                ):
+                    break
         except asyncio.CancelledError:
             await self._finalize(
                 opened,
@@ -616,6 +629,29 @@ class Pipeline:
                 final_usage, (time.perf_counter() - opened.t0) * 1000, truncated=truncated
             ),
         )
+
+    async def _loop_retry(self, opened: Opened, error: UpstreamError) -> bool:
+        """Not streamed, so nothing was sent yet: after a repetition loop, ask
+        once more. The router has remembered the prompt and adds the penalty.
+        Never on a paid backend (that would spend twice)."""
+        old = opened.handle
+        if (
+            error.kind != "repeat_limit"
+            or not self.settings.loop_retry
+            or old is None
+            or getattr(old, "hosted", False)
+        ):
+            return False
+        await old.aclose()
+        opened.loop_retries += 1
+        try:
+            new = await self.router.open(opened.req, opened.req.model, allow_hosted=False)
+        except (NoBackendAvailable, UpstreamError):
+            self.metrics.repeat_loops.labels(backend=old.backend, outcome="retried_failed").inc()
+            return False
+        opened.handle = new
+        self.metrics.repeat_loops.labels(backend=new.backend, outcome="retried").inc()
+        return True
 
     def _usage(self, opened: Opened, content: list[str], usage: Usage | None) -> Usage:
         completion = (
