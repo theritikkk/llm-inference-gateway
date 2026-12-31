@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software or its findings, please cite it as below."
+title: "LLM Inference Gateway"
+abstract: "An OpenAI-compatible LLM inference gateway with streaming, a semantic cache, per-tenant limits and circuit breaking, with benchmark findings on 14 local models."
+authors:
+  - family-names: "Raj"
+    given-names: "Ritik"
+    alias: "theritikkk"
+repository-code: "https://github.com/theritikkk/llm-inference-gateway"
+license: Apache-2.0
+type: software
+date-released: "2026-12-31"
