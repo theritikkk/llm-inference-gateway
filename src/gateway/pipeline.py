@@ -230,6 +230,11 @@ class Pipeline:
                         lookup.similarity,
                         generation=cache_generation,
                     )
+            elif lookup.result == "error" and lookup.reason == "embedding_error":
+                # The embedder failed but the store works: answer as a miss and
+                # keep the exact cache warm (stored without a vector at the end).
+                # No flight: there is no vector to recheck with.
+                result = LookupResult("miss", reason="embedding_error")
             elif lookup.result == "error":
                 result = LookupResult("bypass", reason="cache_error")
             elif skipped or effective_mode == "exact":
@@ -684,11 +689,22 @@ class Pipeline:
                         vector=opened.cache_result.vector,
                         generation=opened.cache_generation,
                     )
+                elif opened.cache_result.reason == "embedding_error":
+                    # The embedder just failed: do not queue more work for it.
+                    stored = await self.cache.store(
+                        **job, generation=opened.cache_generation, exact_only=True
+                    )
                 else:
                     # Lookup was skipped by the budget (or semantic lookup is
                     # disabled): no vector yet. Compute it off the request path
                     # so the cache still warms, instead of never storing.
                     stored = await self.writer.enqueue(**job, generation=opened.cache_generation)
+                    if not stored:
+                        # The write queue is full, so the embedder is behind.
+                        # Keep at least the exact entry: it costs no embedding.
+                        stored = await self.cache.store(
+                            **job, generation=opened.cache_generation, exact_only=True
+                        )
         finally:
             # A cache write must never strand single-flight waiters.
             if opened.ticket is not None and opened.ticket.leader:

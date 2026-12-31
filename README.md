@@ -363,7 +363,10 @@ reasoning: [`docs/DESIGN.md`](docs/DESIGN.md#aliases-are-pointers).
 a lookup takes longer than `GATEWAY_CACHE_LOOKUP_BUDGET_MS` (default 500 ms), the
 request skips the cache and goes upstream. Without it, a saturated embedder
 makes a cold start *worse* than no cache. A skipped lookup is still stored from a
-bounded background queue, so the cache warms. In the ConfigMap-verified sweep at
+bounded background queue, so the cache warms. If that queue is full, or the
+embedder fails, the answer is stored without a vector: an exact repeat of the
+prompt is still a hit, and only paraphrase matching is lost for that entry (an
+embedder failure is reported as `miss`, reason `embedding_error`, not `bypass`). In the ConfigMap-verified sweep at
 20% repeat share, `250 / 500 / 1000 ms` yielded `232 / 40 / 0` budget skips and
 `7.5% / 28.3% / 40.8%` first-sight paraphrase hits (`90.4%` overall at `1000 ms`).
 See [`docs/RESULTS.md`](docs/RESULTS.md).
