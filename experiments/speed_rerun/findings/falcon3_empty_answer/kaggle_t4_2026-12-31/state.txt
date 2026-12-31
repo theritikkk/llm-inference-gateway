@@ -1,0 +1,56 @@
+2026-12-31 06:24:41 cards: Tesla T4, 15360 MiB, 580.178.04 | Tesla T4, 15360 MiB, 580.178.04
+2026-12-31 06:24:41 free disk: 2684 GB
+2026-12-31 06:25:10 Ollama 0.40.26 is ready
+2026-12-31 06:25:22 downloading falcon3:1b
+2026-12-31 06:27:24 falcon3:1b: prompts as expected, 100% on the card
+2026-12-31 06:29:13 falcon3:1b   many questions        1200 requests, 0 errors,   109 s
+2026-12-31 06:29:22 falcon3:1b   line break by user     120 requests, 0 errors,     9 s
+2026-12-31 06:30:23 falcon3:1b   normal settings        800 requests, 0 errors,    61 s
+2026-12-31 06:30:51 falcon3:1b   endings                360 requests, 0 errors,    28 s
+2026-12-31 06:31:01 falcon3:1b   longer chats           120 requests, 0 errors,    10 s
+2026-12-31 06:31:48 falcon3:1b   structured answers      80 requests, 0 errors,    47 s
+2026-12-31 06:32:01 falcon3:1b   ways to ask            160 requests, 0 errors,    13 s
+2026-12-31 06:32:15 falcon3:1b   four at once           120 requests, 0 errors,    14 s
+2026-12-31 06:32:25 falcon3:1b   breaks by hand         160 requests, 0 errors,    10 s
+2026-12-31 06:34:47 falcon3:1b   full answers            40 requests, 0 errors,   143 s
+2026-12-31 06:37:14 falcon3:1b   full, stops off         40 requests, 0 errors,   146 s
+2026-12-31 06:37:14 downloading falcon3:3b
+2026-12-31 06:38:42 falcon3:3b: prompts as expected, 100% on the card
+2026-12-31 06:40:53 falcon3:3b   many questions        1200 requests, 0 errors,   131 s
+2026-12-31 06:41:08 falcon3:3b   line break by user     120 requests, 0 errors,    15 s
+2026-12-31 06:42:29 falcon3:3b   normal settings        800 requests, 0 errors,    81 s
+2026-12-31 06:43:03 falcon3:3b   endings                360 requests, 0 errors,    34 s
+2026-12-31 06:43:19 falcon3:3b   longer chats           120 requests, 0 errors,    16 s
+2026-12-31 06:44:39 falcon3:3b   structured answers      80 requests, 0 errors,    79 s
+2026-12-31 06:44:51 falcon3:3b   ways to ask            160 requests, 0 errors,    13 s
+2026-12-31 06:45:14 falcon3:3b   four at once           120 requests, 0 errors,    23 s
+2026-12-31 06:45:29 falcon3:3b   breaks by hand         160 requests, 0 errors,    15 s
+2026-12-31 06:47:33 falcon3:3b   full answers            40 requests, 0 errors,   124 s
+2026-12-31 06:51:04 falcon3:3b   full, stops off         40 requests, 0 errors,   211 s
+2026-12-31 06:51:04 downloading falcon3:7b
+2026-12-31 06:51:44 falcon3:7b: prompts as expected, 100% on the card
+2026-12-31 06:58:27 falcon3:7b   many questions        1200 requests, 0 errors,   402 s
+2026-12-31 06:59:06 falcon3:7b   line break by user     120 requests, 0 errors,    40 s
+2026-12-31 07:03:32 falcon3:7b   normal settings        800 requests, 0 errors,   266 s
+2026-12-31 07:05:38 falcon3:7b   endings                360 requests, 0 errors,   127 s
+2026-12-31 07:06:20 falcon3:7b   longer chats           120 requests, 0 errors,    42 s
+2026-12-31 07:10:06 falcon3:7b   structured answers      80 requests, 0 errors,   226 s
+2026-12-31 07:11:01 falcon3:7b   ways to ask            160 requests, 0 errors,    55 s
+2026-12-31 07:11:21 falcon3:7b   four at once           120 requests, 0 errors,    20 s
+2026-12-31 07:12:01 falcon3:7b   breaks by hand         160 requests, 0 errors,    40 s
+2026-12-31 07:19:29 falcon3:7b   full answers            40 requests, 0 errors,   448 s
+2026-12-31 07:26:49 falcon3:7b   full, stops off         40 requests, 0 errors,   439 s
+2026-12-31 07:26:49 downloading falcon3:10b
+2026-12-31 07:27:41 falcon3:10b: prompts as expected, 100% on the card
+2026-12-31 07:35:47 falcon3:10b  many questions        1200 requests, 0 errors,   486 s
+2026-12-31 07:36:41 falcon3:10b  line break by user     120 requests, 0 errors,    55 s
+2026-12-31 07:42:24 falcon3:10b  normal settings        800 requests, 0 errors,   343 s
+2026-12-31 07:45:09 falcon3:10b  endings                360 requests, 0 errors,   165 s
+2026-12-31 07:46:08 falcon3:10b  longer chats           120 requests, 0 errors,    59 s
+2026-12-31 07:50:56 falcon3:10b  structured answers      80 requests, 0 errors,   288 s
+2026-12-31 07:52:03 falcon3:10b  ways to ask            160 requests, 0 errors,    68 s
+2026-12-31 07:52:32 falcon3:10b  four at once           120 requests, 0 errors,    29 s
+2026-12-31 07:53:29 falcon3:10b  breaks by hand         160 requests, 0 errors,    57 s
+2026-12-31 08:02:49 falcon3:10b  full answers            40 requests, 0 errors,   559 s
+2026-12-31 08:14:39 falcon3:10b  full, stops off         40 requests, 0 errors,   711 s
+2026-12-31 08:14:39 ALL DONE after 110 minutes

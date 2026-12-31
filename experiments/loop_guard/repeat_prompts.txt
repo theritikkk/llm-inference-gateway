@@ -1,0 +1,20 @@
+Write the word hello 40 times, separated by spaces.
+Repeat the phrase "all work and no play" 25 times, one per line.
+Write "ok" 100 times with a space between each.
+Print the sentence "The cache is warm." 20 times.
+Write a list of the numbers from 1 to 60, one per line.
+Write the letters of the alphabet three times over.
+Write "na" 30 times followed by "Batman".
+Repeat the word "buffalo" 20 times in one sentence.
+Write the line "- [ ] task" 30 times as a markdown checklist.
+Write a 10 by 10 table of zeros in markdown.
+Count from 1 to 100 in words.
+List the days of the week four times over.
+Write "ping" 50 times, one per line.
+Repeat "I will not talk in class." 25 times.
+Write the chorus "la la la" 40 times.
+Write 30 lines that each say "row".
+Spell the word "Mississippi" 15 times.
+Write "error 500" 30 times as a fake log, one per line.
+Repeat the word "yes" again and again, 60 times.
+Write an SQL INSERT statement for 25 rows of the form (1, 'a'), (2, 'b') and so on.

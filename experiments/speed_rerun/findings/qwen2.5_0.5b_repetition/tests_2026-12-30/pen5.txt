@@ -1,0 +1,6 @@
+frequency_penalty 0.5: good answer 0/6, no abort 6/6; samples [(0.91, 110, 'Rejection rejection rejection rejection rejection '), (0.91, 110, 'Rejection rejection rejection rejection rejection ')]
+frequency_penalty 1.0: good answer 6/6, no abort 6/6; samples [(0.06, 1155, 'Rejection rejection rejection is a common practice'), (0.05, 819, 'Rejection rejection rejection is a common practice')]
+repeat_penalty 1.3: good answer 6/6, no abort 6/6; samples [(0.03, 1218, 'Rejection rejection works well when the system has'), (0.03, 1027, 'Rejection rejection works well when the system has')]
+presence_penalty 1.0: good answer 0/6, no abort 0/6; samples [(1.0, 1019, 'Rejection rejection rejection rejection rejection '), (1.0, 1019, 'Rejection rejection rejection rejection rejection ')]
+temperature 0.7 (seed 1): good answer 6/6, no abort 6/6; samples [(0.1, 1296, 'Benchmarks comparing rejection times with the leng'), (0.05, 658, 'rejecting work early is generally considered a mor')]
+line break: good answer 4/6, no abort 4/6; samples [(1.0, 1019, 'Rejection rejection rejection rejection rejection '), (0.06, 1313, 'Rejection of work early is generally considered be')]

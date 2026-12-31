@@ -1,0 +1,21 @@
+{
+ "model": "falcon3:10b",
+ "version": {
+  "version": "0.40.26"
+ },
+ "digest": "1653ff122acd9292fe21a097c0f08ce419439be595b312d6d6d06ee33df91b88",
+ "details": {
+  "parent_model": "",
+  "format": "gguf",
+  "family": "llama",
+  "families": [
+   "llama"
+  ],
+  "parameter_size": "10.3B",
+  "quantization_level": "Q4_K_M"
+ },
+ "parameters": "stop                           \"<|system|>\"\nstop                           \"<|user|>\"\nstop                           \"<|end|>\"\nstop                           \"<|assistant|>\"",
+ "template": "{{- range $i, $_ := .Messages }}\n{{- $last := eq (len (slice $.Messages $i)) 1 -}}\n<|{{ .Role }}|>\n{{ .Content }}{{ if not $last }}\n{{ end }}\n{{- if and (ne .Role \"assistant\") $last }}<|assistant|>\n{{ end }}\n{{- end }}",
+ "on_card": 1.0,
+ "cards": "Tesla T4, 15360 MiB, 580.178.04\nTesla T4, 15360 MiB, 580.178.04"
+}
